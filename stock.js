@@ -308,7 +308,7 @@ class StockManager {
    */
   async syncGoogleSheets(csvUrl) {
     if (!csvUrl) {
-      throw new Error('Google Sheets CSV bağlantı adresi girilmedi. Lütfen Fiş & İletişim sekmesinden URL tanımlayın.');
+      throw new Error('Google Sheets CSV bağlantı adresi girilmedi. Lütfen Stok sekmesindeki link alanından veya Ayarlar sekmesinden URL tanımlayın.');
     }
 
     const response = await fetch(csvUrl);

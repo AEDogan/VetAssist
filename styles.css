@@ -677,18 +677,24 @@ body {
   border-radius: var(--radius-sm);
 }
 
-/* Toggle Switch */
+/* Toggle Switch - Kayma ve taşmayı önleyen korumalı yapı */
 .toggle-switch {
   position: relative;
   display: inline-block;
   width: 50px;
+  min-width: 50px;
+  max-width: 50px;
   height: 28px;
+  flex-shrink: 0;
+  vertical-align: middle;
+  user-select: none;
 }
 
 .toggle-switch input {
   opacity: 0;
   width: 0;
   height: 0;
+  position: absolute;
 }
 
 .toggle-slider {
@@ -699,8 +705,9 @@ body {
   right: 0;
   bottom: 0;
   background-color: #cbd5e1;
-  transition: .2s;
+  transition: background-color 0.2s ease;
   border-radius: 28px;
+  box-sizing: border-box;
 }
 
 .toggle-slider:before {
@@ -709,10 +716,11 @@ body {
   height: 20px;
   width: 20px;
   left: 4px;
-  bottom: 4px;
-  background-color: white;
-  transition: .2s;
+  top: 4px;
+  background-color: #ffffff;
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   border-radius: 50%;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
 }
 
 .toggle-switch input:checked + .toggle-slider {
@@ -725,16 +733,81 @@ body {
 
 .toggle-switch.lg {
   width: 60px;
+  min-width: 60px;
+  max-width: 60px;
   height: 32px;
+  flex-shrink: 0;
+}
+
+.toggle-switch.lg .toggle-slider {
+  border-radius: 32px;
 }
 
 .toggle-switch.lg .toggle-slider:before {
   height: 24px;
   width: 24px;
+  left: 4px;
+  top: 4px;
 }
 
 .toggle-switch.lg input:checked + .toggle-slider:before {
   transform: translateX(28px);
+}
+
+/* Lockable Input Field (Stok Linki vb. İçin) */
+.input-with-lock-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.input-with-lock-group .form-input {
+  flex: 1;
+}
+
+.input-with-lock-group .form-input[readonly] {
+  background-color: var(--bg-hover);
+  color: var(--text-muted);
+  cursor: not-allowed;
+  border-color: var(--border-color);
+  opacity: 0.9;
+}
+
+.btn-lock {
+  white-space: nowrap;
+  padding: 10px 14px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.15s ease;
+}
+
+.btn-lock.is-unlocked {
+  background-color: var(--accent-amber-bg);
+  border-color: var(--accent-amber);
+  color: var(--accent-amber);
+}
+
+.stock-sync-actions-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+
+.field-hint {
+  display: block;
+  font-size: 0.73rem;
+  color: var(--text-muted);
+  margin-top: 4px;
 }
 
 /* Invoice Switch Row */

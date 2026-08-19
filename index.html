@@ -31,9 +31,6 @@
         <button id="themeToggleBtn" class="btn-icon" title="Tema Değiştir (Güneş Işığı / Koyu Saha)">
           <span id="themeIcon">☀️</span>
         </button>
-        <button id="screenModeToggleBtn" class="btn-icon desktop-only" title="Telefon / Masaüstü Görünümü Değiştir">
-          <span id="screenModeIcon">📱</span>
-        </button>
       </div>
     </header>
 
@@ -221,7 +218,7 @@
               <strong id="summaryDistanceTotal">0.00 TL</strong>
             </div>
             <div class="total-row" id="summaryOtherParamsRow">
-              <span id="summaryOtherParamsLabel">Klinik & Diğer Giderler:</span>
+              <span id="summaryOtherParamsLabel">Diğer Hizmet ve Sarf Bedelleri:</span>
               <strong id="summaryOtherParamsTotal">0.00 TL</strong>
             </div>
             <div class="divider-dashed"></div>
@@ -330,6 +327,37 @@
               </button>
               <button id="loadSampleDataBtn" class="btn btn-outline-secondary btn-sm">
                 <span>✨</span> Örnek Veri Yükle
+              </button>
+            </div>
+          </div>
+
+          <!-- Google Sheets Stok Güncelleme & Kilitli Link Kaydetme Kartı -->
+          <div class="stock-sheets-sync-card" style="margin-top:14px; padding-top:12px; border-top:1.5px solid var(--border-color);">
+            <div class="card-title-row" style="margin-bottom:6px;">
+              <h3 class="section-title" style="font-size:0.92rem;">
+                <span>🔄</span> Google Sheets Stok Senkronizasyon Linki
+              </h3>
+            </div>
+            <p class="section-desc" style="margin-bottom:8px;">
+              Stok listenizi Google Sheets üzerinden güncellemek için web'de yayınlanan CSV linkinizi girin.
+            </p>
+            
+            <div class="form-group" style="margin-bottom:6px;">
+              <div class="input-with-lock-group">
+                <input type="url" id="stockTabSheetsUrlInput" class="form-input text-mono" placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?output=csv" readonly>
+                <button type="button" id="toggleStockUrlLockBtn" class="btn btn-outline-secondary btn-lock" title="Linki Düzenlemek İçin Kilidi Aç">
+                  <span id="stockUrlLockIcon">🔒</span> <span id="stockUrlLockText">Kilidi Aç</span>
+                </button>
+              </div>
+              <small class="field-hint" id="stockUrlLockHint">🔒 Link kilitlidir. Yanlışlıkla düzenlenmemesi için korunmaktadır.</small>
+            </div>
+
+            <div class="stock-sync-actions-row">
+              <button type="button" id="saveStockUrlBtn" class="btn btn-outline-primary btn-sm" style="display:none;">
+                <span>💾</span> Linki Kaydet
+              </button>
+              <button type="button" id="syncStockTabSheetsBtn" class="btn btn-primary btn-sm">
+                <span>🔄</span> Sheets'ten Stok Güncelle
               </button>
             </div>
           </div>
@@ -639,16 +667,19 @@
       <div class="modal-footer preview-footer">
         <div class="preview-actions">
           <button id="whatsappShareBtn" class="btn btn-success btn-lg">
-            <span>💬</span> <strong>WhatsApp ile Paylaş & Kaydet</strong>
+            <span>💬</span> <strong>WhatsApp (Metin + JPG) Paylaş</strong>
+          </button>
+          <button id="whatsappJpgOnlyBtn" class="btn btn-success btn-sm" title="WhatsApp'a JPG Görsel Fiş Gönder">
+            <span>📸</span> WhatsApp'a JPG Gönder
           </button>
           <button id="downloadJpgBtn" class="btn btn-outline-primary">
             <span>📥</span> JPG İndir
           </button>
-          <button id="finalizeOnlyBtn" class="btn btn-outline-secondary">
-            <span>✅</span> Sadece Kaydet
-          </button>
           <button id="copyTextBtn" class="btn btn-outline-secondary">
             <span>📋</span> Metni Kopyala
+          </button>
+          <button id="finalizeOnlyBtn" class="btn btn-outline-secondary">
+            <span>✅</span> Sadece Kaydet
           </button>
         </div>
       </div>

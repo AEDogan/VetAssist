@@ -158,51 +158,53 @@ class ReceiptGenerator {
     const isQuote = receiptData.mode === 'quote';
     const activeTitle = isQuote ? 'FİYAT TEKLİFİ / BİLGİLENDİRME' : (info.title || 'VETERİNER HİZMET DETAYI');
 
-    const width = 500;
+    const width = 520;
     const padding = 28;
 
     // Dinamik yükseklik hesaplama
-    let estimatedHeight = 360;
-    if (receiptData.customer && receiptData.customer.trim() !== '') estimatedHeight += 20;
-    estimatedHeight += receiptData.allItems.length * 28;
-    if (receiptData.isVatEnabled) estimatedHeight += 24;
+    let estimatedHeight = 390;
+    if (receiptData.customer && receiptData.customer.trim() !== '') estimatedHeight += 24;
+    estimatedHeight += receiptData.allItems.length * 30;
+    if (receiptData.isVatEnabled) estimatedHeight += 26;
 
-    const canvas = this.canvas || document.createElement('canvas');
-    const scale = 2; // Retina netliği
+    // Her seferinde temiz yeni bir canvas oluşturarak transform/scale birikme hatasını engelle
+    const canvas = document.createElement('canvas');
+    const scale = 2; // Yüksek çözünürlük (Retina HD)
     canvas.width = width * scale;
     canvas.height = estimatedHeight * scale;
 
     const ctx = canvas.getContext('2d');
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.scale(scale, scale);
 
     // Arkaplan (Beyaz fiş kağıdı)
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, width, estimatedHeight);
 
-    let y = padding;
+    let y = padding + 6;
 
     // Başlık
     ctx.fillStyle = '#000000';
-    ctx.font = 'bold 20px "Plus Jakarta Sans", sans-serif';
+    ctx.font = 'bold 20px "Plus Jakarta Sans", -apple-system, sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText(activeTitle.toUpperCase(), width / 2, y);
-    y += 20;
+    y += 22;
 
     // Tarih & Müşteri
-    ctx.fillStyle = '#555555';
-    ctx.font = '12px "Plus Jakarta Sans", sans-serif';
+    ctx.fillStyle = '#475569';
+    ctx.font = '500 12px "Plus Jakarta Sans", -apple-system, sans-serif';
     ctx.fillText(dateStr, width / 2, y);
-    y += 16;
+    y += 18;
 
     if (receiptData.customer && receiptData.customer.trim() !== '') {
-      ctx.fillStyle = '#111111';
-      ctx.font = 'bold 12px "Plus Jakarta Sans", sans-serif';
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 13px "Plus Jakarta Sans", -apple-system, sans-serif';
       ctx.fillText(`Hasta Sahibi / Müşteri: ${receiptData.customer}`, width / 2, y);
-      y += 16;
+      y += 18;
     }
 
     // Kalın Ayraç Çizgisi
-    ctx.strokeStyle = '#000000';
+    ctx.strokeStyle = '#0f172a';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(padding, y);
@@ -211,50 +213,50 @@ class ReceiptGenerator {
     y += 20;
 
     // Tablo Başlığı
-    ctx.fillStyle = '#000000';
-    ctx.font = 'bold 13px "Plus Jakarta Sans", sans-serif';
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 13px "Plus Jakarta Sans", -apple-system, sans-serif';
     ctx.textAlign = 'left';
     ctx.fillText('Ürün / Hizmet Adı', padding, y);
     ctx.textAlign = 'center';
-    ctx.fillText('Adet/KM', width - padding - 150, y);
+    ctx.fillText('Adet/KM', width - padding - 130, y);
     ctx.textAlign = 'right';
     ctx.fillText('Tutar', width - padding, y);
     y += 10;
 
     // İnce Ayraç Çizgisi
-    ctx.strokeStyle = '#888888';
+    ctx.strokeStyle = '#94a3b8';
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(padding, y);
     ctx.lineTo(width - padding, y);
     ctx.stroke();
-    y += 18;
+    y += 20;
 
     // Kalem Satırları
-    ctx.font = '13px "Plus Jakarta Sans", sans-serif';
-    ctx.fillStyle = '#111111';
+    ctx.fillStyle = '#0f172a';
 
     receiptData.allItems.forEach(item => {
       ctx.textAlign = 'left';
+      ctx.font = '600 13px "Plus Jakarta Sans", -apple-system, sans-serif';
       let displayName = item.name;
-      if (displayName.length > 24) displayName = displayName.slice(0, 23) + '…';
+      if (displayName.length > 27) displayName = displayName.slice(0, 26) + '…';
       ctx.fillText(displayName, padding, y);
 
       ctx.textAlign = 'center';
-      ctx.fillText(item.qty.toString(), width - padding - 150, y);
+      ctx.font = '500 13px "Plus Jakarta Sans", -apple-system, sans-serif';
+      ctx.fillText(item.qty.toString(), width - padding - 130, y);
 
       ctx.textAlign = 'right';
       ctx.font = 'bold 13px "JetBrains Mono", monospace';
       ctx.fillText(`${parseFloat(item.total).toFixed(2)} TL`, width - padding, y);
-      ctx.font = '13px "Plus Jakarta Sans", sans-serif';
 
-      y += 24;
+      y += 26;
     });
 
     y += 4;
 
     // Kalın Çizgi
-    ctx.strokeStyle = '#000000';
+    ctx.strokeStyle = '#0f172a';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(padding, y);
@@ -264,37 +266,38 @@ class ReceiptGenerator {
 
     // Ara Toplam
     ctx.textAlign = 'left';
-    ctx.font = '13px "Plus Jakarta Sans", sans-serif';
-    ctx.fillStyle = '#222222';
+    ctx.font = '600 13px "Plus Jakarta Sans", -apple-system, sans-serif';
+    ctx.fillStyle = '#334155';
     ctx.fillText('Ara Toplam:', padding, y);
     ctx.textAlign = 'right';
     ctx.font = 'bold 13px "JetBrains Mono", monospace';
     ctx.fillText(`${receiptData.subTotal.toFixed(2)} TL`, width - padding, y);
-    y += 22;
+    y += 24;
 
     // KDV Satırı (Varsa)
     if (receiptData.isVatEnabled) {
       ctx.textAlign = 'left';
-      ctx.font = '13px "Plus Jakarta Sans", sans-serif';
+      ctx.font = '600 13px "Plus Jakarta Sans", -apple-system, sans-serif';
+      ctx.fillStyle = '#334155';
       ctx.fillText(`KDV (%${receiptData.vatRate}):`, padding, y);
       ctx.textAlign = 'right';
       ctx.font = 'bold 13px "JetBrains Mono", monospace';
       ctx.fillText(`${receiptData.vatAmount.toFixed(2)} TL`, width - padding, y);
-      y += 22;
+      y += 24;
     }
 
     // Ödenecek Tutar (Büyük & Kalın)
     ctx.textAlign = 'left';
-    ctx.font = 'bold 16px "Plus Jakarta Sans", sans-serif';
-    ctx.fillStyle = '#000000';
+    ctx.font = 'bold 16px "Plus Jakarta Sans", -apple-system, sans-serif';
+    ctx.fillStyle = '#0f172a';
     ctx.fillText('Ödenecek Tutar:', padding, y);
     ctx.textAlign = 'right';
     ctx.font = 'bold 18px "JetBrains Mono", monospace';
     ctx.fillText(`${receiptData.grandTotal.toFixed(2)} TL`, width - padding, y);
-    y += 14;
+    y += 16;
 
     // Kalın Çizgi
-    ctx.strokeStyle = '#000000';
+    ctx.strokeStyle = '#0f172a';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(padding, y);
@@ -304,10 +307,9 @@ class ReceiptGenerator {
 
     // Banka & Adres Detayları
     ctx.textAlign = 'left';
-    ctx.fillStyle = '#111111';
-    ctx.font = '12px "Plus Jakarta Sans", sans-serif';
+    ctx.fillStyle = '#1e293b';
 
-    ctx.font = 'bold 12px "Plus Jakarta Sans", sans-serif';
+    ctx.font = 'bold 12px "Plus Jakarta Sans", -apple-system, sans-serif';
     ctx.fillText(`Banka: ${info.bank}`, padding, y);
     y += 18;
 
@@ -315,15 +317,15 @@ class ReceiptGenerator {
     ctx.fillText(`IBAN: ${info.iban}`, padding, y);
     y += 18;
 
-    ctx.font = '11px "Plus Jakarta Sans", sans-serif';
+    ctx.font = '500 11px "Plus Jakarta Sans", -apple-system, sans-serif';
     ctx.fillText(`Adres: ${info.address}`, padding, y);
     y += 16;
 
     ctx.fillText(`Tel: ${info.phone}`, padding, y);
-    y += 12;
+    y += 14;
 
     // İnce Çizgi
-    ctx.strokeStyle = '#aaaaaa';
+    ctx.strokeStyle = '#cbd5e1';
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(padding, y);
@@ -333,21 +335,52 @@ class ReceiptGenerator {
 
     // Kırmızı Mali Uyarı
     ctx.fillStyle = '#dc2626';
-    ctx.font = 'bold 14px "Plus Jakarta Sans", sans-serif';
+    ctx.font = 'bold 14px "Plus Jakarta Sans", -apple-system, sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText('MALİ BELGE DEĞİLDİR', width / 2, y);
 
-    return new Promise((resolve) => {
-      canvas.toBlob((blob) => {
-        resolve(blob);
-      }, 'image/jpeg', 0.88);
+    return new Promise((resolve, reject) => {
+      try {
+        if (canvas.toBlob) {
+          canvas.toBlob((blob) => {
+            if (blob) {
+              resolve(blob);
+            } else {
+              // Fallback via toDataURL
+              const dataUrl = canvas.toDataURL('image/jpeg', 0.95);
+              resolve(this.dataURLtoBlob(dataUrl));
+            }
+          }, 'image/jpeg', 0.95);
+        } else {
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.95);
+          resolve(this.dataURLtoBlob(dataUrl));
+        }
+      } catch (err) {
+        console.error('Canvas JPG oluşturma hatası:', err);
+        reject(err);
+      }
     });
   }
 
   /**
-   * WhatsApp ile Paylaşım Eylemi
+   * DataURL -> Blob dönüştürücü yardımcı fonksiyon
    */
-  async shareToWhatsApp(receiptData) {
+  dataURLtoBlob(dataurl) {
+    const arr = dataurl.split(',');
+    const mime = arr[0].match(/:(.*?);/)[1];
+    const bstr = atob(arr[1]);
+    let n = bstr.length;
+    const u8arr = new Uint8Array(n);
+    while (n--) {
+      u8arr[n] = bstr.charCodeAt(n);
+    }
+    return new Blob([u8arr], { type: mime });
+  }
+
+  /**
+   * WhatsApp ile Paylaşım Eylemi (JPG Görsel & Metin Formatında)
+   */
+  async shareToWhatsApp(receiptData, preferJpg = false) {
     const info = this.getClinicInfo();
     const now = new Date();
     const dateStr = now.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' ' +
@@ -356,29 +389,47 @@ class ReceiptGenerator {
     const activeTitle = isQuote ? 'FİYAT TEKLİFİ / BİLGİLENDİRME' : (info.title || 'VETERİNER HİZMET DETAYI');
     const messageText = this.generateWhatsAppText(receiptData, info, dateStr, activeTitle);
 
+    let jpgBlob = null;
     try {
-      const jpgBlob = await this.generateJpgBlob(receiptData);
+      jpgBlob = await this.generateJpgBlob(receiptData);
+    } catch (e) {
+      console.warn('JPG blob üretilirken hata:', e);
+    }
+
+    // 1. Web Share API desteği varsa görsel dosyasını direkt WhatsApp paylaşımına ver
+    if (jpgBlob) {
       const filename = `${isQuote ? 'Teklif' : 'Adisyon'}_${Date.now()}.jpg`;
       const file = new File([jpgBlob], filename, { type: 'image/jpeg' });
 
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({
-          files: [file],
-          title: activeTitle,
-          text: messageText
-        });
-        return { success: true, method: 'web_share' };
+        try {
+          await navigator.share({
+            files: [file],
+            title: activeTitle,
+            text: messageText
+          });
+          return { success: true, method: 'web_share_file' };
+        } catch (shareErr) {
+          if (shareErr.name !== 'AbortError') {
+            console.log('Web share dosya paylaşım hatası, fallback devrede:', shareErr);
+          } else {
+            return { success: false, aborted: true };
+          }
+        }
       }
-    } catch (e) {
-      console.log('Web Share API fallback devrede:', e);
     }
 
-    // Fallback: WhatsApp link
+    // 2. Eğer Web Share dosya paylaşımını desteklemiyorsa (Örn. Desktop veya standart tarayıcı):
+    // JPG görselini cihaza indir ve WhatsApp linkini metinle aç
+    if (jpgBlob) {
+      this.downloadBlob(jpgBlob, `Veteriner_${isQuote ? 'Teklif' : 'Adisyon'}_${Date.now()}.jpg`);
+    }
+
     const encodedText = encodeURIComponent(messageText);
     const waUrl = `https://api.whatsapp.com/send?text=${encodedText}`;
     window.open(waUrl, '_blank');
     
-    return { success: true, method: 'whatsapp_url' };
+    return { success: true, method: 'whatsapp_url_download' };
   }
 
   /**
@@ -387,14 +438,24 @@ class ReceiptGenerator {
   async downloadJpg(receiptData) {
     const isQuote = receiptData.mode === 'quote';
     const jpgBlob = await this.generateJpgBlob(receiptData);
-    const url = URL.createObjectURL(jpgBlob);
+    const filename = `Veteriner_${isQuote ? 'Teklif' : 'Adisyon'}_${new Date().toISOString().slice(0,10)}_${Date.now().toString().slice(-4)}.jpg`;
+    this.downloadBlob(jpgBlob, filename);
+  }
+
+  /**
+   * Blob İndirme Yardımcısı
+   */
+  downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `Veteriner_${isQuote ? 'Teklif' : 'Adisyon'}_${new Date().toISOString().slice(0,10)}_${Date.now().toString().slice(-4)}.jpg`;
+    link.download = filename;
     document.body.appendChild(link);
     link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
+    setTimeout(() => {
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }, 200);
   }
 }
 

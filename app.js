@@ -579,17 +579,34 @@ class AppController {
       document.getElementById('textReceiptWrapper').style.display = 'block';
     });
 
-    // WhatsApp Paylaşımı (ve Otomatik Stok Düşme & Loglama)
+    // WhatsApp Paylaşımı (Metin + JPG ve Otomatik Stok Düşme & Loglama)
     document.getElementById('whatsappShareBtn').addEventListener('click', async () => {
       const calcData = this.prepareReceiptData();
-      await window.receiptGenerator.shareToWhatsApp(calcData);
+      const res = await window.receiptGenerator.shareToWhatsApp(calcData, true);
+      if (res && res.aborted) {
+        return; // Kullanıcı paylaşım penceresini kapattı
+      }
       this.finalizeTransaction(calcData);
     });
+
+    // WhatsApp'a JPG Görsel Fiş Gönder Butonu
+    const whatsappJpgBtn = document.getElementById('whatsappJpgOnlyBtn');
+    if (whatsappJpgBtn) {
+      whatsappJpgBtn.addEventListener('click', async () => {
+        const calcData = this.prepareReceiptData();
+        const res = await window.receiptGenerator.shareToWhatsApp(calcData, true);
+        if (res && res.aborted) {
+          return;
+        }
+        this.finalizeTransaction(calcData);
+      });
+    }
 
     // JPG İndir (ve Otomatik Stok Düşme & Loglama)
     document.getElementById('downloadJpgBtn').addEventListener('click', async () => {
       const calcData = this.prepareReceiptData();
       await window.receiptGenerator.downloadJpg(calcData);
+      this.showToast('Görsel adisyon (JPG) cihazınıza indirildi! 📥');
       this.finalizeTransaction(calcData);
     });
 
@@ -734,21 +751,97 @@ class AppController {
       });
     });
 
-    // Google Sheets Senkronizasyon Butonu
-    document.getElementById('syncSheetsBtn').addEventListener('click', async () => {
-      const url = localStorage.getItem('sahavet_sheets_url');
-      if (!url) {
-        alert('Lütfen önce "Fiş & İletişim" sekmesinden Google Sheets CSV linkinizi kaydedin.');
+    // Google Sheets Senkronizasyon Butonları (Üst buton ve Stok Sekmesi alt kartı)
+    const handleSheetsSync = async (customUrl = null) => {
+      const url = customUrl || localStorage.getItem('sahavet_sheets_url');
+      if (!url || !url.trim()) {
+        alert('Lütfen önce Google Sheets CSV bağlantı linkinizi girip kaydedin.');
         return;
       }
       try {
-        this.showToast('Google Sheets ile senkronize ediliyor...');
-        await window.stockManager.syncGoogleSheets(url);
-        this.showToast('Senkronizasyon tamamlandı! ✅');
+        this.showToast('Google Sheets ile senkronize ediliyor... 🔄');
+        await window.stockManager.syncGoogleSheets(url.trim());
+        this.showToast('Stoklar Google Sheets ile başarıyla güncellendi! ✅');
       } catch (err) {
-        alert('Sheets Hatası: ' + err.message);
+        alert('Sheets Senkronizasyon Hatası: ' + err.message);
       }
-    });
+    };
+
+    const syncTopBtn = document.getElementById('syncSheetsBtn');
+    if (syncTopBtn) {
+      syncTopBtn.addEventListener('click', () => handleSheetsSync());
+    }
+
+    // -------------------------------------------------------------
+    // Stok Sekmesi Altında Kilitli Sheets Linki Yönetimi
+    // -------------------------------------------------------------
+    const stockUrlInput = document.getElementById('stockTabSheetsUrlInput');
+    const toggleLockBtn = document.getElementById('toggleStockUrlLockBtn');
+    const lockIcon = document.getElementById('stockUrlLockIcon');
+    const lockText = document.getElementById('stockUrlLockText');
+    const lockHint = document.getElementById('stockUrlLockHint');
+    const saveStockUrlBtn = document.getElementById('saveStockUrlBtn');
+    const syncStockTabBtn = document.getElementById('syncStockTabSheetsBtn');
+
+    // Başlangıç linkini yükle
+    const initialSheetsUrl = localStorage.getItem('sahavet_sheets_url') || '';
+    if (stockUrlInput) stockUrlInput.value = initialSheetsUrl;
+
+    if (toggleLockBtn && stockUrlInput) {
+      toggleLockBtn.addEventListener('click', () => {
+        const isCurrentlyLocked = stockUrlInput.hasAttribute('readonly');
+        if (isCurrentlyLocked) {
+          // Kilidi Aç
+          stockUrlInput.removeAttribute('readonly');
+          stockUrlInput.focus();
+          toggleLockBtn.classList.add('is-unlocked');
+          lockIcon.textContent = '🔓';
+          lockText.textContent = 'Kilitle & Kaydet';
+          if (lockHint) lockHint.innerHTML = '✏️ <strong>Düzenleme modu açık.</strong> Linki girip "Kilitle & Kaydet"e basın.';
+          if (saveStockUrlBtn) saveStockUrlBtn.style.display = 'inline-flex';
+        } else {
+          // Kilitle ve Kaydet
+          const newUrl = stockUrlInput.value.trim();
+          localStorage.setItem('sahavet_sheets_url', newUrl);
+          const settingInput = document.getElementById('settingSheetsUrl');
+          if (settingInput) settingInput.value = newUrl;
+
+          stockUrlInput.setAttribute('readonly', 'true');
+          toggleLockBtn.classList.remove('is-unlocked');
+          lockIcon.textContent = '🔒';
+          lockText.textContent = 'Kilidi Aç';
+          if (lockHint) lockHint.textContent = '🔒 Link kilitlidir. Yanlışlıkla düzenlenmemesi için korunmaktadır.';
+          if (saveStockUrlBtn) saveStockUrlBtn.style.display = 'none';
+          this.showToast('Google Sheets linki kaydedildi ve kilitlendi! 🔒');
+        }
+      });
+    }
+
+    if (saveStockUrlBtn && stockUrlInput) {
+      saveStockUrlBtn.addEventListener('click', () => {
+        const newUrl = stockUrlInput.value.trim();
+        localStorage.setItem('sahavet_sheets_url', newUrl);
+        const settingInput = document.getElementById('settingSheetsUrl');
+        if (settingInput) settingInput.value = newUrl;
+
+        stockUrlInput.setAttribute('readonly', 'true');
+        if (toggleLockBtn) {
+          toggleLockBtn.classList.remove('is-unlocked');
+          lockIcon.textContent = '🔒';
+          lockText.textContent = 'Kilidi Aç';
+        }
+        if (lockHint) lockHint.textContent = '🔒 Link kilitlidir. Yanlışlıkla düzenlenmemesi için korunmaktadır.';
+        saveStockUrlBtn.style.display = 'none';
+        this.showToast('Google Sheets linki kaydedildi ve kilitlendi! 💾');
+      });
+    }
+
+    if (syncStockTabBtn) {
+      syncStockTabBtn.addEventListener('click', () => {
+        const url = (stockUrlInput ? stockUrlInput.value : null) || localStorage.getItem('sahavet_sheets_url');
+        handleSheetsSync(url);
+      });
+    }
 
     // CSV Dosya Yükleme
     const csvFileInput = document.getElementById('csvFileInput');

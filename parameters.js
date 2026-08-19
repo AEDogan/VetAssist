@@ -226,7 +226,7 @@ class ParameterManager {
     if (maskedTotal > 0) {
       visibleItems.push({
         id: 'masked_other_expenses',
-        name: 'Diğer Hizmet & Klinik Giderleri',
+        name: 'Diğer Hizmet ve Sarf Bedelleri',
         qty: '1',
         unitPrice: maskedTotal,
         total: maskedTotal,
