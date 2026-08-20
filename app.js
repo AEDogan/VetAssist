@@ -1,7 +1,8 @@
 /**
- * SahaVeteriner - Ana Uygulama Kontrolcüsü (app.js)
+ * VetAssist - Ana Uygulama Kontrolcüsü (app.js)
  * Sepet yönetimi, canlı hesaplama (kârsız yalın sabit gider dağıtımı),
- * İşlem modu seçimi (Uygulanan Tedavi vs. Fiyat Teklifi), stoktan düşme & loglama
+ * İşlem modu seçimi (Uygulanan Tedavi vs. Fiyat Teklifi), stoktan düşme & loglama,
+ * Çoklu Dil Desteği (Türkçe & İngilizce).
  */
 
 class AppController {
@@ -19,13 +20,24 @@ class AppController {
   }
 
   init() {
-    // Kayıtlı KDV ayarını yükle
-    const savedVat = localStorage.getItem('sahavet_vat_rate');
+    // 1. Dil başlatma
+    if (window.i18n) {
+      window.i18n.translateDOM();
+      const langSelect = document.getElementById('settingLanguage');
+      if (langSelect) {
+        langSelect.value = window.i18n.getLanguage();
+      }
+    }
+
+    // 2. Kayıtlı KDV ayarını yükle
+    const savedVat = localStorage.getItem('vetassist_vat_rate') || localStorage.getItem('sahavet_vat_rate');
     if (savedVat) this.vatRate = parseFloat(savedVat) || 18;
     const vatLabel = document.getElementById('vatRateLabel');
-    if (vatLabel) vatLabel.textContent = `KDV Oranı: %${this.vatRate}`;
+    if (vatLabel) {
+      vatLabel.textContent = window.i18n ? window.i18n.t('vat_rate_label', { rate: this.vatRate }) : `KDV Oranı: %${this.vatRate}`;
+    }
 
-    // Modülleri başlat
+    // 3. Modülleri başlat
     if (window.stockManager) window.stockManager.renderUI();
     if (window.paramManager) window.paramManager.renderUI();
     if (window.logManager) window.logManager.renderUI();
@@ -39,7 +51,7 @@ class AppController {
   registerServiceWorker() {
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./service-worker.js')
-        .then(() => console.log('SahaVeteriner Service Worker Aktif (Offline Desteği Hazır)'))
+        .then(() => console.log('VetAssist Service Worker Aktif (Offline Desteği Hazır)'))
         .catch(err => console.log('SW Kayıt Hatası:', err));
     }
   }
@@ -58,12 +70,13 @@ class AppController {
     const badge = document.getElementById('onlineStatusBadge');
     if (!badge) return;
 
+    const isEn = window.i18n && window.i18n.getLanguage() === 'en';
     const updateStatus = () => {
       if (navigator.onLine) {
-        badge.innerHTML = '🟢 Çevrimiçi (Sheets Senkronizasyonu Hazır)';
+        badge.innerHTML = isEn ? '🟢 Online (Sheets Sync Ready)' : '🟢 Çevrimiçi (Sheets Senkronizasyonu Hazır)';
         badge.style.color = 'var(--success)';
       } else {
-        badge.innerHTML = '🟡 Çevrimdışı Saha Modu (Yerel Hafıza Aktif)';
+        badge.innerHTML = isEn ? '🟡 Offline Field Mode (Local Storage Active)' : '🟡 Çevrimdışı Saha Modu (Yerel Hafıza Aktif)';
         badge.style.color = 'var(--accent-amber)';
       }
     };
@@ -73,21 +86,41 @@ class AppController {
     updateStatus();
   }
 
+  onLanguageChanged() {
+    const langSelect = document.getElementById('settingLanguage');
+    if (langSelect && window.i18n) {
+      langSelect.value = window.i18n.getLanguage();
+    }
+    this.checkNetworkStatus();
+    this.setMode(this.mode);
+    this.renderCart();
+    this.recalculate();
+  }
+
   // İşlem Modu Değiştir (Tedavi vs Teklif)
   setMode(newMode) {
     this.mode = newMode;
     const btnTreatment = document.getElementById('modeBtnTreatment');
     const btnQuote = document.getElementById('modeBtnQuote');
     const hintEl = document.getElementById('modeHintText');
+    const isEn = window.i18n && window.i18n.getLanguage() === 'en';
 
     if (newMode === 'treatment') {
       if (btnTreatment) btnTreatment.classList.add('active');
       if (btnQuote) btnQuote.classList.remove('active');
-      if (hintEl) hintEl.innerHTML = '💉 <strong>Uygulanan Tedavi:</strong> İşlem tamamlandığında kullanılan ilaçlar otomatik olarak stoktan düşülür ve satış kaydı işlenir.';
+      if (hintEl) {
+        hintEl.innerHTML = isEn 
+          ? '💉 <strong>Applied Treatment:</strong> When completed, medications used are automatically deducted from inventory and logged into sales history.' 
+          : '💉 <strong>Uygulanan Tedavi:</strong> İşlem tamamlandığında kullanılan ilaçlar otomatik olarak stoktan düşülür ve satış kaydı işlenir.';
+      }
     } else {
       if (btnQuote) btnQuote.classList.add('active');
       if (btnTreatment) btnTreatment.classList.remove('active');
-      if (hintEl) hintEl.innerHTML = '📄 <strong>Fiyat Teklifi / Bilgilendirme:</strong> İlaç stoklarına dokunulmaz, sadece müşteriye bilgilendirme amaçlı teklif dökümü sunulur.';
+      if (hintEl) {
+        hintEl.innerHTML = isEn 
+          ? '📄 <strong>Price Quote:</strong> Informational breakdown. Stock is untouched and recorded as a quote in history.' 
+          : '📄 <strong>Fiyat Teklifi / Bilgilendirme:</strong> İlaç stoklarına dokunulmaz, sadece müşteriye bilgilendirme amaçlı teklif dökümü sunulur.';
+      }
     }
 
     this.recalculate();
@@ -106,7 +139,12 @@ class AppController {
     }
     this.renderCart();
     this.recalculate();
-    this.showToast(`"${product.name}" (${qty} adet) eklendi`);
+    
+    if (window.i18n) {
+      this.showToast(window.i18n.t('toast_added_to_cart', { name: product.name, qty: qty }));
+    } else {
+      this.showToast(`"${product.name}" (${qty} adet) eklendi`);
+    }
   }
 
   updateCartQty(productId, delta) {
@@ -139,6 +177,7 @@ class AppController {
     const emptyState = document.getElementById('cartEmptyState');
     const cartList = document.getElementById('cartList');
     const clearCartBtn = document.getElementById('clearCartBtn');
+    const isEn = window.i18n && window.i18n.getLanguage() === 'en';
 
     const totalCount = this.cart.reduce((sum, ci) => sum + ci.qty, 0);
     if (cartCountEl) cartCountEl.textContent = totalCount;
@@ -181,7 +220,7 @@ class AppController {
         displayUnitPrice = displayLineTotal / ci.qty;
       }
 
-      const isCritical = (parseInt(ci.item.currentStock) || 0) <= (parseInt(ci.item.minStock) || 0);
+      const isCritical = (parseInt(ci.item.currentStock) || 0) <= (parseInt(item_min(ci.item))) || 0;
 
       const card = document.createElement('div');
       card.className = 'cart-item-card';
@@ -190,232 +229,240 @@ class AppController {
           <div>
             <div class="cart-item-name">${ci.item.name}</div>
             <div class="cart-item-cost-info">
-              Maliyet: ${ci.item.unitCost.toFixed(2)} TL | Kâr: %${profitMargin}
-              ${isDistributing && addedExpense > 0 ? `<span class="badge-masked" title="Sabit giderden ${addedExpense.toFixed(2)} TL giydirildi">+${addedExpense.toFixed(2)} TL Gider</span>` : ''}
-              ${isCritical ? '<span class="badge-alert" style="margin-left:4px;">🚨 Kritik Stok: ' + ci.item.currentStock + '</span>' : ''}
+              ${isEn ? 'Cost:' : 'Maliyet:'} ${ci.item.unitCost.toFixed(2)} TL | ${isEn ? 'Markup:' : 'Kâr:'} %${profitMargin}
+              ${isDistributing && addedExpense > 0 ? `<span class="badge-masked" title="${isEn ? `+${addedExpense.toFixed(2)} TL overhead absorbed` : `Sabit giderden ${addedExpense.toFixed(2)} TL giydirildi`}">${isEn ? `+${addedExpense.toFixed(2)} TL Overhead` : `+${addedExpense.toFixed(2)} TL Gider`}</span>` : ''}
+              ${isCritical ? `<span class="badge-alert" style="margin-left:4px;">🚨 ${isEn ? 'Low Stock:' : 'Kritik Stok:'} ${ci.item.currentStock}</span>` : ''}
             </div>
           </div>
-          <button class="btn-remove-item" data-id="${ci.item.id}" title="Listeden çıkar">✕</button>
+          <button class="btn-remove-item" data-id="${ci.item.id}" title="${isEn ? 'Remove item' : 'Listeden çıkar'}">✕</button>
         </div>
 
         <div class="cart-item-bottom">
           <div class="qty-stepper">
-            <button class="btn-step cart-step-minus" data-id="${ci.item.id}">−</button>
+            <button class="btn-step step-minus" data-id="${ci.item.id}">−</button>
             <span class="qty-input">${ci.qty}</span>
-            <button class="btn-step cart-step-plus" data-id="${ci.item.id}">+</button>
+            <button class="btn-step step-plus" data-id="${ci.item.id}">+</button>
           </div>
-          <div class="cart-item-total">
-            <span class="cart-item-total-val">${displayLineTotal.toFixed(2)} TL</span>
-            <span class="cart-item-unit-val">${displayUnitPrice.toFixed(2)} TL / adet</span>
+
+          <div class="cart-item-price-box">
+            <span class="cart-unit-price">${isEn ? 'Unit:' : 'Birim:'} ${displayUnitPrice.toFixed(2)} TL</span>
+            <strong class="cart-line-total text-mono">${displayLineTotal.toFixed(2)} TL</strong>
           </div>
         </div>
       `;
+
       cartList.appendChild(card);
     });
 
-    // Cart Events
-    cartList.querySelectorAll('.cart-step-minus').forEach(btn => {
-      btn.addEventListener('click', () => this.updateCartQty(btn.getAttribute('data-id'), -1));
+    // Stepper & Remove Events
+    cartList.querySelectorAll('.step-minus').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const id = btn.getAttribute('data-id');
+        this.updateCartQty(id, -1);
+      });
     });
-    cartList.querySelectorAll('.cart-step-plus').forEach(btn => {
-      btn.addEventListener('click', () => this.updateCartQty(btn.getAttribute('data-id'), 1));
+
+    cartList.querySelectorAll('.step-plus').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const id = btn.getAttribute('data-id');
+        this.updateCartQty(id, 1);
+      });
     });
+
     cartList.querySelectorAll('.btn-remove-item').forEach(btn => {
-      btn.addEventListener('click', () => this.removeFromCart(btn.getAttribute('data-id')));
+      btn.addEventListener('click', (e) => {
+        const id = btn.getAttribute('data-id');
+        this.removeFromCart(id);
+      });
     });
   }
 
-  // =========================================================================
-  // CANLI HESAPLAMA MOTORU (PDF Şartnamesindeki Exact Formül ile)
-  // =========================================================================
+  // Canlı Hesaplama Motoru
   recalculate() {
+    const isEn = window.i18n && window.i18n.getLanguage() === 'en';
     const profitMargin = window.paramManager ? window.paramManager.getProfitMargin() : 25;
-    const kmRate = window.paramManager ? window.paramManager.getKmRate() : 25;
     const isDistributing = window.paramManager ? window.paramManager.distributeFixedExpense : false;
-    const fixedFee = window.paramManager ? window.paramManager.getFixedClinicFee() : 0;
-    const hasCart = this.cart.length > 0;
+    const fixedClinicFee = window.paramManager ? window.paramManager.getFixedClinicFee() : 0;
+    const kmRate = window.paramManager ? window.paramManager.getKmRate() : 25;
 
-    // 1. İlaçların Ham ve Kârlı Maliyetlerini Hesapla
-    // Formül kuralı: Kâr SADECE ürünün ham maliyetine uygulanır:
-    // karliFiyat = hamMaliyet * (1 + karOrani / 100)
-    let totalKarliTutar = 0;
-    const computedCartItems = this.cart.map(ci => {
-      const hamMaliyet = ci.item.unitCost;
-      const karliBirim = hamMaliyet * (1 + (profitMargin / 100));
-      const lineKarli = karliBirim * ci.qty;
-      totalKarliTutar += lineKarli;
-      return {
-        id: ci.item.id,
-        name: ci.item.name,
-        qty: ci.qty,
-        hamMaliyet: hamMaliyet,
-        karliBirim: karliBirim,
-        lineKarli: lineKarli
-      };
+    // 1. İlaç Kalemleri Toplamı
+    let rawItemsCost = 0;
+    let baseItemsWithProfitTotal = 0;
+    const finalCartItems = [];
+
+    this.cart.forEach(ci => {
+      const baseLineCost = ci.item.unitCost * ci.qty;
+      const baseLinePrice = baseLineCost * (1 + (profitMargin / 100));
+      rawItemsCost += baseLineCost;
+      baseItemsWithProfitTotal += baseLinePrice;
     });
 
-    // 2. Eğer Sabit Gider Dağıtımı AÇIKSA ve sepette ürün varsa:
-    // Sabit klinik gideri kârsız (yalın tutarıyla) ilaçlara oranlanır
-    let itemsTotal = 0;
-    const finalCartItems = computedCartItems.map(ci => {
-      let finalLineTotal = ci.lineKarli;
-      let finalUnitPrice = ci.karliBirim;
-      let addedExpense = 0;
+    // 2. Eğer sabit gider dağıtılıyorsa ve sepette ürün varsa:
+    this.cart.forEach(ci => {
+      const basePrice = ci.item.unitCost * (1 + (profitMargin / 100));
+      const lineBase = basePrice * ci.qty;
+      let finalLineTotal = lineBase;
+      let finalUnitPrice = basePrice;
+      let addedShare = 0;
 
-      if (isDistributing && hasCart && totalKarliTutar > 0 && fixedFee > 0) {
-        const oran = ci.lineKarli / totalKarliTutar;
-        addedExpense = fixedFee * oran; // Kârsız yalın pay
-        finalLineTotal = ci.lineKarli + addedExpense;
+      if (isDistributing && baseItemsWithProfitTotal > 0 && fixedClinicFee > 0) {
+        const share = lineBase / baseItemsWithProfitTotal;
+        addedShare = fixedClinicFee * share;
+        finalLineTotal = lineBase + addedShare;
         finalUnitPrice = finalLineTotal / ci.qty;
       }
 
-      itemsTotal += finalLineTotal;
-
-      return {
-        ...ci,
+      finalCartItems.push({
+        id: ci.item.id,
+        name: ci.item.name,
+        qty: ci.qty,
+        unitCost: ci.item.unitCost,
+        baseUnitPrice: basePrice,
         unitPrice: finalUnitPrice,
         total: finalLineTotal,
-        addedExpense: addedExpense
-      };
+        addedExpense: addedShare
+      });
     });
 
-    // 3. Ulaşım Tutarı
+    // Sepet Kalemleri Toplamı (Dağıtılmış tutar dahil veya hariç)
+    const itemsTotal = finalCartItems.reduce((s, ci) => s + ci.total, 0);
+
+    // 3. Mesafe Hesabı
     const effectiveKm = this.isDistanceEnabled ? this.distanceKm : 0;
     const distanceTotal = effectiveKm * kmRate;
 
-    const distanceTotalDisplay = document.getElementById('distanceTotalDisplay');
-    if (distanceTotalDisplay) distanceTotalDisplay.textContent = `${distanceTotal.toFixed(2)} TL`;
-
-    const summaryDistanceRow = document.getElementById('summaryDistanceRow');
-    if (summaryDistanceRow) {
-      summaryDistanceRow.style.display = this.isDistanceEnabled && distanceTotal > 0 ? 'flex' : 'none';
-      document.getElementById('summaryDistanceTotal').textContent = `${distanceTotal.toFixed(2)} TL`;
-    }
-
-    // 4. Diğer Parametreler (Dinamik)
+    // 4. Parametre Dökümü (Görünür olanlar + 'Diğer Giderler')
+    const hasCartItems = this.cart.length > 0;
     const breakdown = window.paramManager 
-      ? window.paramManager.calculateBreakdown(totalKarliTutar, effectiveKm, hasCart) 
-      : { visibleItems: [], maskedTotal: 0, totalAdditionalCost: distanceTotal };
+      ? window.paramManager.calculateBreakdown(itemsTotal, effectiveKm, hasCartItems)
+      : { visibleItems: [], maskedTotal: 0, totalAdditionalCost: 0, isDistributing: false };
 
-    // Dağıtılmayan veya mesafe harici ek parametreler
-    const otherParamsTotal = Math.max(0, breakdown.totalAdditionalCost - distanceTotal - (isDistributing && hasCart ? fixedFee : 0));
-    const summaryOtherRow = document.getElementById('summaryOtherParamsRow');
-    if (summaryOtherRow) {
-      if (otherParamsTotal > 0) {
-        summaryOtherRow.style.display = 'flex';
-        document.getElementById('summaryOtherParamsTotal').textContent = `${otherParamsTotal.toFixed(2)} TL`;
-      } else {
-        summaryOtherRow.style.display = 'none';
-      }
-    }
+    // 5. Ara Toplam (Net)
+    const subTotal = itemsTotal + (this.isDistanceEnabled ? 0 : 0) + (breakdown.totalAdditionalCost - (this.isDistanceEnabled ? effectiveKm * kmRate : 0) + (this.isDistanceEnabled ? distanceTotal : 0));
 
-    // Dağıtım Bilgi Uyarısı
+    // 6. KDV Hesabı
+    const vatAmount = this.isVatEnabled ? subTotal * (this.vatRate / 100) : 0;
+    const grandTotal = subTotal + vatAmount;
+
+    // UI Güncelleme
     const distNotice = document.getElementById('distributedExpenseNotice');
+    const distContent = document.getElementById('distNoticeContent');
+    const distAmount = document.getElementById('distNoticeAmount');
     if (distNotice) {
-      if (isDistributing && hasCart && fixedFee > 0) {
+      if (isDistributing && hasCartItems && fixedClinicFee > 0) {
         distNotice.style.display = 'flex';
-        document.getElementById('distNoticeAmount').textContent = `${fixedFee.toFixed(2)} TL`;
+        if (distAmount) distAmount.textContent = `${fixedClinicFee.toFixed(2)} TL`;
+        if (distContent && window.i18n) {
+          distContent.innerHTML = window.i18n.t('distribute_notice_text', { amount: `<strong>${fixedClinicFee.toFixed(2)} TL</strong>` });
+        }
       } else {
         distNotice.style.display = 'none';
       }
     }
 
-    // 5. Ara Toplam
-    // Eğer sabit gider dağıtıldıysa itemsTotal zaten fixedFee'yi içerir
-    let subTotal = 0;
-    if (isDistributing && hasCart) {
-      subTotal = itemsTotal + distanceTotal + otherParamsTotal;
-    } else {
-      subTotal = itemsTotal + breakdown.totalAdditionalCost;
+    const distDisplay = document.getElementById('distanceTotalDisplay');
+    if (distDisplay) distDisplay.textContent = `${distanceTotal.toFixed(2)} TL`;
+
+    const summaryItems = document.getElementById('summaryItemsTotal');
+    if (summaryItems) summaryItems.textContent = `${itemsTotal.toFixed(2)} TL`;
+
+    const summaryDistRow = document.getElementById('summaryDistanceRow');
+    const summaryDistTotal = document.getElementById('summaryDistanceTotal');
+    if (summaryDistRow && summaryDistTotal) {
+      if (this.isDistanceEnabled && effectiveKm > 0) {
+        summaryDistRow.style.display = 'flex';
+        summaryDistTotal.textContent = `${distanceTotal.toFixed(2)} TL`;
+      } else {
+        summaryDistRow.style.display = 'none';
+      }
     }
 
-    // 6. KDV
-    let vatAmount = 0;
-    if (this.isVatEnabled) {
-      vatAmount = subTotal * (this.vatRate / 100);
-      document.getElementById('summaryVatRow').style.display = 'flex';
-      document.getElementById('summaryVatTotal').textContent = `${vatAmount.toFixed(2)} TL`;
-    } else {
-      document.getElementById('summaryVatRow').style.display = 'none';
+    // Diğer Parametreler Satırı
+    const otherParamsRow = document.getElementById('summaryOtherParamsRow');
+    const otherParamsTotal = document.getElementById('summaryOtherParamsTotal');
+    const otherParamsLabel = document.getElementById('summaryOtherParamsLabel');
+    const otherCost = breakdown.totalAdditionalCost - distanceTotal;
+
+    if (otherParamsRow && otherParamsTotal) {
+      if (otherCost > 0) {
+        otherParamsRow.style.display = 'flex';
+        otherParamsTotal.textContent = `${otherCost.toFixed(2)} TL`;
+        if (otherParamsLabel) {
+          otherParamsLabel.textContent = isEn ? 'Other Services & Supplies:' : 'Diğer Hizmet ve Sarf Bedelleri:';
+        }
+      } else {
+        otherParamsRow.style.display = 'none';
+      }
     }
 
-    // 7. Genel Toplam
-    const grandTotal = subTotal + vatAmount;
+    const summarySub = document.getElementById('summarySubTotal');
+    if (summarySub) summarySub.textContent = `${subTotal.toFixed(2)} TL`;
 
-    // Arayüz Değerlerini Güncelle
-    document.getElementById('summaryItemsTotal').textContent = `${itemsTotal.toFixed(2)} TL`;
-    document.getElementById('summarySubTotal').textContent = `${subTotal.toFixed(2)} TL`;
-    document.getElementById('summaryGrandTotal').textContent = `${grandTotal.toFixed(2)} TL`;
+    const summaryVatRow = document.getElementById('summaryVatRow');
+    const summaryVat = document.getElementById('summaryVatTotal');
+    if (summaryVatRow && summaryVat) {
+      if (this.isVatEnabled) {
+        summaryVatRow.style.display = 'flex';
+        summaryVat.textContent = `${vatAmount.toFixed(2)} TL`;
+      } else {
+        summaryVatRow.style.display = 'none';
+      }
+    }
+
+    const summaryGrand = document.getElementById('summaryGrandTotal');
+    if (summaryGrand) summaryGrand.textContent = `${grandTotal.toFixed(2)} TL`;
+
+    const vatLabel = document.getElementById('vatRateLabel');
+    if (vatLabel) {
+      vatLabel.textContent = isEn ? `VAT Rate: %${this.vatRate}` : `KDV Oranı: %${this.vatRate}`;
+    }
 
     return {
-      mode: this.mode,
-      customer: this.customerName,
-      itemsTotal,
       finalCartItems,
-      distanceTotal,
+      itemsTotal,
       effectiveKm,
+      distanceTotal,
+      breakdown,
       subTotal,
       isVatEnabled: this.isVatEnabled,
       vatRate: this.vatRate,
       vatAmount,
       grandTotal,
-      isDistributing: isDistributing && hasCart && fixedFee > 0,
-      breakdown
+      isDistributing: isDistributing && hasCartItems
     };
   }
 
-  // Event Listeners
+  // Event Bağlantıları
   bindEvents() {
-    // Sekme Navigasyonu (5 Sekme: Hesaplama, Stok, Loglar, Parametreler, Ayarlar)
+    const isEn = () => window.i18n && window.i18n.getLanguage() === 'en';
+
+    // Sekmeler Arası Geçiş
     document.querySelectorAll('.nav-tab').forEach(tab => {
       tab.addEventListener('click', () => {
         document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
         document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
-
+        
         tab.classList.add('active');
-        const targetId = tab.getAttribute('data-target');
-        const targetPane = document.getElementById(targetId);
+        const target = tab.getAttribute('data-target');
+        const targetPane = document.getElementById(target);
         if (targetPane) targetPane.classList.add('active');
 
-        // Sekme özel yenilemeler
-        if (targetId === 'tab-stock' && window.stockManager) window.stockManager.renderUI();
-        if (targetId === 'tab-logs' && window.logManager) window.logManager.renderUI();
-        if (targetId === 'tab-params' && window.paramManager) window.paramManager.renderUI();
+        // Sekme açıldığında UI yenile
+        if (target === 'tab-stock' && window.stockManager) window.stockManager.renderUI();
+        if (target === 'tab-logs' && window.logManager) window.logManager.renderUI();
+        if (target === 'tab-params' && window.paramManager) window.paramManager.renderUI();
       });
     });
 
-    // İşlem Modu Butonları (Uygulanan Tedavi vs Fiyat Teklifi)
-    const btnTreatment = document.getElementById('modeBtnTreatment');
-    const btnQuote = document.getElementById('modeBtnQuote');
+    // İşlem Modu Butonları (Tedavi vs Teklif)
+    document.getElementById('modeBtnTreatment').addEventListener('click', () => this.setMode('treatment'));
+    document.getElementById('modeBtnQuote').addEventListener('click', () => this.setMode('quote'));
 
-    if (btnTreatment) {
-      btnTreatment.addEventListener('click', () => this.setMode('treatment'));
-    }
-    if (btnQuote) {
-      btnQuote.addEventListener('click', () => this.setMode('quote'));
-    }
-
-    // Müşteri / Hasta Sahibi Girişi
+    // Müşteri / Çiftlik İsmi
     const custInput = document.getElementById('calcCustomerInput');
     if (custInput) {
       custInput.addEventListener('input', (e) => {
-        this.customerName = e.target.value;
-      });
-    }
-
-    // Sabit Gider Dağıtım Hızlı Toggle (Hesaplama Ekranında)
-    const quickDistToggle = document.getElementById('quickDistributeToggle');
-    if (quickDistToggle) {
-      quickDistToggle.checked = window.paramManager ? window.paramManager.distributeFixedExpense : false;
-      quickDistToggle.addEventListener('change', (e) => {
-        if (window.paramManager) {
-          window.paramManager.setDistributeFixedExpense(e.target.checked);
-          this.renderCart();
-          this.recalculate();
-          this.showToast(e.target.checked 
-            ? 'Sabit klinik gideri ilaç fiyatlarına giydirildi ✨' 
-            : 'Sabit gider ayrı kalem olarak gösterilecek 📋');
-        }
+        this.customerName = e.target.value.trim();
       });
     }
 
@@ -424,18 +471,22 @@ class AppController {
       document.body.classList.toggle('theme-dark');
       const isDark = document.body.classList.contains('theme-dark');
       document.getElementById('themeIcon').textContent = isDark ? '🌙' : '☀️';
-      this.showToast(isDark ? 'Koyu Saha Teması Aktif' : 'Güneş Işığı (Yüksek Kontrast) Teması Aktif');
+      if (window.i18n) {
+        this.showToast(isDark ? window.i18n.t('theme_dark_active') : window.i18n.t('theme_light_active'));
+      } else {
+        this.showToast(isDark ? 'Koyu Saha Teması Aktif 🌙' : 'Güneş Işığı (Yüksek Kontrast) Teması Aktif ☀️');
+      }
     });
 
-    // Telefon / Masaüstü Görünüm Toggle
-    const screenModeBtn = document.getElementById('screenModeToggleBtn');
-    if (screenModeBtn) {
-      screenModeBtn.addEventListener('click', () => {
-        const layout = document.getElementById('appLayout');
-        layout.classList.toggle('desktop-mode');
-        const isDesktop = layout.classList.contains('desktop-mode');
-        document.getElementById('screenModeIcon').textContent = isDesktop ? '🖥️' : '📱';
-        this.showToast(isDesktop ? 'Masaüstü Geniş Görünüm' : 'Mobil Telefon Görünümü');
+    // Dil Seçimi Dropdown (Ayarlar Sekmesi)
+    const langSelect = document.getElementById('settingLanguage');
+    if (langSelect) {
+      langSelect.addEventListener('change', (e) => {
+        const selectedLang = e.target.value;
+        if (window.i18n) {
+          window.i18n.setLanguage(selectedLang);
+          this.showToast(selectedLang === 'en' ? 'Language switched to English! 🇬🇧' : 'Uygulama dili Türkçe olarak güncellendi! 🇹🇷');
+        }
       });
     }
 
@@ -459,38 +510,37 @@ class AppController {
             return `
               <div class="autocomplete-item" data-id="${item.id}">
                 <div>
-                  <div class="auto-item-title">
-                    ${item.name}
-                    ${isCritical ? '<span class="badge-alert">🚨 Stok: ' + item.currentStock + '</span>' : ''}
+                  <div class="autocomplete-name">${item.name}</div>
+                  <div class="autocomplete-meta">
+                    ${isEn() ? 'Cost:' : 'Maliyet:'} ${item.unitCost.toFixed(2)} TL | ${isEn() ? 'Stock:' : 'Stok:'} ${item.currentStock}
+                    ${isCritical ? `<span class="badge-alert" style="margin-left:4px;">🚨 ${isEn() ? 'Low Stock' : 'Kritik'}</span>` : ''}
                   </div>
-                  <div class="auto-item-meta">Stok: ${item.currentStock} ${item.category ? `• ${item.category}` : ''}</div>
                 </div>
-                <div class="auto-item-price">${salePrice.toFixed(2)} TL</div>
+                <div class="autocomplete-price">${salePrice.toFixed(2)} TL</div>
               </div>
             `;
           }).join('');
           autoDropdown.style.display = 'block';
+
+          autoDropdown.querySelectorAll('.autocomplete-item').forEach(itemEl => {
+            itemEl.addEventListener('click', () => {
+              const id = itemEl.getAttribute('data-id');
+              const prod = window.stockManager.get(id);
+              if (prod) {
+                this.addToCart(prod, 1);
+                searchInput.value = '';
+                clearSearchBtn.style.display = 'none';
+                autoDropdown.style.display = 'none';
+              }
+            });
+          });
         } else {
-          autoDropdown.innerHTML = '<div class="autocomplete-item" style="color:var(--text-muted);">Eşleşen ilaç bulunamadı</div>';
+          autoDropdown.innerHTML = `<div class="autocomplete-empty">${isEn() ? 'No products found' : 'Eşleşen ilaç bulunamadı'}</div>`;
           autoDropdown.style.display = 'block';
         }
       } else {
         clearSearchBtn.style.display = 'none';
         autoDropdown.style.display = 'none';
-      }
-    });
-
-    autoDropdown.addEventListener('click', (e) => {
-      const itemEl = e.target.closest('.autocomplete-item');
-      if (itemEl) {
-        const id = itemEl.getAttribute('data-id');
-        const prod = window.stockManager.get(id);
-        if (prod) {
-          this.addToCart(prod, 1);
-          searchInput.value = '';
-          clearSearchBtn.style.display = 'none';
-          autoDropdown.style.display = 'none';
-        }
       }
     });
 
@@ -537,6 +587,18 @@ class AppController {
       this.recalculate();
     });
 
+    // Hızlı Gider Dağıtımı Toggle (Hesaplama Sekmesi)
+    const quickDist = document.getElementById('quickDistributeToggle');
+    if (quickDist) {
+      quickDist.addEventListener('change', (e) => {
+        if (window.paramManager) {
+          window.paramManager.setDistributeFixedExpense(e.target.checked);
+          this.renderCart();
+          this.recalculate();
+        }
+      });
+    }
+
     // KDV / Fatura Toggle
     document.getElementById('vatToggle').addEventListener('change', (e) => {
       this.isVatEnabled = e.target.checked;
@@ -545,8 +607,10 @@ class AppController {
 
     // Sepeti Temizle
     document.getElementById('clearCartBtn').addEventListener('click', () => {
-      if (confirm('Tüm seçili kalemleri listeden temizlemek istediğinize emin misiniz?')) {
+      const confirmMsg = isEn() ? 'Are you sure you want to clear all items from the cart?' : 'Tüm seçili kalemleri listeden temizlemek istediğinize emin misiniz?';
+      if (confirm(confirmMsg)) {
         this.clearCart();
+        this.showToast(isEn() ? 'Cart cleared' : 'Tüm seçili kalemler temizlendi');
       }
     });
 
@@ -606,7 +670,7 @@ class AppController {
     document.getElementById('downloadJpgBtn').addEventListener('click', async () => {
       const calcData = this.prepareReceiptData();
       await window.receiptGenerator.downloadJpg(calcData);
-      this.showToast('Görsel adisyon (JPG) cihazınıza indirildi! 📥');
+      this.showToast(isEn() ? 'Visual receipt (JPG) downloaded to your device! 📥' : 'Görsel adisyon (JPG) cihazınıza indirildi! 📥');
       this.finalizeTransaction(calcData);
     });
 
@@ -624,7 +688,7 @@ class AppController {
     document.getElementById('copyTextBtn').addEventListener('click', () => {
       const text = document.getElementById('whatsappTextOutput').value;
       navigator.clipboard.writeText(text).then(() => {
-        this.showToast('Adisyon metni panoya kopyalandı! 📋');
+        this.showToast(isEn() ? 'Receipt text copied to clipboard! 📋' : 'Adisyon metni panoya kopyalandı! 📋');
       });
     });
 
@@ -636,7 +700,7 @@ class AppController {
       exportLogsBtn.addEventListener('click', () => {
         if (window.logManager) {
           window.logManager.exportCsv();
-          this.showToast('Satış ve Teklif Logları CSV olarak indirildi! 📥');
+          this.showToast(isEn() ? 'Sales & Quote logs exported to CSV! 📥' : 'Satış ve Teklif Logları CSV olarak indirildi! 📥');
         }
       });
     }
@@ -644,10 +708,10 @@ class AppController {
     const clearLogsBtn = document.getElementById('clearAllLogsBtn');
     if (clearLogsBtn) {
       clearLogsBtn.addEventListener('click', () => {
-        if (confirm('Tüm geçmiş satış ve teklif loglarını silmek istediğinize emin misiniz?')) {
+        if (confirm(isEn() ? 'Are you sure you want to delete all transaction and quote logs?' : 'Tüm geçmiş satış ve teklif loglarını silmek istediğinize emin misiniz?')) {
           if (window.logManager) {
             window.logManager.clearAll();
-            this.showToast('Tüm log geçmişi temizlendi.');
+            this.showToast(isEn() ? 'All log history cleared.' : 'Tüm log geçmişi temizlendi.');
           }
         }
       });
@@ -688,17 +752,17 @@ class AppController {
       const data = {
         name: document.getElementById('editProdName').value,
         unitCost: parseFloat(document.getElementById('editProdCost').value) || 0,
-        category: document.getElementById('editProdCategory').value || 'Genel',
+        category: document.getElementById('editProdCategory').value || (isEn() ? 'General' : 'Genel'),
         currentStock: parseInt(document.getElementById('editProdStock').value) || 0,
         minStock: parseInt(document.getElementById('editProdMinStock').value) || 0
       };
 
       if (id && id !== '-1') {
         window.stockManager.updateItem(id, data);
-        this.showToast('Ürün başarıyla güncellendi');
+        this.showToast(isEn() ? 'Product updated successfully' : 'Ürün başarıyla güncellendi');
       } else {
         window.stockManager.addItem(data);
-        this.showToast('Yeni ürün eklendi');
+        this.showToast(isEn() ? 'New product added' : 'Yeni ürün eklendi');
       }
       this.closeProductEditModal();
     });
@@ -723,7 +787,7 @@ class AppController {
       window.paramManager.addParameter(data);
       window.paramManager.renderUI();
       this.recalculate();
-      this.showToast('Yeni maliyet kalemi eklendi');
+      this.showToast(isEn() ? 'New cost parameter added' : 'Yeni maliyet kalemi eklendi');
       this.closeParamEditModal();
     });
 
@@ -751,19 +815,19 @@ class AppController {
       });
     });
 
-    // Google Sheets Senkronizasyon Butonları (Üst buton ve Stok Sekmesi alt kartı)
+    // Google Sheets Senkronizasyon Butonları
     const handleSheetsSync = async (customUrl = null) => {
-      const url = customUrl || localStorage.getItem('sahavet_sheets_url');
+      const url = customUrl || localStorage.getItem('vetassist_sheets_url') || localStorage.getItem('sahavet_sheets_url');
       if (!url || !url.trim()) {
-        alert('Lütfen önce Google Sheets CSV bağlantı linkinizi girip kaydedin.');
+        alert(isEn() ? 'Please configure your Google Sheets published CSV URL first.' : 'Lütfen önce Google Sheets CSV bağlantı linkinizi girip kaydedin.');
         return;
       }
       try {
-        this.showToast('Google Sheets ile senkronize ediliyor... 🔄');
-        await window.stockManager.syncGoogleSheets(url.trim());
-        this.showToast('Stoklar Google Sheets ile başarıyla güncellendi! ✅');
+        this.showToast(isEn() ? 'Syncing with Google Sheets... 🔄' : 'Google Sheets ile senkronize ediliyor... 🔄');
+        const count = await window.stockManager.syncGoogleSheets(url.trim());
+        this.showToast(isEn() ? `Stock successfully updated from Google Sheets! (${count} items) ✅` : `Stoklar Google Sheets ile başarıyla güncellendi! (${count} ürün) ✅`);
       } catch (err) {
-        alert('Sheets Senkronizasyon Hatası: ' + err.message);
+        alert((isEn() ? 'Sheets Sync Error: ' : 'Sheets Senkronizasyon Hatası: ') + err.message);
       }
     };
 
@@ -784,7 +848,7 @@ class AppController {
     const syncStockTabBtn = document.getElementById('syncStockTabSheetsBtn');
 
     // Başlangıç linkini yükle
-    const initialSheetsUrl = localStorage.getItem('sahavet_sheets_url') || '';
+    const initialSheetsUrl = localStorage.getItem('vetassist_sheets_url') || localStorage.getItem('sahavet_sheets_url') || '';
     if (stockUrlInput) stockUrlInput.value = initialSheetsUrl;
 
     if (toggleLockBtn && stockUrlInput) {
@@ -796,12 +860,13 @@ class AppController {
           stockUrlInput.focus();
           toggleLockBtn.classList.add('is-unlocked');
           lockIcon.textContent = '🔓';
-          lockText.textContent = 'Kilitle & Kaydet';
-          if (lockHint) lockHint.innerHTML = '✏️ <strong>Düzenleme modu açık.</strong> Linki girip "Kilitle & Kaydet"e basın.';
+          lockText.textContent = isEn() ? 'Lock & Save' : 'Kilitle & Kaydet';
+          if (lockHint) lockHint.innerHTML = isEn ? '✏️ <strong>Edit mode active.</strong> Paste link and click "Lock & Save".' : '✏️ <strong>Düzenleme modu açık.</strong> Linki girip "Kilitle & Kaydet"e basın.';
           if (saveStockUrlBtn) saveStockUrlBtn.style.display = 'inline-flex';
         } else {
           // Kilitle ve Kaydet
           const newUrl = stockUrlInput.value.trim();
+          localStorage.setItem('vetassist_sheets_url', newUrl);
           localStorage.setItem('sahavet_sheets_url', newUrl);
           const settingInput = document.getElementById('settingSheetsUrl');
           if (settingInput) settingInput.value = newUrl;
@@ -809,10 +874,10 @@ class AppController {
           stockUrlInput.setAttribute('readonly', 'true');
           toggleLockBtn.classList.remove('is-unlocked');
           lockIcon.textContent = '🔒';
-          lockText.textContent = 'Kilidi Aç';
-          if (lockHint) lockHint.textContent = '🔒 Link kilitlidir. Yanlışlıkla düzenlenmemesi için korunmaktadır.';
+          lockText.textContent = isEn() ? 'Unlock' : 'Kilidi Aç';
+          if (lockHint) lockHint.textContent = isEn ? '🔒 URL is locked to prevent accidental modifications.' : '🔒 Link kilitlidir. Yanlışlıkla düzenlenmemesi için korunmaktadır.';
           if (saveStockUrlBtn) saveStockUrlBtn.style.display = 'none';
-          this.showToast('Google Sheets linki kaydedildi ve kilitlendi! 🔒');
+          this.showToast(isEn() ? 'Google Sheets URL saved and locked! 🔒' : 'Google Sheets linki kaydedildi ve kilitlendi! 🔒');
         }
       });
     }
@@ -820,6 +885,7 @@ class AppController {
     if (saveStockUrlBtn && stockUrlInput) {
       saveStockUrlBtn.addEventListener('click', () => {
         const newUrl = stockUrlInput.value.trim();
+        localStorage.setItem('vetassist_sheets_url', newUrl);
         localStorage.setItem('sahavet_sheets_url', newUrl);
         const settingInput = document.getElementById('settingSheetsUrl');
         if (settingInput) settingInput.value = newUrl;
@@ -828,17 +894,17 @@ class AppController {
         if (toggleLockBtn) {
           toggleLockBtn.classList.remove('is-unlocked');
           lockIcon.textContent = '🔒';
-          lockText.textContent = 'Kilidi Aç';
+          lockText.textContent = isEn() ? 'Unlock' : 'Kilidi Aç';
         }
-        if (lockHint) lockHint.textContent = '🔒 Link kilitlidir. Yanlışlıkla düzenlenmemesi için korunmaktadır.';
+        if (lockHint) lockHint.textContent = isEn ? '🔒 URL is locked to prevent accidental modifications.' : '🔒 Link kilitlidir. Yanlışlıkla düzenlenmemesi için korunmaktadır.';
         saveStockUrlBtn.style.display = 'none';
-        this.showToast('Google Sheets linki kaydedildi ve kilitlendi! 💾');
+        this.showToast(isEn() ? 'Google Sheets URL saved! 💾' : 'Google Sheets linki kaydedildi! 💾');
       });
     }
 
     if (syncStockTabBtn) {
       syncStockTabBtn.addEventListener('click', () => {
-        const url = (stockUrlInput ? stockUrlInput.value : null) || localStorage.getItem('sahavet_sheets_url');
+        const url = (stockUrlInput ? stockUrlInput.value : null) || localStorage.getItem('vetassist_sheets_url') || localStorage.getItem('sahavet_sheets_url');
         handleSheetsSync(url);
       });
     }
@@ -853,9 +919,9 @@ class AppController {
           reader.onload = (event) => {
             try {
               const count = window.stockManager.parseAndImportCsv(event.target.result);
-              this.showToast(`${count} adet ürün CSV dosyasından yüklendi!`);
+              this.showToast(isEn() ? `${count} products imported from CSV!` : `${count} adet ürün CSV dosyasından yüklendi!`);
             } catch (err) {
-              alert('CSV Okuma Hatası: ' + err.message);
+              alert((isEn() ? 'CSV Reading Error: ' : 'CSV Okuma Hatası: ') + err.message);
             }
           };
           reader.readAsText(file);
@@ -866,14 +932,14 @@ class AppController {
     // CSV Dışa Aktar
     document.getElementById('exportCsvBtn').addEventListener('click', () => {
       window.stockManager.exportCsv();
-      this.showToast('CSV dosyası indirildi');
+      this.showToast(isEn() ? 'CSV file downloaded' : 'CSV dosyası indirildi');
     });
 
     // Örnek Veri Yükle
     document.getElementById('loadSampleDataBtn').addEventListener('click', () => {
-      if (confirm('Mevcut liste örnek veteriner ürünleriyle güncellensin mi?')) {
+      if (confirm(isEn() ? 'Reset inventory to sample veterinary products?' : 'Mevcut liste örnek veteriner ürünleriyle güncellensin mi?')) {
         window.stockManager.resetToInitial();
-        this.showToast('Örnek ürünler yüklendi');
+        this.showToast(isEn() ? 'Sample products loaded' : 'Örnek ürünler yüklendi');
       }
     });
 
@@ -883,13 +949,13 @@ class AppController {
     const clinicForm = document.getElementById('clinicSettingsForm');
     if (clinicForm) {
       const info = window.receiptGenerator ? window.receiptGenerator.getClinicInfo() : {};
-      document.getElementById('settingClinicName').value = info.title || 'VETERİNER HİZMET DETAYI';
+      document.getElementById('settingClinicName').value = info.title || (isEn() ? 'VETERINARY SERVICE DETAILS' : 'VETERİNER HİZMET DETAYI');
       document.getElementById('settingBankName').value = info.bank || 'Ziraat Bankası';
       document.getElementById('settingIban').value = info.iban || 'TR12 0001 0002 0003 0004 0005 06';
       document.getElementById('settingAddress').value = info.address || 'Kamçıllı, Mandıra Sokak No 12, 10085 Karesi/Balıkesir';
       document.getElementById('settingPhone').value = info.phone || '0552 185 03 08';
       document.getElementById('settingVatRate').value = info.vatRate || 18;
-      document.getElementById('settingSheetsUrl').value = localStorage.getItem('sahavet_sheets_url') || '';
+      document.getElementById('settingSheetsUrl').value = localStorage.getItem('vetassist_sheets_url') || localStorage.getItem('sahavet_sheets_url') || '';
 
       clinicForm.addEventListener('submit', (e) => {
         e.preventDefault();
@@ -902,17 +968,24 @@ class AppController {
           vatRate: parseFloat(document.getElementById('settingVatRate').value) || 18
         };
         window.receiptGenerator.saveClinicInfo(updated);
-        localStorage.setItem('sahavet_sheets_url', document.getElementById('settingSheetsUrl').value);
         
+        const newUrl = document.getElementById('settingSheetsUrl').value;
+        localStorage.setItem('vetassist_sheets_url', newUrl);
+        localStorage.setItem('sahavet_sheets_url', newUrl);
+        
+        if (stockUrlInput) stockUrlInput.value = newUrl;
+
         this.vatRate = updated.vatRate;
         const vatLabel = document.getElementById('vatRateLabel');
-        if (vatLabel) vatLabel.textContent = `KDV Oranı: %${this.vatRate}`;
+        if (vatLabel) {
+          vatLabel.textContent = isEn() ? `VAT Rate: %${this.vatRate}` : `KDV Oranı: %${this.vatRate}`;
+        }
         this.recalculate();
-        this.showToast('Ayarlar başarıyla kaydedildi! 💾');
+        this.showToast(isEn() ? 'Settings saved successfully! 💾' : 'Ayarlar başarıyla kaydedildi! 💾');
       });
 
       document.getElementById('resetDefaultsBtn').addEventListener('click', () => {
-        if (confirm('Tüm parametreler ve ayarlar fabrika ayarlarına döndürülsün mü?')) {
+        if (confirm(isEn() ? 'Reset all parameters and settings to factory defaults?' : 'Tüm parametreler ve ayarlar fabrika ayarlarına döndürülsün mü?')) {
           localStorage.clear();
           window.location.reload();
         }
@@ -935,6 +1008,7 @@ class AppController {
   }
 
   renderBatchItems() {
+    const isEn = window.i18n && window.i18n.getLanguage() === 'en';
     const container = document.getElementById('batchItemList');
     const searchVal = (document.getElementById('batchSearchInput').value || '').toLowerCase();
     const items = window.stockManager ? window.stockManager.getAll() : [];
@@ -954,9 +1028,9 @@ class AppController {
         <div class="batch-item-info">
           <div class="batch-item-name">
             ${item.name}
-            ${isCritical ? '<span class="badge-alert" style="margin-left:4px;">🚨 Stok: ' + item.currentStock + '</span>' : ''}
+            ${isCritical ? `<span class="badge-alert" style="margin-left:4px;">🚨 ${isEn ? 'Stock:' : 'Stok:'} ${item.currentStock}</span>` : ''}
           </div>
-          <div class="batch-item-meta">Birim: ${salePrice.toFixed(2)} TL (${item.category || 'Genel'})</div>
+          <div class="batch-item-meta">${isEn ? 'Unit Price:' : 'Birim:'} ${salePrice.toFixed(2)} TL (${item.category || (isEn ? 'General' : 'Genel')})</div>
         </div>
         <div class="qty-stepper">
           <button class="btn-step batch-step-minus" data-id="${item.id}">−</button>
@@ -1002,6 +1076,7 @@ class AppController {
   }
 
   confirmBatchAdd() {
+    const isEn = window.i18n && window.i18n.getLanguage() === 'en';
     let count = 0;
     this.batchSelections.forEach((qty, id) => {
       if (qty > 0) {
@@ -1015,7 +1090,7 @@ class AppController {
 
     this.closeBatchAddModal();
     if (count > 0) {
-      this.showToast(`${count} farklı kalem sepete eklendi! 🛒`);
+      this.showToast(isEn ? `${count} different items added to cart! 🛒` : `${count} farklı kalem sepete eklendi! 🛒`);
     }
   }
 
@@ -1066,8 +1141,9 @@ class AppController {
   }
 
   openReceiptPreviewModal() {
+    const isEn = window.i18n && window.i18n.getLanguage() === 'en';
     if (this.cart.length === 0 && this.distanceKm === 0) {
-      alert('Adisyon oluşturmak için lütfen en az bir ilaç/malzeme seçin veya mesafe (KM) girin.');
+      alert(isEn ? 'To create a receipt, please select at least one item or enter distance (KM).' : 'Adisyon oluşturmak için lütfen en az bir ilaç/malzeme seçin veya mesafe (KM) girin.');
       return;
     }
 
@@ -1086,6 +1162,8 @@ class AppController {
    * İşlemi Onayla / Tamamla (Stok Düşme ve Log Kaydetme)
    */
   finalizeTransaction(receiptData) {
+    const isEn = window.i18n && window.i18n.getLanguage() === 'en';
+
     // 1. Eğer Uygulanan Tedavi ise stoktan düş
     if (this.mode === 'treatment') {
       let deductedCount = 0;
@@ -1110,20 +1188,21 @@ class AppController {
 
     // 3. Kullanıcıya bildirim
     if (this.mode === 'treatment') {
-      this.showToast('✅ Tedavi tamamlandı, stoklar güncellendi ve log kaydedildi!');
+      this.showToast(isEn ? '✅ Treatment finalized, stock updated and record logged!' : '✅ Tedavi tamamlandı, stoklar güncellendi ve log kaydedildi!');
     } else {
-      this.showToast('📄 Fiyat teklifi arşive kaydedildi (stoklar korundu).');
+      this.showToast(isEn ? '📄 Price quote archived (stock remained unchanged).' : '📄 Fiyat teklifi arşive kaydedildi (stoklar korundu).');
     }
   }
 
   // Ürün Düzenleme / Ekleme Modal
   openProductEditModal(item = null) {
+    const isEn = window.i18n && window.i18n.getLanguage() === 'en';
     const modal = document.getElementById('productEditModal');
     const title = document.getElementById('productModalTitle');
     const indexInput = document.getElementById('editProductIndex');
 
     if (item) {
-      title.textContent = '✏️ Ürün / Malzeme Düzenle';
+      title.textContent = isEn ? '✏️ Edit Product / Medication' : '✏️ Ürün / Malzeme Düzenle';
       indexInput.value = item.id;
       document.getElementById('editProdName').value = item.name;
       document.getElementById('editProdCost').value = item.unitCost;
@@ -1131,7 +1210,7 @@ class AppController {
       document.getElementById('editProdStock').value = item.currentStock;
       document.getElementById('editProdMinStock').value = item.minStock;
     } else {
-      title.textContent = '➕ Yeni İlaç / Malzeme Ekle';
+      title.textContent = isEn ? '➕ Add New Medication / Supply' : '➕ Yeni İlaç / Malzeme Ekle';
       indexInput.value = '-1';
       document.getElementById('productEditForm').reset();
     }
@@ -1164,6 +1243,10 @@ class AppController {
     this.renderCart();
     this.recalculate();
   }
+}
+
+function item_min(item) {
+  return item && item.minStock !== undefined ? item.minStock : 0;
 }
 
 window.addEventListener('DOMContentLoaded', () => {

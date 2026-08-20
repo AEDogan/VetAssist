@@ -1,10 +1,12 @@
-const CACHE_NAME = 'sahaveteriner-cache-v2';
+const CACHE_NAME = 'vetassist-cache-v3';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
+  './i18n.js',
   './parameters.js',
   './stock.js',
+  './logs.js',
   './receipt.js',
   './app.js',
   './manifest.json',

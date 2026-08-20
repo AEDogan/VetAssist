@@ -1,12 +1,12 @@
 /**
- * SahaVeteriner - Satış & Teklif Geçmişi Log Modülü (logs.js)
+ * VetAssist - Satış & Teklif Geçmişi Log Modülü (logs.js)
  * Yapılan tedavileri ve verilen fiyat tekliflerini yerel hafızada saklar,
  * filtrelenebilir liste sunar, CSV olarak dışa aktarır ve Google Sheets formatına hazırlar.
  */
 
 class LogManager {
   constructor() {
-    this.storageKey = 'sahavet_sales_logs_v2';
+    this.storageKey = 'vetassist_sales_logs_v2';
     this.logs = this.loadLogs();
     this.activeFilter = 'all'; // 'all' | 'treatment' | 'quote'
     this.searchTerm = '';
@@ -14,7 +14,7 @@ class LogManager {
 
   loadLogs() {
     try {
-      const saved = localStorage.getItem(this.storageKey);
+      const saved = localStorage.getItem(this.storageKey) || localStorage.getItem('sahavet_sales_logs_v2');
       if (saved) {
         return JSON.parse(saved);
       }
@@ -45,17 +45,19 @@ class LogManager {
    * Yeni Satış veya Teklif Kaydı Ekle
    */
   addLog(entryData) {
+    const isEn = window.i18n && window.i18n.getLanguage() === 'en';
     const now = new Date();
-    const dateStr = now.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' ' +
-                    now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+    const dateStr = isEn 
+      ? now.toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' }) + ' ' + now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
+      : now.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' ' + now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
 
     const newLog = {
       id: 'log_' + Date.now(),
       timestamp: Date.now(),
       dateStr: dateStr,
       mode: entryData.mode || 'treatment', // 'treatment' | 'quote'
-      modeLabel: entryData.mode === 'treatment' ? 'Uygulanan Tedavi' : 'Fiyat Teklifi',
-      customer: (entryData.customer || '').trim() || 'Genel Müşteri',
+      modeLabel: entryData.mode === 'treatment' ? (isEn ? 'Applied Treatment' : 'Uygulanan Tedavi') : (isEn ? 'Price Quote' : 'Fiyat Teklifi'),
+      customer: (entryData.customer || '').trim() || (isEn ? 'General Client' : 'Genel Müşteri'),
       items: entryData.items || [],
       itemsSummary: entryData.itemsSummary || '',
       distanceKm: entryData.distanceKm || 0,
@@ -106,6 +108,7 @@ class LogManager {
   }
 
   updateKPIs() {
+    const isEn = window.i18n && window.i18n.getLanguage() === 'en';
     let treatmentTotal = 0;
     let quoteTotal = 0;
     let treatmentCount = 0;
@@ -126,9 +129,22 @@ class LogManager {
     const kpiTotalLogsEl = document.getElementById('kpiTotalLogsCount');
     const logsCountBadge = document.getElementById('logsCountBadge');
 
-    if (kpiTreatmentEl) kpiTreatmentEl.textContent = `${treatmentTotal.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} TL`;
-    if (kpiQuoteEl) kpiQuoteEl.textContent = `${quoteTotal.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} TL`;
-    if (kpiTotalLogsEl) kpiTotalLogsEl.textContent = `${this.logs.length} İşlem (${treatmentCount} Tedavi / ${quoteCount} Teklif)`;
+    const locale = isEn ? 'en-US' : 'tr-TR';
+    if (kpiTreatmentEl) kpiTreatmentEl.textContent = `${treatmentTotal.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} TL`;
+    if (kpiQuoteEl) kpiQuoteEl.textContent = `${quoteTotal.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} TL`;
+    
+    if (kpiTotalLogsEl) {
+      if (window.i18n) {
+        kpiTotalLogsEl.textContent = window.i18n.t('logs_count_text', {
+          total: this.logs.length,
+          treatment: treatmentCount,
+          quote: quoteCount
+        });
+      } else {
+        kpiTotalLogsEl.textContent = `${this.logs.length} İşlem (${treatmentCount} Tedavi / ${quoteCount} Teklif)`;
+      }
+    }
+
     if (logsCountBadge) {
       if (this.logs.length > 0) {
         logsCountBadge.textContent = this.logs.length;
@@ -141,6 +157,7 @@ class LogManager {
 
   renderUI() {
     this.updateKPIs();
+    const isEn = window.i18n && window.i18n.getLanguage() === 'en';
     const container = document.getElementById('salesLogsList');
     if (!container) return;
 
@@ -150,8 +167,8 @@ class LogManager {
       container.innerHTML = `
         <div class="empty-state">
           <span class="empty-icon">📜</span>
-          <p>Henüz kayıtlı satış veya fiyat teklifi bulunmuyor.</p>
-          <small>Adisyon oluşturup onayladığınızda veya paylaştığınızda işlemleriniz burada arşivlenir.</small>
+          <p>${window.i18n ? window.i18n.t('logs_empty_title') : 'Henüz kayıtlı satış veya fiyat teklifi bulunmuyor.'}</p>
+          <small>${window.i18n ? window.i18n.t('logs_empty_sub') : 'Adisyon oluşturup onayladığınızda veya paylaştığınızda işlemleriniz burada arşivlenir.'}</small>
         </div>
       `;
       return;
@@ -163,35 +180,45 @@ class LogManager {
       const card = document.createElement('div');
       card.className = `log-item-card ${isTreatment ? 'log-treatment' : 'log-quote'}`;
       
+      const badgeText = isTreatment 
+        ? (isEn ? '💉 Applied Treatment' : '💉 Uygulanan Tedavi') 
+        : (isEn ? '📄 Price Quote' : '📄 Fiyat Teklifi');
+
+      const stockStatusText = log.stockDeducted 
+        ? (isEn ? '✅ Stock Deducted' : '✅ Stoktan Düşüldü') 
+        : (isEn ? '🔒 Stock Unchanged' : '🔒 Stoklar Sabit Kaldı');
+
+      const expenseBadge = log.distributedExpense 
+        ? `<span class="badge-masked" style="margin-left:6px;">✨ ${isEn ? 'Overhead Distributed' : 'Gider Giydirildi'}</span>` 
+        : '';
+
       card.innerHTML = `
         <div class="log-header-row">
           <div class="log-header-left">
             <span class="log-type-badge ${isTreatment ? 'badge-treatment' : 'badge-quote'}">
-              ${isTreatment ? '💉 Uygulanan Tedavi' : '📄 Fiyat Teklifi'}
+              ${badgeText}
             </span>
             <span class="log-customer-name">👤 ${log.customer}</span>
           </div>
           <div class="log-header-right">
             <span class="log-date-text">📅 ${log.dateStr}</span>
-            <button class="btn btn-outline-danger btn-xs delete-log-btn" data-id="${log.id}" title="Kaydı Sil">🗑️</button>
+            <button class="btn btn-outline-danger btn-xs delete-log-btn" data-id="${log.id}" title="${isEn ? 'Delete Record' : 'Kaydı Sil'}">🗑️</button>
           </div>
         </div>
 
         <div class="log-summary-content">
           <div class="log-items-text">
-            <strong>Kalemler:</strong> ${log.itemsSummary || 'Kalem detayı yok'}
+            <strong>${isEn ? 'Items:' : 'Kalemler:'}</strong> ${log.itemsSummary || (isEn ? 'No item details' : 'Kalem detayı yok')}
           </div>
         </div>
 
         <div class="log-footer-row">
           <div class="log-stock-status">
-            ${log.stockDeducted 
-              ? '<span class="status-stock-deducted">✅ Stoktan Düşüldü</span>' 
-              : '<span class="status-stock-fixed">🔒 Stoklar Sabit Kaldı</span>'}
-            ${log.distributedExpense ? '<span class="badge-masked" style="margin-left:6px;">✨ Gider Giydirildi</span>' : ''}
+            <span class="${log.stockDeducted ? 'status-stock-deducted' : 'status-stock-fixed'}">${stockStatusText}</span>
+            ${expenseBadge}
           </div>
           <div class="log-total-info">
-            ${log.isVatEnabled ? `<small class="text-muted">(KDV Dahil) </small>` : ''}
+            ${log.isVatEnabled ? `<small class="text-muted">(${isEn ? 'Incl. VAT' : 'KDV Dahil'}) </small>` : ''}
             <strong class="log-grand-amount text-mono">${parseFloat(log.grandTotal).toFixed(2)} TL</strong>
           </div>
         </div>
@@ -205,7 +232,7 @@ class LogManager {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
         const id = btn.getAttribute('data-id');
-        if (confirm('Bu işlem kaydını silmek istediğinize emin misiniz?')) {
+        if (confirm(isEn ? 'Are you sure you want to delete this log entry?' : 'Bu işlem kaydını silmek istediğinize emin misiniz?')) {
           this.deleteLog(id);
         }
       });
@@ -213,31 +240,38 @@ class LogManager {
   }
 
   /**
-   * Google Sheets / Excel Uyumlu CSV Olarak İndir (Satis_Loglari.csv)
-   * Kolonlar: Tarih_Saat, Islem_Tipi, Musteri_Detay, Satilan_Kalemler, Ara_Toplam, KDV, Genel_Toplam, Stok_Dustu
+   * Google Sheets / Excel Uyumlu CSV Olarak İndir (Sales_Logs.csv)
    */
   exportCsv() {
-    let csv = 'Tarih_Saat,Islem_Tipi,Musteri_Detay,Satilan_Kalemler,Ara_Toplam,KDV,Genel_Toplam,Stok_Dustu\n';
+    const isEn = window.i18n && window.i18n.getLanguage() === 'en';
+    let csv = isEn 
+      ? 'Date_Time,Transaction_Type,Customer_Name,Items_Summary,SubTotal,VAT,Grand_Total,Stock_Deducted\n'
+      : 'Tarih_Saat,Islem_Tipi,Musteri_Detay,Satilan_Kalemler,Ara_Toplam,KDV,Genel_Toplam,Stok_Dustu\n';
     
     this.logs.forEach(log => {
       const itemsEscaped = `"${(log.itemsSummary || '').replace(/"/g, '""')}"`;
       const custEscaped = `"${(log.customer || '').replace(/"/g, '""')}"`;
-      const typeStr = log.mode === 'treatment' ? 'Uygulanan Tedavi' : 'Fiyat Teklifi';
-      const stockStr = log.stockDeducted ? 'EVET' : 'HAYIR';
-      const kdvStr = log.isVatEnabled ? `${log.vatAmount.toFixed(2)} TL (%${log.vatRate})` : 'KDV Yok';
+      const typeStr = isTreatmentType(log.mode, isEn);
+      const stockStr = log.stockDeducted ? (isEn ? 'YES' : 'EVET') : (isEn ? 'NO' : 'HAYIR');
+      const kdvStr = log.isVatEnabled ? `${log.vatAmount.toFixed(2)} TL (%${log.vatRate})` : (isEn ? 'No VAT' : 'KDV Yok');
 
       csv += `"${log.dateStr}","${typeStr}",${custEscaped},${itemsEscaped},${log.subTotal.toFixed(2)},"${kdvStr}",${log.grandTotal.toFixed(2)},"${stockStr}"\n`;
     });
 
-    const blob = new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8;' }); // UTF-8 BOM for Turkish Excel
+    const blob = new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8;' }); // UTF-8 BOM for Excel
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.setAttribute('href', url);
-    link.setAttribute('download', `SahaVeteriner_Satis_Loglari_${new Date().toISOString().slice(0,10)}.csv`);
+    link.setAttribute('download', `VetAssist_${isEn ? 'Sales_Logs' : 'Satis_Loglari'}_${new Date().toISOString().slice(0,10)}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
   }
+}
+
+function isTreatmentType(mode, isEn) {
+  if (mode === 'treatment') return isEn ? 'Applied Treatment' : 'Uygulanan Tedavi';
+  return isEn ? 'Price Quote' : 'Fiyat Teklifi';
 }
 
 window.logManager = new LogManager();

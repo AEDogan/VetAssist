@@ -1,5 +1,5 @@
 /**
- * SahaVeteriner - Dinamik Maliyet Parametreleri Modülü (parameters.js)
+ * VetAssist - Dinamik Maliyet Parametreleri Modülü (parameters.js)
  * Kâr marjı, KM ücreti, sabit klinik gideri ve ek maliyetlerin yönetimini sağlar.
  * Sabit Klinik Masrafını Kalemlere Orantılı Dağıtma (Maliyet Giydirme) özelliğini destekler.
  */
@@ -8,60 +8,68 @@ const DEFAULT_PARAMETERS = [
   {
     id: 'profit_margin',
     name: 'İlaç/Ürün Kâr Marjı',
+    name_en: 'Medication/Product Markup Margin',
     type: 'percent', // 'percent', 'fixed', 'multiplier'
     value: 25, // %25
     enabled: true,
     visibility: 'internal', // İlaç birim fiyatına doğrudan yansır
     isSystem: true,
     removable: false,
-    description: 'Tüm ilaç ve malzeme maliyetlerinin üzerine eklenen kâr yüzdesi.'
+    description: 'Tüm ilaç ve malzeme maliyetlerinin üzerine eklenen kâr yüzdesi.',
+    description_en: 'Profit margin percentage applied on top of medication & supply costs.'
   },
   {
     id: 'distance_rate',
     name: 'KM Başına Ulaşım Ücreti',
+    name_en: 'Travel Fee per KM',
     type: 'multiplier',
     value: 25.00, // 25 TL/km
     enabled: true,
     visibility: 'separate', // 'separate' veya 'masked'
     isSystem: true,
     removable: false,
-    description: 'Girilen mesafe (KM) ile çarpılarak ulaşıma eklenir.'
+    description: 'Girilen mesafe (KM) ile çarpılarak ulaşıma eklenir.',
+    description_en: 'Multiplied by distance traveled (KM) and added to billing.'
   },
   {
     id: 'clinic_fixed_fee',
     name: 'Sabit Klinik Hizmet Gideri',
+    name_en: 'Fixed Clinic Service Fee',
     type: 'fixed',
     value: 400.00, // 400 TL
     enabled: true,
     visibility: 'separate', // 'separate' | 'masked'
     isSystem: false,
     removable: true,
-    description: 'Her işleme standart olarak eklenen sabit servis payı.'
+    description: 'Her işleme standart olarak eklenen sabit servis payı.',
+    description_en: 'Standard service fee added to each appointment/visit.'
   },
   {
     id: 'consumable_fee',
     name: 'Sarf Malzeme & Dezenfeksiyon Payı',
+    name_en: 'Consumables & Sanitization Fee',
     type: 'fixed',
     value: 50.00, // 50 TL
     enabled: false,
     visibility: 'masked',
     isSystem: false,
     removable: true,
-    description: 'Eldiven, enjektör, dezenfektan gibi genel sarf giderleri.'
+    description: 'Eldiven, enjektör, dezenfektan gibi genel sarf giderleri.',
+    description_en: 'General consumables such as gloves, syringes, and sanitizers.'
   }
 ];
 
 class ParameterManager {
   constructor() {
-    this.storageKey = 'sahavet_parameters_v2';
-    this.distributeKey = 'sahavet_distribute_fixed_expense_v2';
+    this.storageKey = 'vetassist_parameters_v2';
+    this.distributeKey = 'vetassist_distribute_fixed_expense_v2';
     this.parameters = this.loadParameters();
     this.distributeFixedExpense = this.loadDistributeFixedExpense();
   }
 
   loadParameters() {
     try {
-      const saved = localStorage.getItem(this.storageKey);
+      const saved = localStorage.getItem(this.storageKey) || localStorage.getItem('sahavet_parameters_v2');
       if (saved) {
         return JSON.parse(saved);
       }
@@ -83,7 +91,7 @@ class ParameterManager {
   }
 
   loadDistributeFixedExpense() {
-    return localStorage.getItem(this.distributeKey) === 'true';
+    return (localStorage.getItem(this.distributeKey) || localStorage.getItem('sahavet_distribute_fixed_expense_v2')) === 'true';
   }
 
   setDistributeFixedExpense(val) {
@@ -173,10 +181,9 @@ class ParameterManager {
 
   /**
    * Belirli bir sepet ve KM için parametre dökümünü hesaplar.
-   * Eğer 'distributeFixedExpense' aktifse ve sepette ilaç varsa,
-   * sabit klinik gideri ayrı bir satır olarak listelenmez (ilaçların içine yedirilir).
    */
   calculateBreakdown(cartSubtotal, distanceKm, hasCartItems = false) {
+    const isEn = window.i18n && window.i18n.getLanguage() === 'en';
     let visibleItems = [];
     let maskedTotal = 0;
     let maskedItemsList = [];
@@ -208,13 +215,15 @@ class ParameterManager {
         continue;
       }
 
+      const paramDisplayName = isEn && param.name_en ? param.name_en : param.name;
+
       if (param.visibility === 'masked') {
         maskedTotal += amount;
-        maskedItemsList.push({ name: param.name, amount: amount });
+        maskedItemsList.push({ name: paramDisplayName, amount: amount });
       } else {
         visibleItems.push({
           id: param.id,
-          name: param.id === 'distance_rate' ? `Ulaşım Bedeli (${distanceKm} km)` : param.name,
+          name: param.id === 'distance_rate' ? (isEn ? `Travel Fee (${distanceKm} km)` : `Ulaşım Bedeli (${distanceKm} km)`) : paramDisplayName,
           qty: param.id === 'distance_rate' ? `${distanceKm} km` : '1',
           unitPrice: amount,
           total: amount
@@ -226,7 +235,7 @@ class ParameterManager {
     if (maskedTotal > 0) {
       visibleItems.push({
         id: 'masked_other_expenses',
-        name: 'Diğer Hizmet ve Sarf Bedelleri',
+        name: isEn ? 'Other Services & Supplies' : 'Diğer Hizmet ve Sarf Bedelleri',
         qty: '1',
         unitPrice: maskedTotal,
         total: maskedTotal,
@@ -247,6 +256,7 @@ class ParameterManager {
     const container = document.getElementById('parametersList');
     if (!container) return;
 
+    const isEn = window.i18n && window.i18n.getLanguage() === 'en';
     container.innerHTML = '';
 
     // Orantılı Sabit Gider Dağıtımı Banner / Kartı
@@ -256,13 +266,16 @@ class ParameterManager {
       <div class="card-title-row">
         <div>
           <h3 class="section-title" style="font-size:1rem; display:flex; align-items:center; gap:8px;">
-            <span>✨</span> Sabit Gideri İlaç Fiyatlarına Orantılı Dağıt (Maliyet Giydirme)
+            <span>✨</span> ${isEn ? 'Distribute Fixed Overhead Proportionally (Cost Absorption)' : 'Sabit Gideri İlaç Fiyatlarına Orantılı Dağıt (Maliyet Giydirme)'}
           </h3>
           <p class="section-desc">
-            Açık olduğunda <strong>Sabit Klinik Gideri (${this.getFixedClinicFee().toFixed(2)} TL)</strong> fişte ayrı bir satır olarak görünmez; ilaçların kendi kârlı tutarları oranında fiyatlarına yedirilir.
+            ${isEn ? 
+              `When active, <strong>Fixed Clinic Fee (${this.getFixedClinicFee().toFixed(2)} TL)</strong> is not itemized separately on receipts; it is absorbed proportionally into the prices of medications based on their value.` : 
+              `Açık olduğunda <strong>Sabit Klinik Gideri (${this.getFixedClinicFee().toFixed(2)} TL)</strong> fişte ayrı bir satır olarak görünmez; ilaçların kendi kârlı tutarları oranında fiyatlarına yedirilir.`
+            }
           </p>
           <small style="color:var(--primary); font-weight:700;">
-            💡 Kural: Kâr oranı sadece ürünün ham maliyetine uygulanır; sabit gider kârsız yalın tutarıyla paylaştırılır.
+            ${isEn ? '💡 Rule: Profit margin applies strictly to wholesale medication costs; overhead fee is distributed cost-neutral without markup.' : '💡 Kural: Kâr oranı sadece ürünün ham maliyetine uygulanır; sabit gider kârsız yalın tutarıyla paylaştırılır.'}
           </small>
         </div>
         <label class="toggle-switch lg">
@@ -284,22 +297,29 @@ class ParameterManager {
       if (param.type === 'multiplier') suffix = 'TL/km';
 
       const isProfitMargin = param.id === 'profit_margin';
-      const isDistance = param.id === 'distance_rate';
       const isClinicFee = param.id === 'clinic_fixed_fee';
+
+      const paramTitle = isEn && param.name_en ? param.name_en : param.name;
+      const paramDesc = isEn && param.description_en ? param.description_en : (param.description || '');
+
+      let typeDesc = 'Sabit Tutar';
+      if (param.type === 'percent') typeDesc = isEn ? 'Percentage' : 'Yüzde Oranı';
+      else if (param.type === 'multiplier') typeDesc = isEn ? 'Multiplier' : 'Birim Çarpan';
+      else typeDesc = isEn ? 'Fixed Amount' : 'Sabit Tutar';
 
       card.innerHTML = `
         <div class="param-header-row">
           <div>
             <span class="param-title">
-              ${param.name}
-              ${isClinicFee && this.distributeFixedExpense ? '<span class="badge-masked" style="margin-left:6px;">✨ Dağıtımda</span>' : ''}
+              ${paramTitle}
+              ${isClinicFee && this.distributeFixedExpense ? `<span class="badge-masked" style="margin-left:6px;">✨ ${isEn ? 'Distributing' : 'Dağıtımda'}</span>` : ''}
             </span>
-            <p class="section-desc">${param.description || ''}</p>
+            <p class="section-desc">${paramDesc}</p>
           </div>
           <div style="display:flex; align-items:center; gap:8px;">
             ${param.removable ? `
-              <button class="btn btn-outline-danger btn-xs delete-param-btn" data-id="${param.id}" title="Bu parametreyi tamamen sil">
-                🗑️ Sil
+              <button class="btn btn-outline-danger btn-xs delete-param-btn" data-id="${param.id}" title="${isEn ? 'Delete parameter' : 'Bu parametreyi tamamen sil'}">
+                🗑️ ${isEn ? 'Delete' : 'Sil'}
               </button>
             ` : ''}
             <label class="toggle-switch">
@@ -310,25 +330,29 @@ class ParameterManager {
         </div>
 
         <div class="param-val-input-row">
-          <label style="font-size:0.8rem; font-weight:700; color:var(--text-muted);">Değer / Tutar:</label>
+          <label style="font-size:0.8rem; font-weight:700; color:var(--text-muted);">${isEn ? 'Value / Amount:' : 'Değer / Tutar:'}</label>
           <div class="input-with-suffix" style="max-width: 140px;">
             <input type="number" class="form-input text-bold param-value-input" data-id="${param.id}" value="${param.value}" step="0.5" min="0">
             <span class="input-suffix">${suffix}</span>
           </div>
-          <span style="font-size:0.75rem; color:var(--text-muted);">(${param.type === 'percent' ? 'Yüzde Oranı' : param.type === 'multiplier' ? 'Birim Çarpan' : 'Sabit Tutar'})</span>
+          <span style="font-size:0.75rem; color:var(--text-muted);">(${typeDesc})</span>
         </div>
 
         ${!isProfitMargin ? `
           <div class="param-vis-switch-row">
             <div>
-              <strong>Adisyonda Müşteriye Görünme Şekli:</strong>
+              <strong>${isEn ? 'Receipt Display Mode:' : 'Adisyonda Müşteriye Görünme Şekli:'}</strong>
               <div style="font-size:0.72rem; color:var(--text-muted);">
-                ${isClinicFee && this.distributeFixedExpense ? '✨ İlaç fiyatlarına orantılı dağıtılır (Ayrı satır basılmaz)' : param.visibility === 'masked' ? '🔒 "Diğer Giderler" başlığı altında toplanır' : '👁️ Kendi adıyla ayrı satırda listelenir'}
+                ${isClinicFee && this.distributeFixedExpense ? 
+                  (isEn ? '✨ Distributed into medication prices (Not itemized separately)' : '✨ İlaç fiyatlarına orantılı dağıtılır (Ayrı satır basılmaz)') : 
+                  param.visibility === 'masked' ? 
+                  (isEn ? '🔒 Grouped under "Other Expenses" header' : '🔒 "Diğer Giderler" başlığı altında toplanır') : 
+                  (isEn ? '👁️ Itemized on its own line' : '👁️ Kendi adıyla ayrı satırda listelenir')}
               </div>
             </div>
             <select class="form-select param-vis-select" data-id="${param.id}" style="max-width:200px; padding:6px 10px; font-size:0.78rem;" ${isClinicFee && this.distributeFixedExpense ? 'disabled' : ''}>
-              <option value="separate" ${param.visibility === 'separate' ? 'selected' : ''}>👁️ Ayrı Satırda Göster</option>
-              <option value="masked" ${param.visibility === 'masked' ? 'selected' : ''}>🔒 "Diğer Giderler" Olarak Birleştir</option>
+              <option value="separate" ${param.visibility === 'separate' ? 'selected' : ''}>👁️ ${isEn ? 'Separate Line' : 'Ayrı Satırda Göster'}</option>
+              <option value="masked" ${param.visibility === 'masked' ? 'selected' : ''}>🔒 ${isEn ? 'Group under "Other Expenses"' : '"Diğer Giderler" Olarak Birleştir'}</option>
             </select>
           </div>
         ` : ''}
@@ -381,7 +405,8 @@ class ParameterManager {
     document.querySelectorAll('.delete-param-btn').forEach(btn => {
       btn.addEventListener('click', (e) => {
         const id = btn.getAttribute('data-id');
-        if (confirm('Bu maliyet kalemini tamamen kaldırmak istediğinize emin misiniz?')) {
+        const isEn = window.i18n && window.i18n.getLanguage() === 'en';
+        if (confirm(isEn ? 'Are you sure you want to delete this cost parameter?' : 'Bu maliyet kalemini tamamen kaldırmak istediğinize emin misiniz?')) {
           this.deleteParameter(id);
           this.renderUI();
         }

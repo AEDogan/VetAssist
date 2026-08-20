@@ -1,6 +1,6 @@
 /**
- * SahaVeteriner - Stok & Envanter Yönetimi Modülü (stock.js)
- * Google Sheets CSV Senkronizasyonu, Offline Cache, Kritik Stok Alarmları
+ * VetAssist - Stok & Envanter Yönetimi Modülü (stock.js)
+ * Google Sheets CSV Senkronizasyonu, Offline Cache, Kritik Stok Alarmları, Çoklu Dil Desteği
  */
 
 const INITIAL_INVENTORY = [
@@ -23,7 +23,7 @@ const INITIAL_INVENTORY = [
 
 class StockManager {
   constructor() {
-    this.storageKey = 'sahavet_inventory_v2';
+    this.storageKey = 'vetassist_inventory_v2';
     this.inventory = this.loadInventory();
     this.activeFilter = 'all'; // 'all' | 'critical'
     this.activeCategory = 'all';
@@ -32,7 +32,7 @@ class StockManager {
 
   loadInventory() {
     try {
-      const saved = localStorage.getItem(this.storageKey);
+      const saved = localStorage.getItem(this.storageKey) || localStorage.getItem('sahavet_inventory_v2');
       if (saved) {
         return JSON.parse(saved);
       }
@@ -81,7 +81,7 @@ class StockManager {
       unitCost: parseFloat(itemData.unitCost) || 0,
       currentStock: parseInt(itemData.currentStock) || 0,
       minStock: parseInt(itemData.minStock) || 0,
-      category: itemData.category ? itemData.category.trim() : 'Genel'
+      category: itemData.category ? itemData.category.trim() : (window.i18n && window.i18n.getLanguage() === 'en' ? 'General' : 'Genel')
     };
     this.inventory.push(newItem);
     this.saveInventory();
@@ -181,6 +181,7 @@ class StockManager {
     this.updateKPIs();
     this.renderCategoryPills();
 
+    const isEn = window.i18n && window.i18n.getLanguage() === 'en';
     const container = document.getElementById('stockItemsList');
     if (!container) return;
 
@@ -190,8 +191,8 @@ class StockManager {
       container.innerHTML = `
         <div class="empty-state">
           <span class="empty-icon">🔍</span>
-          <p>Arama kriterine uygun ürün bulunamadı.</p>
-          <small>Filtreleri temizleyebilir veya yeni ürün ekleyebilirsiniz.</small>
+          <p>${window.i18n ? window.i18n.t('stock_empty_title') : 'Arama kriterine uygun ürün bulunamadı.'}</p>
+          <small>${window.i18n ? window.i18n.t('stock_empty_sub') : 'Filtreleri temizleyebilir veya yeni ürün ekleyebilirsiniz.'}</small>
         </div>
       `;
       return;
@@ -210,35 +211,35 @@ class StockManager {
         <div class="stock-card-header">
           <div>
             <div class="stock-card-title">${item.name}</div>
-            <div class="stock-card-category">📁 ${item.category || 'Genel'}</div>
+            <div class="stock-card-category">📁 ${item.category || (isEn ? 'General' : 'Genel')}</div>
           </div>
           <div>
             ${isCritical 
-              ? `<span class="badge-alert">🚨 KRİTİK STOK (${item.currentStock}/${item.minStock})</span>` 
-              : `<span class="badge-normal">✅ Yeterli (${item.currentStock})</span>`}
+              ? `<span class="badge-alert">🚨 ${isEn ? 'LOW STOCK' : 'KRİTİK STOK'} (${item.currentStock}/${item.minStock})</span>` 
+              : `<span class="badge-normal">✅ ${isEn ? 'Sufficient' : 'Yeterli'} (${item.currentStock})</span>`}
           </div>
         </div>
 
         <div class="stock-card-details">
           <div>
-            <span style="font-size:0.72rem; color:var(--text-muted);">Birim Maliyet:</span>
+            <span style="font-size:0.72rem; color:var(--text-muted);">${isEn ? 'Unit Cost:' : 'Birim Maliyet:'}</span>
             <strong class="text-mono" style="display:block;">${parseFloat(item.unitCost).toFixed(2)} TL</strong>
           </div>
           <div>
-            <span style="font-size:0.72rem; color:var(--text-muted);">Satış Fiyatı (+%${profitMargin}):</span>
+            <span style="font-size:0.72rem; color:var(--text-muted);">${isEn ? `Sale Price (+%${profitMargin}):` : `Satış Fiyatı (+%${profitMargin}):`}</span>
             <strong class="text-mono" style="display:block; color:var(--primary);">${salePrice.toFixed(2)} TL</strong>
           </div>
         </div>
 
         <div class="stock-card-actions">
           <div style="display:flex; align-items:center; gap:6px;">
-            <span style="font-size:0.78rem; font-weight:700;">Stok:</span>
+            <span style="font-size:0.78rem; font-weight:700;">${isEn ? 'Stock:' : 'Stok:'}</span>
             <button class="btn btn-outline-secondary btn-xs adjust-stock-btn" data-id="${item.id}" data-delta="-1">➖</button>
             <span class="text-mono text-bold" style="font-size:0.95rem; min-width:24px; text-align:center;">${item.currentStock}</span>
             <button class="btn btn-outline-secondary btn-xs adjust-stock-btn" data-id="${item.id}" data-delta="1">➕</button>
           </div>
           <div style="display:flex; gap:6px;">
-            <button class="btn btn-outline-primary btn-xs edit-item-btn" data-id="${item.id}">✏️ Düzenle</button>
+            <button class="btn btn-outline-primary btn-xs edit-item-btn" data-id="${item.id}">✏️ ${isEn ? 'Edit' : 'Düzenle'}</button>
             <button class="btn btn-outline-danger btn-xs delete-item-btn" data-id="${item.id}">🗑️</button>
           </div>
         </div>
@@ -253,8 +254,9 @@ class StockManager {
     const container = document.getElementById('categoryPills');
     if (!container) return;
 
+    const isEn = window.i18n && window.i18n.getLanguage() === 'en';
     const categories = this.getCategories();
-    let html = `<button class="cat-pill ${this.activeCategory === 'all' ? 'active' : ''}" data-cat="all">Tüm Kategoriler</button>`;
+    let html = `<button class="cat-pill ${this.activeCategory === 'all' ? 'active' : ''}" data-cat="all">${isEn ? 'All Categories' : 'Tüm Kategoriler'}</button>`;
 
     categories.forEach(cat => {
       html += `<button class="cat-pill ${this.activeCategory === cat ? 'active' : ''}" data-cat="${cat}">${cat}</button>`;
@@ -296,7 +298,8 @@ class StockManager {
       btn.addEventListener('click', (e) => {
         const id = btn.getAttribute('data-id');
         const item = this.get(id);
-        if (item && confirm(`"${item.name}" ürününü silmek istediğinize emin misiniz?`)) {
+        const isEn = window.i18n && window.i18n.getLanguage() === 'en';
+        if (item && confirm(isEn ? `Are you sure you want to delete "${item.name}"?` : `"${item.name}" ürününü silmek istediğinize emin misiniz?`)) {
           this.deleteItem(id);
         }
       });
@@ -307,30 +310,31 @@ class StockManager {
    * Google Sheets CSV Senkronizasyonu
    */
   async syncGoogleSheets(csvUrl) {
+    const isEn = window.i18n && window.i18n.getLanguage() === 'en';
     if (!csvUrl) {
-      throw new Error('Google Sheets CSV bağlantı adresi girilmedi. Lütfen Stok sekmesindeki link alanından veya Ayarlar sekmesinden URL tanımlayın.');
+      throw new Error(isEn ? 'Google Sheets CSV link is not configured. Please enter a published URL in Settings or Stock tab.' : 'Google Sheets CSV bağlantı adresi girilmedi. Lütfen Stok sekmesindeki link alanından veya Ayarlar sekmesinden URL tanımlayın.');
     }
 
     const response = await fetch(csvUrl);
     if (!response.ok) {
-      throw new Error(`Google Sheets tablosuna erişilemedi: Durum Kodu ${response.status}`);
+      throw new Error(isEn ? `Could not access Google Sheets table: Status Code ${response.status}` : `Google Sheets tablosuna erişilemedi: Durum Kodu ${response.status}`);
     }
 
     const csvText = await response.text();
-    this.parseAndImportCsv(csvText);
+    return this.parseAndImportCsv(csvText);
   }
 
   /**
    * CSV Metnini Ayrıştırıp Envantere Ekler
    */
   parseAndImportCsv(csvText) {
+    const isEn = window.i18n && window.i18n.getLanguage() === 'en';
     const lines = csvText.split(/\r?\n/).filter(line => line.trim().length > 0);
     if (lines.length <= 1) {
-      throw new Error('CSV dosyasında veri satırı bulunamadı.');
+      throw new Error(isEn ? 'No data rows found in CSV file.' : 'CSV dosyasında veri satırı bulunamadı.');
     }
 
     const newInventory = [];
-    // 0. satır başlıklar (Urun_Adi, Birim_Maliyet, Mevcut_Stok, Min_Stok, Kategori)
     for (let i = 1; i < lines.length; i++) {
       const parts = lines[i].split(',').map(s => s.trim().replace(/^["']|["']$/g, ''));
       if (parts.length >= 2 && parts[0]) {
@@ -340,7 +344,7 @@ class StockManager {
           unitCost: parseFloat(parts[1].replace(',', '.')) || 0,
           currentStock: parseInt(parts[2]) || 0,
           minStock: parseInt(parts[3]) || 0,
-          category: parts[4] || 'Genel'
+          category: parts[4] || (isEn ? 'General' : 'Genel')
         });
       }
     }
@@ -351,7 +355,7 @@ class StockManager {
       this.renderUI();
       return newInventory.length;
     } else {
-      throw new Error('Geçerli ürün satırları okunamadı.');
+      throw new Error(isEn ? 'Valid product rows could not be parsed.' : 'Geçerli ürün satırları okunamadı.');
     }
   }
 
@@ -368,7 +372,7 @@ class StockManager {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.setAttribute('href', url);
-    link.setAttribute('download', `SahaVeteriner_Stok_${new Date().toISOString().slice(0,10)}.csv`);
+    link.setAttribute('download', `VetAssist_Stok_${new Date().toISOString().slice(0,10)}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

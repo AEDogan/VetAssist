@@ -1,6 +1,7 @@
 /**
- * SahaVeteriner - Görsel Adisyon & Fiş Oluşturucu ve WhatsApp Paylaşım Servisi (receipt.js)
+ * VetAssist - Görsel Adisyon & Fiş Oluşturucu ve WhatsApp Paylaşım Servisi (receipt.js)
  * HTML5 Canvas ile piksel hassasiyetinde .JPG formatında Adisyon/Teklif Slip üretir.
+ * Çoklu dil (Türkçe & İngilizce) tam desteklidir.
  */
 
 class ReceiptGenerator {
@@ -9,37 +10,59 @@ class ReceiptGenerator {
   }
 
   getClinicInfo() {
+    const isEn = window.i18n && window.i18n.getLanguage() === 'en';
+    const defaultTitle = isEn ? 'VETERINARY SERVICE DETAILS' : 'VETERİNER HİZMET DETAYI';
     return {
-      title: localStorage.getItem('sahavet_clinic_title') || 'VETERİNER HİZMET DETAYI',
-      bank: localStorage.getItem('sahavet_bank_name') || 'Ziraat Bankası',
-      iban: localStorage.getItem('sahavet_iban') || 'TR12 0001 0002 0003 0004 0005 06',
-      address: localStorage.getItem('sahavet_address') || 'Kamçıllı, Mandıra Sokak No 12, 10085 Karesi/Balıkesir',
-      phone: localStorage.getItem('sahavet_phone') || '0552 185 03 08',
-      vatRate: parseFloat(localStorage.getItem('sahavet_vat_rate')) || 18
+      title: localStorage.getItem('vetassist_clinic_title') || localStorage.getItem('sahavet_clinic_title') || defaultTitle,
+      bank: localStorage.getItem('vetassist_bank_name') || localStorage.getItem('sahavet_bank_name') || 'Ziraat Bankası',
+      iban: localStorage.getItem('vetassist_iban') || localStorage.getItem('sahavet_iban') || 'TR12 0001 0002 0003 0004 0005 06',
+      address: localStorage.getItem('vetassist_address') || localStorage.getItem('sahavet_address') || 'Kamçıllı, Mandıra Sokak No 12, 10085 Karesi/Balıkesir',
+      phone: localStorage.getItem('vetassist_phone') || localStorage.getItem('sahavet_phone') || '0552 185 03 08',
+      vatRate: parseFloat(localStorage.getItem('vetassist_vat_rate') || localStorage.getItem('sahavet_vat_rate')) || 18
     };
   }
 
   saveClinicInfo(info) {
-    if (info.title) localStorage.setItem('sahavet_clinic_title', info.title);
-    if (info.bank) localStorage.setItem('sahavet_bank_name', info.bank);
-    if (info.iban) localStorage.setItem('sahavet_iban', info.iban);
-    if (info.address) localStorage.setItem('sahavet_address', info.address);
-    if (info.phone) localStorage.setItem('sahavet_phone', info.phone);
-    if (info.vatRate !== undefined) localStorage.setItem('sahavet_vat_rate', info.vatRate);
+    if (info.title) {
+      localStorage.setItem('vetassist_clinic_title', info.title);
+      localStorage.setItem('sahavet_clinic_title', info.title);
+    }
+    if (info.bank) {
+      localStorage.setItem('vetassist_bank_name', info.bank);
+      localStorage.setItem('sahavet_bank_name', info.bank);
+    }
+    if (info.iban) {
+      localStorage.setItem('vetassist_iban', info.iban);
+      localStorage.setItem('sahavet_iban', info.iban);
+    }
+    if (info.address) {
+      localStorage.setItem('vetassist_address', info.address);
+      localStorage.setItem('sahavet_address', info.address);
+    }
+    if (info.phone) {
+      localStorage.setItem('vetassist_phone', info.phone);
+      localStorage.setItem('sahavet_phone', info.phone);
+    }
+    if (info.vatRate !== undefined) {
+      localStorage.setItem('vetassist_vat_rate', info.vatRate);
+      localStorage.setItem('sahavet_vat_rate', info.vatRate);
+    }
   }
 
   /**
    * Adisyonu Modal İçinde HTML Olarak Render Eder
    */
   renderHtmlPreview(receiptData) {
+    const isEn = window.i18n && window.i18n.getLanguage() === 'en';
     const info = this.getClinicInfo();
     const now = new Date();
-    const dateStr = now.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' ' +
-                    now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+    const dateStr = isEn 
+      ? now.toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' }) + ' ' + now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
+      : now.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' ' + now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
 
     // Mod Başlığı Belirleme (Uygulanan Tedavi vs Fiyat Teklifi)
     const isQuote = receiptData.mode === 'quote';
-    const activeTitle = isQuote ? 'FİYAT TEKLİFİ / BİLGİLENDİRME' : (info.title || 'VETERİNER HİZMET DETAYI');
+    const activeTitle = isQuote ? (isEn ? 'PRICE QUOTE / ESTIMATE' : 'FİYAT TEKLİFİ / BİLGİLENDİRME') : (info.title || (isEn ? 'VETERINARY SERVICE DETAILS' : 'VETERİNER HİZMET DETAYI'));
 
     // Başlık ve Tarih
     document.getElementById('receiptPreviewTitle').textContent = activeTitle;
@@ -77,7 +100,7 @@ class ReceiptGenerator {
     const kdvLine = document.getElementById('receiptKdvLine');
     if (receiptData.isVatEnabled) {
       kdvLine.style.display = 'flex';
-      document.getElementById('receiptKdvTitle').textContent = `KDV (%${receiptData.vatRate}):`;
+      document.getElementById('receiptKdvTitle').textContent = isEn ? `VAT (%${receiptData.vatRate}):` : `KDV (%${receiptData.vatRate}):`;
       document.getElementById('receiptKdv').textContent = `${receiptData.vatAmount.toFixed(2)} TL`;
     } else {
       kdvLine.style.display = 'none';
@@ -96,10 +119,10 @@ class ReceiptGenerator {
     if (modeBadge) {
       if (isQuote) {
         modeBadge.className = 'badge-quote';
-        modeBadge.textContent = '📄 FİYAT TEKLİFİ (Stoktan Düşülmez)';
+        modeBadge.textContent = isEn ? '📄 PRICE QUOTE (Stock remains unchanged)' : '📄 FİYAT TEKLİFİ (Stoktan Düşülmez)';
       } else {
         modeBadge.className = 'badge-treatment';
-        modeBadge.textContent = '💉 UYGULANAN TEDAVİ (Stoktan Düşülecek)';
+        modeBadge.textContent = isEn ? '💉 APPLIED TREATMENT (Stock will be deducted)' : '💉 UYGULANAN TEDAVİ (Stoktan Düşülecek)';
       }
     }
 
@@ -112,13 +135,14 @@ class ReceiptGenerator {
    * WhatsApp İçin Şık Formatlı Metin Şablonu Üretir
    */
   generateWhatsAppText(receiptData, info, dateStr, activeTitle) {
+    const isEn = window.i18n && window.i18n.getLanguage() === 'en';
     const isQuote = receiptData.mode === 'quote';
-    const headerTitle = activeTitle || (isQuote ? 'FİYAT TEKLİFİ / BİLGİLENDİRME' : 'VETERİNER HİZMET DETAYI');
+    const headerTitle = activeTitle || (isQuote ? (isEn ? 'PRICE QUOTE / ESTIMATE' : 'FİYAT TEKLİFİ / BİLGİLENDİRME') : (isEn ? 'VETERINARY SERVICE DETAILS' : 'VETERİNER HİZMET DETAYI'));
 
     let text = `🐾 *${headerTitle.toUpperCase()}*\n`;
-    text += `📅 Tarih: ${dateStr}\n`;
+    text += `📅 ${isEn ? 'Date:' : 'Tarih:'} ${dateStr}\n`;
     if (receiptData.customer && receiptData.customer.trim() !== '') {
-      text += `👤 *Müşteri / Hasta Sahibi:* ${receiptData.customer}\n`;
+      text += `👤 *${isEn ? 'Client / Patient Owner:' : 'Müşteri / Hasta Sahibi:'}* ${receiptData.customer}\n`;
     }
     text += `━━━━━━━━━━━━━━━━━━━━━━\n`;
 
@@ -127,21 +151,21 @@ class ReceiptGenerator {
     });
 
     text += `━━━━━━━━━━━━━━━━━━━━━━\n`;
-    text += `*Ara Toplam:* ${receiptData.subTotal.toFixed(2)} TL\n`;
+    text += `*${isEn ? 'Subtotal:' : 'Ara Toplam:'}* ${receiptData.subTotal.toFixed(2)} TL\n`;
 
     if (receiptData.isVatEnabled) {
-      text += `*KDV (%${receiptData.vatRate}):* ${receiptData.vatAmount.toFixed(2)} TL\n`;
+      text += `*${isEn ? 'VAT' : 'KDV'} (%${receiptData.vatRate}):* ${receiptData.vatAmount.toFixed(2)} TL\n`;
     }
 
-    text += `*Ödenecek Tutar:* *${receiptData.grandTotal.toFixed(2)} TL*\n`;
+    text += `*${isEn ? 'Total Due:' : 'Ödenecek Tutar:'}* *${receiptData.grandTotal.toFixed(2)} TL*\n`;
     text += `━━━━━━━━━━━━━━━━━━━━━━\n`;
-    text += `🏦 *Banka:* ${info.bank}\n`;
+    text += `🏦 *${isEn ? 'Bank:' : 'Banka:'}* ${info.bank}\n`;
     text += `💳 *IBAN:* ${info.iban}\n`;
-    text += `📍 *Adres:* ${info.address}\n`;
-    text += `📞 *İletişim:* ${info.phone}\n`;
+    text += `📍 *${isEn ? 'Address:' : 'Adres:'}* ${info.address}\n`;
+    text += `📞 *${isEn ? 'Phone:' : 'İletişim:'}* ${info.phone}\n`;
     text += `━━━━━━━━━━━━━━━━━━━━━━\n`;
-    text += `⚠️ _(MALİ BELGE DEĞİLDİR)_\n\n`;
-    text += `Bizi tercih ettiğiniz için teşekkür ederiz.`;
+    text += `⚠️ _(${isEn ? 'NOT A FINANCIAL INVOICE' : 'MALİ BELGE DEĞİLDİR'})_\n\n`;
+    text += isEn ? `Thank you for choosing our veterinary services.` : `Bizi tercih ettiğiniz için teşekkür ederiz.`;
 
     return text;
   }
@@ -150,13 +174,15 @@ class ReceiptGenerator {
    * HTML5 Canvas Üzerinde Yüksek Kaliteli JPG Adisyonu Çizer
    */
   async generateJpgBlob(receiptData) {
+    const isEn = window.i18n && window.i18n.getLanguage() === 'en';
     const info = this.getClinicInfo();
     const now = new Date();
-    const dateStr = now.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' ' +
-                    now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+    const dateStr = isEn 
+      ? now.toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' }) + ' ' + now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
+      : now.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' ' + now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
 
     const isQuote = receiptData.mode === 'quote';
-    const activeTitle = isQuote ? 'FİYAT TEKLİFİ / BİLGİLENDİRME' : (info.title || 'VETERİNER HİZMET DETAYI');
+    const activeTitle = isQuote ? (isEn ? 'PRICE QUOTE / ESTIMATE' : 'FİYAT TEKLİFİ / BİLGİLENDİRME') : (info.title || (isEn ? 'VETERINARY SERVICE DETAILS' : 'VETERİNER HİZMET DETAYI'));
 
     const width = 520;
     const padding = 28;
@@ -199,7 +225,7 @@ class ReceiptGenerator {
     if (receiptData.customer && receiptData.customer.trim() !== '') {
       ctx.fillStyle = '#0f172a';
       ctx.font = 'bold 13px "Plus Jakarta Sans", -apple-system, sans-serif';
-      ctx.fillText(`Hasta Sahibi / Müşteri: ${receiptData.customer}`, width / 2, y);
+      ctx.fillText(`${isEn ? 'Client / Patient Owner:' : 'Hasta Sahibi / Müşteri:'} ${receiptData.customer}`, width / 2, y);
       y += 18;
     }
 
@@ -216,11 +242,11 @@ class ReceiptGenerator {
     ctx.fillStyle = '#0f172a';
     ctx.font = 'bold 13px "Plus Jakarta Sans", -apple-system, sans-serif';
     ctx.textAlign = 'left';
-    ctx.fillText('Ürün / Hizmet Adı', padding, y);
+    ctx.fillText(isEn ? 'Item / Service Name' : 'Ürün / Hizmet Adı', padding, y);
     ctx.textAlign = 'center';
-    ctx.fillText('Adet/KM', width - padding - 130, y);
+    ctx.fillText(isEn ? 'Qty/KM' : 'Adet/KM', width - padding - 130, y);
     ctx.textAlign = 'right';
-    ctx.fillText('Tutar', width - padding, y);
+    ctx.fillText(isEn ? 'Amount' : 'Tutar', width - padding, y);
     y += 10;
 
     // İnce Ayraç Çizgisi
@@ -268,7 +294,7 @@ class ReceiptGenerator {
     ctx.textAlign = 'left';
     ctx.font = '600 13px "Plus Jakarta Sans", -apple-system, sans-serif';
     ctx.fillStyle = '#334155';
-    ctx.fillText('Ara Toplam:', padding, y);
+    ctx.fillText(isEn ? 'Subtotal:' : 'Ara Toplam:', padding, y);
     ctx.textAlign = 'right';
     ctx.font = 'bold 13px "JetBrains Mono", monospace';
     ctx.fillText(`${receiptData.subTotal.toFixed(2)} TL`, width - padding, y);
@@ -279,7 +305,7 @@ class ReceiptGenerator {
       ctx.textAlign = 'left';
       ctx.font = '600 13px "Plus Jakarta Sans", -apple-system, sans-serif';
       ctx.fillStyle = '#334155';
-      ctx.fillText(`KDV (%${receiptData.vatRate}):`, padding, y);
+      ctx.fillText(`${isEn ? 'VAT' : 'KDV'} (%${receiptData.vatRate}):`, padding, y);
       ctx.textAlign = 'right';
       ctx.font = 'bold 13px "JetBrains Mono", monospace';
       ctx.fillText(`${receiptData.vatAmount.toFixed(2)} TL`, width - padding, y);
@@ -290,7 +316,7 @@ class ReceiptGenerator {
     ctx.textAlign = 'left';
     ctx.font = 'bold 16px "Plus Jakarta Sans", -apple-system, sans-serif';
     ctx.fillStyle = '#0f172a';
-    ctx.fillText('Ödenecek Tutar:', padding, y);
+    ctx.fillText(isEn ? 'Total Due:' : 'Ödenecek Tutar:', padding, y);
     ctx.textAlign = 'right';
     ctx.font = 'bold 18px "JetBrains Mono", monospace';
     ctx.fillText(`${receiptData.grandTotal.toFixed(2)} TL`, width - padding, y);
@@ -310,7 +336,7 @@ class ReceiptGenerator {
     ctx.fillStyle = '#1e293b';
 
     ctx.font = 'bold 12px "Plus Jakarta Sans", -apple-system, sans-serif';
-    ctx.fillText(`Banka: ${info.bank}`, padding, y);
+    ctx.fillText(`${isEn ? 'Bank:' : 'Banka:'} ${info.bank}`, padding, y);
     y += 18;
 
     ctx.font = 'bold 12px "JetBrains Mono", monospace';
@@ -318,10 +344,10 @@ class ReceiptGenerator {
     y += 18;
 
     ctx.font = '500 11px "Plus Jakarta Sans", -apple-system, sans-serif';
-    ctx.fillText(`Adres: ${info.address}`, padding, y);
+    ctx.fillText(`${isEn ? 'Address:' : 'Adres:'} ${info.address}`, padding, y);
     y += 16;
 
-    ctx.fillText(`Tel: ${info.phone}`, padding, y);
+    ctx.fillText(`${isEn ? 'Phone:' : 'Tel:'} ${info.phone}`, padding, y);
     y += 14;
 
     // İnce Çizgi
@@ -337,7 +363,7 @@ class ReceiptGenerator {
     ctx.fillStyle = '#dc2626';
     ctx.font = 'bold 14px "Plus Jakarta Sans", -apple-system, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('MALİ BELGE DEĞİLDİR', width / 2, y);
+    ctx.fillText(isEn ? 'NOT A FINANCIAL INVOICE' : 'MALİ BELGE DEĞİLDİR', width / 2, y);
 
     return new Promise((resolve, reject) => {
       try {
@@ -346,7 +372,6 @@ class ReceiptGenerator {
             if (blob) {
               resolve(blob);
             } else {
-              // Fallback via toDataURL
               const dataUrl = canvas.toDataURL('image/jpeg', 0.95);
               resolve(this.dataURLtoBlob(dataUrl));
             }
@@ -381,12 +406,15 @@ class ReceiptGenerator {
    * WhatsApp ile Paylaşım Eylemi (JPG Görsel & Metin Formatında)
    */
   async shareToWhatsApp(receiptData, preferJpg = false) {
+    const isEn = window.i18n && window.i18n.getLanguage() === 'en';
     const info = this.getClinicInfo();
     const now = new Date();
-    const dateStr = now.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' ' +
-                    now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+    const dateStr = isEn 
+      ? now.toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' }) + ' ' + now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
+      : now.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' ' + now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+    
     const isQuote = receiptData.mode === 'quote';
-    const activeTitle = isQuote ? 'FİYAT TEKLİFİ / BİLGİLENDİRME' : (info.title || 'VETERİNER HİZMET DETAYI');
+    const activeTitle = isQuote ? (isEn ? 'PRICE QUOTE / ESTIMATE' : 'FİYAT TEKLİFİ / BİLGİLENDİRME') : (info.title || (isEn ? 'VETERINARY SERVICE DETAILS' : 'VETERİNER HİZMET DETAYI'));
     const messageText = this.generateWhatsAppText(receiptData, info, dateStr, activeTitle);
 
     let jpgBlob = null;
@@ -398,7 +426,7 @@ class ReceiptGenerator {
 
     // 1. Web Share API desteği varsa görsel dosyasını direkt WhatsApp paylaşımına ver
     if (jpgBlob) {
-      const filename = `${isQuote ? 'Teklif' : 'Adisyon'}_${Date.now()}.jpg`;
+      const filename = `VetAssist_${isQuote ? (isEn ? 'Quote' : 'Teklif') : (isEn ? 'Receipt' : 'Adisyon')}_${Date.now()}.jpg`;
       const file = new File([jpgBlob], filename, { type: 'image/jpeg' });
 
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -419,10 +447,10 @@ class ReceiptGenerator {
       }
     }
 
-    // 2. Eğer Web Share dosya paylaşımını desteklemiyorsa (Örn. Desktop veya standart tarayıcı):
+    // 2. Eğer Web Share dosya paylaşımını desteklemiyorsa:
     // JPG görselini cihaza indir ve WhatsApp linkini metinle aç
     if (jpgBlob) {
-      this.downloadBlob(jpgBlob, `Veteriner_${isQuote ? 'Teklif' : 'Adisyon'}_${Date.now()}.jpg`);
+      this.downloadBlob(jpgBlob, `VetAssist_${isQuote ? (isEn ? 'Quote' : 'Teklif') : (isEn ? 'Receipt' : 'Adisyon')}_${Date.now()}.jpg`);
     }
 
     const encodedText = encodeURIComponent(messageText);
@@ -436,9 +464,10 @@ class ReceiptGenerator {
    * Görseli Cihaza İndir (.JPG)
    */
   async downloadJpg(receiptData) {
+    const isEn = window.i18n && window.i18n.getLanguage() === 'en';
     const isQuote = receiptData.mode === 'quote';
     const jpgBlob = await this.generateJpgBlob(receiptData);
-    const filename = `Veteriner_${isQuote ? 'Teklif' : 'Adisyon'}_${new Date().toISOString().slice(0,10)}_${Date.now().toString().slice(-4)}.jpg`;
+    const filename = `VetAssist_${isQuote ? (isEn ? 'Quote' : 'Teklif') : (isEn ? 'Receipt' : 'Adisyon')}_${new Date().toISOString().slice(0,10)}_${Date.now().toString().slice(-4)}.jpg`;
     this.downloadBlob(jpgBlob, filename);
   }
 

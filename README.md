@@ -1,11 +1,12 @@
-# 🐾 SahaVeteriner - Fiyat Hesaplama & Adisyon Uygulaması
+# 🐾 VetAssist - Fiyat Hesaplama & Adisyon Uygulaması (Veterinary Field Billing & Assistant)
 
-Saha veteriner hekimlerinin internet bağlantısı olan veya olmayan (offline) ortamlarda ilaç/malzeme maliyetleri, mesafe (KM) ücreti ve klinik hizmet bedellerini kullanarak hızlıca fiyat hesaplamasını ve sonucunu **WhatsApp üzerinden görsel adisyon (JPG slip)** olarak paylaşmasını sağlayan açık kaynaklı saha uygulaması.
+Saha veteriner hekimlerinin internet bağlantısı olan veya olmayan (offline) ortamlarda ilaç/malzeme maliyetleri, mesafe (KM) ücreti ve klinik hizmet bedellerini kullanarak hızlıca fiyat hesaplamasını ve sonucunu **WhatsApp üzerinden görsel adisyon (JPG slip)** olarak paylaşmasını sağlayan, Türkçe ve İngilizce destekli saha uygulaması.
 
 ---
 
 ## 🌟 Temel Özellikler
 
+- **🌐 Türkçe & İngilizce Çoklu Dil Desteği:** Ayarlar sekmesinden tek tıkla dil değiştirme (TR/EN). Fiş görseli, WhatsApp metni ve tüm arayüz anında seçilen dile uyarlanır.
 - **☀️ Güneş Işığı & Saha Ergonomisi:** Açık alanda parlamayı önleyen yüksek kontrastlı açık tema, gece nöbeti için koyu tema, büyük dokunmatik butonlar.
 - **⚡ Canlı Fiyat Hesaplama:**
   - Hızlı ilaç/ürün arama (autocomplete) + **"+ Çoklu Kalem Ekle"** seçeneği.
@@ -24,8 +25,8 @@ Saha veteriner hekimlerinin internet bağlantısı olan veya olmayan (offline) o
   - WhatsApp metin formatı ve görsel paylaşımı.
   - IBAN, Banka, Klinik Adresi, İletişim Telefonu ve kırmızı **MALİ BELGE DEĞİLDİR** ibaresi.
 - **📱 Android & Offline-First:**
-  - Cihazın yerel hafızasında (LocalStorage / Service Worker / PWA) çalışır; internetsiz köylerde bile tam fonksiyoneldir.
-  - İleride APK olarak derlemek isteyenler için hazır `flutter_code/` kaynak dosyaları.
+  - Cihazın yerel hafızasında (LocalStorage / Service Worker / PWA / Native APK) çalışır; internetsiz köylerde bile tam fonksiyoneldir.
+  - Google Play Store uyumlu imzalı **Release APK** ve **Android App Bundle (.aab)** çıktıları.
 
 ---
 
@@ -35,17 +36,11 @@ Saha veteriner hekimlerinin internet bağlantısı olan veya olmayan (offline) o
 Node.js yüklü herhangi bir sistemde tek komutla çalıştırabilirsiniz:
 
 ```bash
-# Sunucuyu başlat
 node server.js
 ```
 
 Tarayıcınızda açın:
 👉 `http://localhost:3000`
-
-### 2. Android Telefona Uygulama Olarak Yükleme (PWA)
-1. Telefonunuzun tarayıcısından (Chrome / Samsung Internet) uygulamanın adresine gidin.
-2. Tarayıcı menüsünden **"Ana Ekrana Ekle" (Add to Home Screen)** veya **"Uygulamayı Yükle"** seçeneğine dokunun.
-3. Uygulama telefonunuza yerel bir uygulama gibi kurulur ve internetsiz ortamda bile çalışır.
 
 ---
 
@@ -53,23 +48,18 @@ Tarayıcınızda açın:
 
 ```
 sahaveteriner/
-├── index.html              # Ana arayüz ve modallar
+├── index.html              # Ana arayüz, 5 sekme ve modallar
 ├── styles.css              # Yüksek kontrastlı saha teması
-├── app.js                  # Canlı hesaplama motoru ve sepet yönetimi
+├── i18n.js                 # Türkçe & İngilizce sözlük ve dinamik dil motoru
+├── app.js                  # Canlı hesaplama motoru, sepet ve kontrolcü
 ├── stock.js                # Ayrı stok & envanter yönetimi, Sheets senkronizasyonu
 ├── parameters.js           # Dinamik maliyet ve görünürlük maskelemesi
+├── logs.js                 # Satış ve fiyat teklifi arşiv modülü
 ├── receipt.js              # Canvas JPG adisyon üreticisi ve WhatsApp servisi
 ├── manifest.json           # Android PWA tanımlayıcısı
 ├── service-worker.js       # Offline-first önbellek servisi
 ├── server.js               # Hafif yerel sunucu scripti
-├── sample_data.csv         # Örnek veteriner ilaç ve maliyet tablosu
-└── flutter_code/           # Native Flutter APK kaynak kodları
-    ├── pubspec.yaml
-    └── lib/
-        ├── models/urun_model.dart
-        ├── services/sheets_service.dart
-        ├── widgets/receipt_widget.dart
-        └── main.dart
+└── sample_data.csv         # Örnek veteriner ilaç ve maliyet tablosu
 ```
 
 ---

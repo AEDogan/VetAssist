@@ -15,7 +15,9 @@ const MIME_TYPES = {
   '.jpeg': 'image/jpeg',
   '.svg': 'image/svg+xml',
   '.csv': 'text/csv; charset=UTF-8',
-  '.ico': 'image/x-icon'
+  '.ico': 'image/x-icon',
+  '.apk': 'application/vnd.android.package-archive',
+  '.aab': 'application/octet-stream'
 };
 
 const server = http.createServer((req, res) => {
@@ -54,5 +56,5 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(PORT, () => {
-  console.log(`🐾 SahaVeteriner Canlı Sunucusu Çalışıyor: http://localhost:${PORT}`);
+  console.log(`🐾 VetAssist Canlı Sunucusu Çalışıyor: http://localhost:${PORT}`);
 });
