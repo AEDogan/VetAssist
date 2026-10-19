@@ -1,21 +1,91 @@
-# 🐾 VetAssist v8.1 - Saha Veteriner Hekim Asistanı / Field Veterinary Assistant
+# 🐾 VetAssist v1.0.20 - Field Veterinary Assistant / Saha Veteriner Hekim Asistanı
 
 <div align="center">
 
 [![Android 16 Ready](https://img.shields.io/badge/Android%2016-Target%20SDK%2036-brightgreen.svg)](https://developer.android.com)
 [![Google AdMob](https://img.shields.io/badge/AdMob-Integrated-blue.svg)](https://admob.google.com)
 [![License: Proprietary](https://img.shields.io/badge/License-Proprietary-orange.svg)]()
-[![Language: TR / EN](https://img.shields.io/badge/Language-TR%20%7C%20EN-blueviolet.svg)]()
+[![Language: EN | TR](https://img.shields.io/badge/Language-EN%20%7C%20TR-blueviolet.svg)]()
 
-[🇹🇷 Türkçe](#-türkçe) &nbsp;|&nbsp; [🇬🇧 English](#-english)
+[🇬🇧 English](#-english) &nbsp;|&nbsp; [🇹🇷 Türkçe](#-türkçe)
 
 </div>
 
 ---
 
+# 🇬🇧 English
+
+**VetAssist** is a modern, high-performance Android and Web application designed specifically for field veterinarians and clinical practitioners. It empowers vets to perform real-time medication and treatment cost calculations, apply dynamic profit margins and mileage travel fees, track clinical inventory, seamlessly verify ITS / e-prescriptions, and generate professional, branded JPG receipts shared directly via WhatsApp.
+
+### 🌟 Key Features
+1. **Dynamic Pricing & Cost Engine:**
+   * Two operational modes: **Treatment** (hidden internal cost breakdown, clean client total) and **Quote** (itemized breakdown).
+   * Dynamic profit margin (%), mileage/distance travel fees, and clinic fixed overhead distribution.
+2. **📸 Visual Receipt Generator (JPG Receipt Engine):**
+   * Generates high-resolution, branded clinical JPG receipt slips with a single tap.
+   * Direct 1-tap sharing via WhatsApp as an image slip or clean formatted text receipt.
+3. **🔄 Google Sheets Stock Sync & 🎬 Rewarded Video Ads:**
+   * Synchronizes medication and clinic supply inventory from a published Google Sheets CSV.
+   * Cloud sync action is supported via Google AdMob Rewarded Video Ads.
+4. **📢 Google AdMob Integration:**
+   * Bottom adaptive sticky banner (Banner #1).
+   * In-feed sponsored glassmorphism card in Stock inventory (Banner #2).
+   * In-feed sponsored card in Logs / History timeline (Banner #3).
+   * Rewarded Video Ads for cloud inventory sync and developer support.
+5. **🛡️ Automated Code Obfuscation & Minification:**
+   * Web assets, business logic, and scripts are automatically obfuscated, minified, and hardened during production APK/AAB compilation.
+6. **🌐 Full Bilingual Support:**
+   * Seamless English and Turkish localization with instantaneous dynamic language switching.
+7. **⚡ 100% Offline Capability:**
+   * Operates completely offline without internet connectivity in rural barns, stables, and remote areas.
+
+---
+
+### 📁 Directory Structure
+```text
+C:\Projeler\VetAssist\
+├── web\                      # Web Source Code & UI (HTML, JS, CSS, Assets)
+│   ├── index.html            # Main UI, responsive tabs & Cupertino design system
+│   ├── styles.css            # Glassmorphism, Sunlight & iOS themes
+│   ├── app.js                # Core state controller & reactive calculation engine
+│   ├── stock.js              # Inventory management & Google Sheets CSV sync
+│   ├── parameters.js         # Cost, mileage and profit margin parameters
+│   ├── receipt.js            # High-resolution JPG receipt generation engine
+│   ├── logs.js               # Sales, treatments, and quotes audit logs
+│   ├── i18n.js               # Bilingual localization engine (English / Turkish)
+│   ├── manifest.json         # PWA configuration
+│   └── assets                # Icons, logos, and graphics
+│
+├── android\                  # Android Native Wrapper & Compilation Layer
+│   ├── AndroidManifest.xml   # Target SDK 36 (Android 16), Permissions & AdMob ID
+│   ├── src\                  # MainActivity.java, AppFileProvider.java
+│   ├── res\                  # XML resources, styles, strings.xml
+│   ├── admob_libs\           # Google Play Services Ads SDK
+│   ├── sahaveteriner_release.keystore # Production Release Signing Key
+│   ├── minify_assets.js      # Asset minification & obfuscation script
+│   └── build_all.ps1         # ⚡ 1-Click Release APK & Play Store AAB Build Pipeline
+│
+├── releases\                 # Versioned Production Bundles (AAB, APK & Assets)
+│   └── VetAssist_PlayStore_GUNCEL_Surum32\
+│
+└── README.md                 # Project Documentation
+```
+
+---
+
+### ⚡ 1-Click Build Pipeline
+```powershell
+powershell -ExecutionPolicy Bypass -File "C:\Projeler\VetAssist\android\build_all.ps1"
+```
+
+### 🔑 Signing Keystore Info
+* **Alias:** `sahaveteriner` | **Target SDK:** `36 (Android 16)`
+
+---
+
 # 🇹🇷 Türkçe
 
-**VetAssist**, saha veteriner hekimlerinin reçete/maliyet hesaplamalarını anında yapmasını, dinamik kâr marjı ve kilometre ücreti uygulamasını, stok takibi yapmasını ve WhatsApp üzerinden profesyonel görsel adisyon (JPG makbuz) paylaşmasını sağlayan modern bir Android ve Web uygulamasıdır.
+**VetAssist**, saha veteriner hekimlerinin reçete/maliyet hesaplamalarını anında yapmasını, dinamik kâr marjı ve kilometre ücreti uygulamasını, klinik stok takibi yapmasını, İTS ve e-reçete süreçlerini yönetmesini ve WhatsApp üzerinden profesyonel görsel adisyon (JPG makbuz) paylaşmasını sağlayan modern bir Android ve Web uygulamasıdır.
 
 ### 🌟 Temel Özellikler
 1. **Dinamik Maliyet & Fiyat Motoru:**
@@ -25,7 +95,7 @@
    * Tek tıkla veteriner klinik başlıklı, şık ve yüksek çözünürlüklü JPG adisyon görseli üretir.
    * WhatsApp üzerinden yetiştiriciye/çiftçiye tek tuşla görsel veya metin olarak gönderilir.
 3. **🔄 Google Sheets Stok Senkronizasyonu & 🎬 Ödüllü Video Reklam:**
-   * Google Sheets CSV bağlantısıyla tek tıkla tüm klinik ilac ve malzeme stoklarını eşitler.
+   * Google Sheets CSV bağlantısıyla tek tıkla tüm klinik ilaç ve malzeme stoklarını eşitler.
    * Senkronizasyon işlemi Google AdMob Ödüllü Video Reklam (Rewarded Ad) izleme koşuluna bağlıdır.
 4. **📢 Google AdMob Entegrasyonu:**
    * Sabit alt banner (Banner #1).
@@ -41,80 +111,10 @@
 
 ---
 
-### 📁 Dizin Yapısı
-```text
-C:\Projeler\VetAssist_v0.8\
-├── web\                      # Orijinal Web Kaynak Kodları (HTML, JS, CSS, İkonlar)
-│   ├── index.html            # Ana arayüz ve sekme mimarisi
-│   ├── styles.css            # Glassmorphism & Sunlight temaları
-│   ├── app.js                # Ana kontrolcü ve reaktif hesaplama
-│   ├── stock.js              # İlaç/stok yönetimi ve Google Sheets CSV entegrasyonu
-│   ├── parameters.js         # Maliyet, KM ve kâr marjı parametreleri
-│   ├── receipt.js            # JPG adisyon ve görsel makbuz motoru
-│   ├── logs.js               # Satış ve teklif geçmişi
-│   ├── i18n.js               # Türkçe / İngilizce dil paketi
-│   ├── manifest.json         # PWA yapılandırması
-│   └── assets                # Logo, ikonlar ve Play Store grafikleri
-│
-├── android\                  # Android Native Wrapper & Derleme Katmanı
-│   ├── AndroidManifest.xml   # Target SDK 36 (Android 16), İzinler & Reklam ID'si
-│   ├── src\                  # MainActivity.java, AppFileProvider.java
-│   ├── res\                  # XML kaynakları, stiller, strings.xml
-│   ├── admob_libs\           # Google Play Services Ads SDK kütüphaneleri
-│   ├── sahaveteriner_release.keystore # Dijital İmzalama Anahtarı
-│   ├── minify_assets.js      # Otomatik kod karartma ve sıkıştırma betiği
-│   └── build_all.ps1         # ⚡ Tek Tıkla Release APK & Play Store AAB Derleme Betiği
-│
-├── dist\                     # Derlenmiş İmzalı Üretim Paketleri (v0.8)
-│   ├── VetAssist_v0.8_PlayStore.aab
-│   ├── VetAssist_v0.8_Release.apk
-│   └── VetAssist_v0.8_Test_Yuklenebilir.apk
-│
-└── README.md                 # Bu döküman
-```
-
----
-
 ### ⚡ Tek Tıkla Derleme (Build Pipeline)
 ```powershell
-powershell -ExecutionPolicy Bypass -File "C:\Projeler\VetAssist_v0.8\android\build_all.ps1"
+powershell -ExecutionPolicy Bypass -File "C:\Projeler\VetAssist\android\build_all.ps1"
 ```
 
 ### 🔑 Dijital İmza (Keystore) Bilgileri
-* **Alias:** `sahaveteriner` | **Şifre:** `***KALDIRILDI***` | **Hedef SDK:** `36 (Android 16)`
-
----
-
-# 🇬🇧 English
-
-**VetAssist** is a modern Android and Web application designed for field veterinarians to calculate treatment and medication costs in real-time, apply custom profit margins and travel distance fees, manage clinic inventory, and share branded visual JPG receipts with clients via WhatsApp.
-
-### 🌟 Key Features
-1. **Dynamic Pricing & Cost Engine:**
-   * Two operational modes: **Treatment** (hidden cost breakdown, clean total) and **Quote** (itemized breakdown).
-   * Dynamic profit margin (%), mileage/distance travel fees, and clinic fixed expense distribution.
-2. **📸 Visual Receipt Generator (JPG Engine):**
-   * Generates high-resolution, branded JPG receipt slips with a single tap.
-   * Shares directly to WhatsApp as an image or clean text slip.
-3. **🔄 Google Sheets Stock Sync & 🎬 Rewarded Video Ad:**
-   * Synchronizes medication and supply inventory from a published Google Sheets CSV.
-   * Sync action is gated by a Google AdMob Rewarded Video Ad.
-4. **📢 Google AdMob Integration:**
-   * Bottom sticky banner (Banner #1).
-   * In-feed sponsored glassmorphism card in Stock list (Banner #2).
-   * In-feed sponsored card in Logs / History list (Banner #3).
-   * Rewarded Video Ads for inventory sync and developer support.
-5. **🛡️ Automated Code Obfuscation & Minification:**
-   * All JavaScript, CSS, and HTML assets are automatically minified, stripped of comments, and protected during APK/AAB build.
-6. **🌐 Full Bilingual Support:**
-   * Seamless English and Turkish localization with dynamic language switching.
-7. **⚡ 100% Offline Capability:**
-   * Fully functional in rural barns and remote areas without cellular connection.
-
----
-
-### ⚡ 1-Click Build Command
-Run the PowerShell build pipeline to produce signed production APK and Google Play Store AAB:
-```powershell
-powershell -ExecutionPolicy Bypass -File "C:\Projeler\VetAssist_v0.8\android\build_all.ps1"
-```
+* **Alias:** `sahaveteriner` | **Hedef SDK:** `36 (Android 16)`
