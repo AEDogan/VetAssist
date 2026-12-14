@@ -61,7 +61,6 @@ C:\Projeler\VetAssist-Projesi\VetAssist\
 │   ├── src\                  # MainActivity.java, AppFileProvider.java
 │   ├── res\                  # XML resources, styles, strings.xml
 │   ├── admob_libs\           # Google Play Services Ads SDK
-│   ├── sahaveteriner_release.keystore # Production Release Signing Key
 │   ├── minify_assets.js      # Asset minification & obfuscation script
 │   └── build_all.ps1         # ⚡ 1-Click Release APK & Play Store AAB Build Pipeline
 │

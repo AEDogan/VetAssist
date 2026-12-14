@@ -1,5 +1,5 @@
 param(
-    [string]$KeystorePass = "***KALDIRILDI***",
+    [string]$KeystorePass = "",
     [string]$KeyAlias = "sahaveteriner"
 )
 
@@ -39,6 +39,13 @@ $appVersion = "Surum $versionCode (v$versionName)"
 
 $assetsDir = "$androidDir\assets"
 $keystorePath = "$androidDir\sahaveteriner_release.keystore"
+
+# Keystore ve parola Git disinda tutulur: android\keystore_parola.txt ya da VETASSIST_KEYSTORE_PASS
+if (!$KeystorePass) { $KeystorePass = $env:VETASSIST_KEYSTORE_PASS }
+$passFile = "$androidDir\keystore_parola.txt"
+if (!$KeystorePass -and (Test-Path $passFile)) { $KeystorePass = ([System.IO.File]::ReadAllText($passFile)).Trim() }
+if (!$KeystorePass) { throw "Imza parolasi yok: $passFile olusturun ya da VETASSIST_KEYSTORE_PASS tanimlayin." }
+if (!(Test-Path $keystorePath)) { throw "Imza dosyasi bulunamadi: $keystorePath" }
 
 # Release output paths (only inside project releases folder)
 $desktopOutputs = @(

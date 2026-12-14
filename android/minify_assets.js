@@ -82,7 +82,6 @@ const allowedWebFiles = [
   'html5-qrcode.min.js',
   'manifest.json',
   'service-worker.js',
-  'sample_data.csv',
   'logo.png',
   'icon-192.png',
   'icon-512.png',

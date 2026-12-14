@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vetassist-cache-v6';
+const CACHE_NAME = 'vetassist-cache-v7';
 const ASSETS = [
   './',
   './index.html',
@@ -15,8 +15,7 @@ const ASSETS = [
   './cariler.js',
   './datasource.js',
   './app.js',
-  './manifest.json',
-  './sample_data.csv'
+  './manifest.json'
 ];
 
 self.addEventListener('install', (event) => {

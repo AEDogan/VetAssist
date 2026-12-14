@@ -30,3 +30,9 @@ node_modules/
 google_play_key.json
 android/google_play_key.json
 /releases/
+
+# Imza dosyasi, parolasi ve ornek veri depoya girmez
+*.keystore
+*.jks
+keystore_parola.txt
+sample_data.csv
