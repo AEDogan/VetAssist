@@ -15,7 +15,7 @@ echo.
 echo ===================================================================
 echo.
 
-powershell.exe -ExecutionPolicy Bypass -File "C:\Projeler\VetAssist\android\auto_version_and_deploy.ps1" -Track "VetAssist Test Group,internal"
+powershell.exe -ExecutionPolicy Bypass -File "C:\Projeler\VetAssist-Projesi\VetAssist\android\auto_version_and_deploy.ps1" -Track "VetAssist Test Group,internal"
 
 echo.
 echo Islem tamamlandi. Pencereyi kapatmak icin herhangi bir tusa basin...

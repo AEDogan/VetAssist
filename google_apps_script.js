@@ -25,7 +25,7 @@ function doGet(e) {
   var data = sheet.getDataRange().getValues();
   
   if (data.length < 1) {
-    return ContentService.createTextOutput("Urun_Adi,Birim_Maliyet,Mevcut_Stok,Min_Stok,Kategori\n")
+    return ContentService.createTextOutput("Urun_Adi,Birim_Maliyet,Mevcut_Stok,Min_Stok,Kategori,SKT\n")
       .setMimeType(ContentService.MimeType.TEXT);
   }
   

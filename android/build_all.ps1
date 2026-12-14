@@ -12,7 +12,7 @@ $webDir = "$projectRoot\web"
 $distDir = "$projectRoot\dist"
 
 # Tools Directory Resolution
-$toolsDir = "C:\Projeler\tools"
+$toolsDir = "C:\Projeler\Depo\tools"
 if (!(Test-Path $toolsDir)) {
     $toolsDir = "C:\Users\ahmet\.gemini\antigravity\scratch\tools"
 }

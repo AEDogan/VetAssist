@@ -1,0 +1,68 @@
+{
+  "name": "vetassist-desktop",
+  "productName": "VetAssist",
+  "version": "1.0.20",
+  "description": "VetAssist masaüstü sürümü (Windows)",
+  "main": "main.cjs",
+  "private": true,
+  "author": "VetAssist",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --publish never",
+    "dist:dir": "electron-builder --win dir --publish never",
+    "vendor:firebase": "esbuild vendor-kaynak/firebase-giris.mjs --bundle --format=iife --global-name=VetFirebase --minify --target=es2019 --legal-comments=external --outfile=../web/vendor/firebase-vet.min.js",
+    "yayinla": "electron-builder --win nsis --publish always"
+  },
+  "devDependencies": {
+    "electron": "44.11.6",
+    "electron-builder": "^26.15.3",
+    "esbuild": "^0.28.2",
+    "firebase": "^13.5.0"
+  },
+  "build": {
+    "appId": "com.vetassist.desktop",
+    "productName": "VetAssist",
+    "directories": {
+      "output": "../dist/desktop"
+    },
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "guncelleme.cjs",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../web",
+        "to": "web",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "../web/icon-512.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "VetAssist",
+      "artifactName": "VetAssist-Setup-${version}.${ext}"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "AEDogan",
+        "repo": "VetAssist",
+        "releaseType": "release"
+      }
+    ]
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  }
+}

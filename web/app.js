@@ -79,39 +79,69 @@ class AppController {
 
     this.renderPresets();
     this.bindEvents();
+    this.bindDeskQuickPick();
+    this.renderDeskQuickPick();
     this.recalculate();
     this.checkNetworkStatus();
     this.registerServiceWorker();
     this.initSyncraBridge();
+    this.initDesktopUpdates();
+    // Ortak veri kaynağı (VET-011): Firebase seçiliyse oturum + canlı eşitleme
+    if (window.vetKaynak) {
+      window.vetKaynak.arayuzuBagla();
+      window.vetKaynak.baslat();
+    }
 
     // İlk açılışta güncel durumu yedekle
     setTimeout(() => this.triggerSecureAutoBackup(), 3000);
   }
 
   // ================= SECURE LOCAL BACKUP SHIELD =================
+  // Yedeğe giren anahtarlar: tüm VetAssist kayıtları; Syncra erişim anahtarı ve cihaz jetonu hariç
+  // (geri dönüşte cihaz yeniden eşleştirilir). Eski sabit liste stoğu yanlış anahtarla arıyordu
+  // ('vetassist_stock_items_v2'; gerçek anahtar 'vetassist_inventory_v2') ve parametreleri, arşivi, klinik bilgilerini atlıyordu.
+  getBackupKeys() {
+    const keys = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || !/^(vetassist_|sahavet_)/.test(k)) continue;
+      if (k === 'vetassist_syncra_key_v2' || k === 'vetassist_syncra_device_token_v2') continue;
+      // Firebase oturumu cihaza özeldir; bağlantı öncesi yedek büyük ve geçicidir
+      if (k === 'vetassist_firebase_bagli_uid_v1' || k === 'vetassist_firebase_oncesi_yedek_v1' || k === 'vetassist_firebase_emulator_v1') continue;
+      keys.push(k);
+    }
+    return keys;
+  }
+
   checkAndRestoreAutoBackup() {
     if (!window.AndroidBridge || typeof window.AndroidBridge.loadSecureBackup !== 'function') return;
+    const dataKeys = ['vetassist_inventory_v2', 'vetassist_sales_logs_v2', 'vetassist_parameters_v2', 'vetassist_archived_logs_v2'];
     try {
-      const hasLogs = localStorage.getItem('vetassist_sales_logs_v2');
-      const hasStock = localStorage.getItem('vetassist_stock_items_v2');
-      if (!hasLogs && !hasStock) {
-        const raw = window.AndroidBridge.loadSecureBackup();
-        if (raw && raw.trim().startsWith('{')) {
-          const data = JSON.parse(raw);
-          let restored = 0;
-          for (const key in data) {
-            if (Object.prototype.hasOwnProperty.call(data, key) && data[key]) {
-              localStorage.setItem(key, data[key]);
-              restored++;
-            }
-          }
-          if (restored > 0) {
-            console.log('🛡️ Güvenli dosya yedeğinden kurtarıldı:', restored, 'anahtar.');
-            setTimeout(() => {
-              this.showToast('🛡️ Yerel güvenlik kalkanından verileriniz başarıyla kurtarıldı!');
-            }, 500);
-          }
+      if (sessionStorage.getItem('vetassist_backup_restored') === '1') {
+        sessionStorage.removeItem('vetassist_backup_restored');
+        setTimeout(() => {
+          this.showToast('🛡️ Yerel güvenlik kalkanından verileriniz başarıyla kurtarıldı!');
+        }, 500);
+        return;
+      }
+      if (sessionStorage.getItem('vetassist_backup_checked') === '1') return; // oturumda bir kez
+      sessionStorage.setItem('vetassist_backup_checked', '1');
+      if (dataKeys.some(k => localStorage.getItem(k))) return;
+      const raw = window.AndroidBridge.loadSecureBackup();
+      if (!raw || !raw.trim().startsWith('{')) return;
+      const data = JSON.parse(raw);
+      let restoredData = 0;
+      for (const key in data) {
+        if (Object.prototype.hasOwnProperty.call(data, key) && typeof data[key] === 'string' && /^(vetassist_|sahavet_)/.test(key)) {
+          localStorage.setItem(key, data[key]);
+          if (dataKeys.includes(key)) restoredData++;
         }
+      }
+      if (restoredData > 0) {
+        // Yöneticiler (stok, kayıtlar, parametreler) bu noktada eski/örnek veriyle yüklendi; geri dönen veri için bir kez yenile.
+        console.log('🛡️ Güvenli dosya yedeğinden kurtarıldı:', restoredData, 'veri anahtarı.');
+        sessionStorage.setItem('vetassist_backup_restored', '1');
+        location.reload();
       }
     } catch (e) {
       console.warn('Backup restore failed:', e);
@@ -123,21 +153,8 @@ class AppController {
     if (this._backupTimeout) clearTimeout(this._backupTimeout);
     this._backupTimeout = setTimeout(() => {
       try {
-        const keys = [
-          'vetassist_sales_logs_v2',
-          'vetassist_stock_items_v2',
-          'vetassist_presets_v05',
-          'vetassist_clinic_info_v2',
-          'vetassist_its_doctor_name',
-          'vetassist_its_vet_reg_no',
-          'vetassist_ins_vet_name',
-          'vetassist_ins_vet_reg',
-          'vetassist_module_insemination',
-          'vetassist_lang',
-          'vetassist_currency'
-        ];
         const payload = {};
-        keys.forEach(k => {
+        this.getBackupKeys().forEach(k => {
           const val = localStorage.getItem(k);
           if (val !== null) payload[k] = val;
         });
@@ -149,21 +166,40 @@ class AppController {
   }
 
   // ================= SYNCRA ERP SAHA KÖPRÜSÜ =================
+  // Aktif veri kaynağı: aynı anda yalnız biri ('sheets' | 'syncra' | 'firebase')
   getSyncMode() {
-    return localStorage.getItem('vetassist_sync_mode_v2') === 'syncra' ? 'syncra' : 'sheets';
+    const m = localStorage.getItem('vetassist_sync_mode_v2');
+    return m === 'syncra' || m === 'firebase' ? m : 'sheets';
   }
 
   setSyncMode(mode) {
-    localStorage.setItem('vetassist_sync_mode_v2', mode === 'syncra' ? 'syncra' : 'sheets');
+    const yeni = mode === 'syncra' || mode === 'firebase' ? mode : 'sheets';
+    const onceki = this.getSyncMode();
+    localStorage.setItem('vetassist_sync_mode_v2', yeni);
+    if (window.vetKaynak) {
+      if (onceki === 'firebase' && yeni !== 'firebase') window.vetKaynak.dinlemeyiDurdur();
+      if (yeni === 'firebase') window.vetKaynak.baslat();
+      window.vetKaynak.durumuGoster();
+    }
     this.renderSyncModeUI();
   }
 
   renderSyncModeUI() {
-    const isSyncra = this.getSyncMode() === 'syncra';
+    const mode = this.getSyncMode();
+    const isSyncra = mode === 'syncra';
+    const isFirebase = mode === 'firebase';
     const btnSheets = document.getElementById('btnSelectModeSheets');
     const btnSyncra = document.getElementById('btnSelectModeSyncra');
-    if (btnSheets) btnSheets.className = 'btn btn-sm ' + (isSyncra ? 'btn-outline-primary' : 'btn-primary');
+    const btnFirebase = document.getElementById('btnSelectModeFirebase');
+    if (btnSheets) btnSheets.className = 'btn btn-sm ' + (mode === 'sheets' ? 'btn-primary' : 'btn-outline-primary');
     if (btnSyncra) btnSyncra.className = 'btn btn-sm ' + (isSyncra ? 'btn-primary' : 'btn-outline-primary');
+    if (btnFirebase) btnFirebase.className = 'btn btn-sm ' + (isFirebase ? 'btn-primary' : 'btn-outline-primary');
+    const firebaseBadge = document.getElementById('firebaseActiveBadge');
+    if (firebaseBadge) {
+      firebaseBadge.textContent = isFirebase ? 'Aktif Kaynak' : 'Beklemede';
+      firebaseBadge.style.background = isFirebase ? 'rgba(245,158,11,0.22)' : 'rgba(100,116,139,0.15)';
+      firebaseBadge.style.color = isFirebase ? '#b45309' : 'var(--text-muted)';
+    }
     const sheetsCard = document.getElementById('sheetsConfigCard');
     const syncraCard = document.getElementById('syncraConfigCard');
     if (sheetsCard) sheetsCard.style.opacity = isSyncra ? '0.75' : '1';
@@ -171,9 +207,10 @@ class AppController {
     const sheetsBadge = document.getElementById('sheetsActiveBadge');
     const syncraBadge = document.getElementById('syncraActiveBadge');
     if (sheetsBadge) {
-      sheetsBadge.textContent = isSyncra ? 'E-Tablo (Pasif)' : 'Aktif Kaynak';
-      sheetsBadge.style.background = isSyncra ? 'rgba(100,116,139,0.15)' : 'rgba(2,132,199,0.2)';
-      sheetsBadge.style.color = isSyncra ? 'var(--text-muted)' : 'var(--primary)';
+      const sheetsPasif = mode !== 'sheets';
+      sheetsBadge.textContent = sheetsPasif ? 'E-Tablo (Pasif)' : 'Aktif Kaynak';
+      sheetsBadge.style.background = sheetsPasif ? 'rgba(100,116,139,0.15)' : 'rgba(2,132,199,0.2)';
+      sheetsBadge.style.color = sheetsPasif ? 'var(--text-muted)' : 'var(--primary)';
     }
     if (syncraBadge) {
       syncraBadge.textContent = isSyncra ? 'Aktif Köprü' : 'Beklemede';
@@ -181,7 +218,7 @@ class AppController {
       syncraBadge.style.color = isSyncra ? '#059669' : 'var(--text-muted)';
     }
     const headerBtnLabel = document.querySelector('#syncSheetsBtn [data-i18n="btn_sync_sheets"]');
-    if (headerBtnLabel) headerBtnLabel.textContent = isSyncra ? 'Syncra' : 'Sheets';
+    if (headerBtnLabel) headerBtnLabel.textContent = isSyncra ? 'Syncra' : (isFirebase ? 'Firebase' : 'Sheets');
     this.updateSyncraQueueInfo();
     if (window.carilerManager && typeof window.carilerManager.updateVisibility === 'function') {
       window.carilerManager.updateVisibility();
@@ -218,6 +255,17 @@ class AppController {
 
     const btnSheets = document.getElementById('btnSelectModeSheets');
     const btnSyncra = document.getElementById('btnSelectModeSyncra');
+    const btnFirebase = document.getElementById('btnSelectModeFirebase');
+    if (btnFirebase) btnFirebase.addEventListener('click', () => {
+      const acc = document.getElementById('accordionFirebase');
+      if (acc) acc.open = true;
+      if (!localStorage.getItem('vetassist_firebase_bagli_uid_v1')) {
+        this.showToast('🔥 Önce rehberdeki adımlarla Firebase\'e bağlanın.');
+        return;
+      }
+      this.setSyncMode('firebase');
+      this.showToast('🔥 Firebase aktif kaynak. Sheets ve Syncra eşitlemesi durdu.');
+    });
     if (btnSheets) btnSheets.addEventListener('click', () => {
       this.setSyncMode('sheets');
       const acc = document.getElementById('accordionSheets');
@@ -573,7 +621,7 @@ class AppController {
       btn.type = 'button';
       btn.className = 'preset-chip-btn';
       const title = (isEn && preset.name_en) ? preset.name_en : preset.name;
-      btn.innerHTML = `${title}`;
+      btn.innerHTML = escHtml(title);
       btn.title = preset.items.map(i => `${i.qty}x ${i.name}`).join(', ');
 
       btn.addEventListener('click', () => {
@@ -714,8 +762,8 @@ class AppController {
 
       row.innerHTML = `
         <div class="preset-item-info">
-          <span class="preset-item-name">${item.name}</span>
-          <span class="preset-item-sub">${item.category || ''} • ${window.i18n ? window.i18n.formatMoney(item.unitCost !== undefined ? item.unitCost : (item.cost || 0)) : parseFloat(item.unitCost !== undefined ? item.unitCost : (item.cost || 0)).toFixed(2) + ' TL'}</span>
+          <span class="preset-item-name">${escHtml(item.name)}</span>
+          <span class="preset-item-sub">${escHtml(item.category || '')} • ${window.i18n ? window.i18n.formatMoney(item.unitCost !== undefined ? item.unitCost : (item.cost || 0)) : parseFloat(item.unitCost !== undefined ? item.unitCost : (item.cost || 0)).toFixed(2) + ' TL'}</span>
         </div>
         <div class="preset-stepper">
           <button type="button" class="preset-step-btn btn-minus" data-id="${item.id}">−</button>
@@ -865,13 +913,13 @@ class AppController {
       card.style.padding = '10px 14px';
       card.style.marginBottom = '8px';
 
-      const itemsSummary = p.items.map(i => `${i.qty}x ${i.name}`).join(' + ');
-      const title = (isEn && p.name_en) ? p.name_en : p.name;
+      const itemsSummary = escHtml(p.items.map(i => `${i.qty}x ${i.name}`).join(' + '));
+      const title = (isEn && p.name_en) ? p.name_en : p.name; // ekrana escHtml ile
 
       card.innerHTML = `
         <div style="display:flex; align-items:center; justify-content:space-between;">
           <div style="cursor:pointer; flex:1;" class="preset-edit-click" data-id="${p.id}">
-            <strong style="font-size:0.9rem; color:var(--text-main);">${title}</strong>
+            <strong style="font-size:0.9rem; color:var(--text-main);">${escHtml(title)}</strong>
             <p class="section-desc" style="font-size:0.75rem; margin-top:2px;">${itemsSummary}</p>
           </div>
           <div style="display:flex; gap:6px;">
@@ -947,12 +995,49 @@ class AppController {
     if (showFeedback) {
       this.renderCart();
       this.recalculate();
-      if (window.i18n) {
+      const expiryWarning = this.getExpiryWarning(product);
+      if (expiryWarning) {
+        this.showToast(expiryWarning, 5000);
+      } else if (window.i18n) {
         this.showToast(window.i18n.t('toast_added_to_cart', { name: product.name, qty: qty }));
       } else {
         this.showToast(`"${product.name}" (${qty} adet) eklendi`);
       }
     }
+  }
+
+  // VET-006: stok içe aktarma/senkron sonrası bildirime SKT özeti ve okunamayan SKT hücreleri eklenir.
+  stockImportSummary(baseMessage) {
+    const sm = window.stockManager;
+    if (!sm) return baseMessage;
+    let msg = baseMessage;
+    const expiring = sm.getExpiringItems();
+    if (expiring.length > 0) {
+      const expired = expiring.filter(i => expiryStatus(i) === 'expired').length;
+      msg += ` ⏳ ${expiring.length} üründe SKT son ${SKT_UYARI_GUN} gün içinde` + (expired ? ` (${expired} tanesi geçmiş)` : '') + '.';
+    }
+    const errors = sm.lastExpiryParseErrors || [];
+    if (errors.length > 0) {
+      msg += ` ⚠️ ${errors.length} SKT okunamadı: ${errors.slice(0, 3).join(', ')}${errors.length > 3 ? '…' : ''}`;
+    }
+    return msg;
+  }
+
+  // VET-006: SKT'si geçmiş veya 60 gün içinde dolacak ürün adisyona eklenince uyarı metni.
+  getExpiryWarning(product) {
+    if (typeof expiryStatus !== 'function' || !product) return '';
+    const stockItem = (window.stockManager && window.stockManager.get(product.id)) || product;
+    const status = expiryStatus(stockItem);
+    if (!status) return '';
+    const isEn = window.i18n && window.i18n.getLanguage() === 'en';
+    const dateTxt = formatExpiryDate(stockItem.expiryDate);
+    const days = daysToExpiry(stockItem.expiryDate);
+    if (status === 'expired') {
+      return isEn ? `⛔ "${product.name}" EXPIRED (${dateTxt}). Added to the bill — check before use.`
+                  : `⛔ "${product.name}" SKT'Sİ GEÇMİŞ (${dateTxt}). Adisyona eklendi, kullanmadan önce kontrol edin.`;
+    }
+    return isEn ? `⏳ "${product.name}" added — expires ${dateTxt} (${days} days left).`
+                : `⏳ "${product.name}" eklendi — SKT ${dateTxt} (${days} gün kaldı).`;
   }
 
   updateCartQty(productId, delta) {
@@ -975,6 +1060,7 @@ class AppController {
   }
 
   renderCart() {
+    this.renderDeskQuickPick();
     const emptyState = document.getElementById('cartEmptyState');
     const cartList = document.getElementById('cartList');
     const cartCount = document.getElementById('cartItemCount');
@@ -1019,7 +1105,7 @@ class AppController {
       card.innerHTML = `
         <div class="cart-item-header">
           <div>
-            <div class="cart-item-title">${ci.item.name}</div>
+            <div class="cart-item-title">${escHtml(ci.item.name)}</div>
             <div style="font-size:0.75rem; color:var(--text-muted); margin-top:2px;">
               ${unitLabel} <span class="text-mono text-bold">${formattedUnit}</span>
               <span style="font-size:0.7rem; opacity:0.8;">(${costLabel} ${formattedCost})</span>
@@ -1390,6 +1476,173 @@ class AppController {
     this.recalculate();
   }
 
+  // ================= MASAÜSTÜ: OTOMATİK GÜNCELLEME =================
+  // Yalnız masaüstünde (window.vetDesktop.guncelleme). Denetleme/indirme ana süreçte (desktop/guncelleme.cjs).
+  initDesktopUpdates() {
+    const g = window.vetDesktop && window.vetDesktop.guncelleme;
+    const card = document.getElementById('desktopUpdateCard');
+    if (!g || !card) return;
+    card.hidden = false;
+    const statusEl = document.getElementById('desktopUpdateStatus');
+    const installBtn = document.getElementById('btnDesktopUpdateInstall');
+    const checkBtn = document.getElementById('btnDesktopUpdateCheck');
+    const banner = document.getElementById('updateBanner');
+    const saat = (t) => t ? new Date(t).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : '';
+    const goster = (d) => {
+      if (!d) return;
+      const v = document.getElementById('desktopUpdateVersion');
+      if (v) v.textContent = d.mevcut || '';
+      const metin = {
+        kapali: 'Otomatik güncelleme bu kopyada kapalı (geliştirme sürümü).',
+        bos: 'Güncellemeler birazdan denetlenecek.',
+        denetleniyor: 'Güncellemeler denetleniyor…',
+        guncel: `VetAssist güncel.${d.sonDenetim ? ' Son denetim: ' + saat(d.sonDenetim) : ''}`,
+        indiriliyor: `Yeni sürüm ${d.yeni || ''} indiriliyor… %${d.yuzde || 0}`,
+        hazir: `Yeni sürüm ${d.yeni || ''} hazır.`,
+        cevrimdisi: 'İnternet yok; bağlantı gelince yeniden denenecek.',
+        hata: 'Güncelleme denetlenemedi: ' + (d.hata || 'bilinmeyen hata')
+      }[d.asama] || '';
+      if (statusEl) statusEl.textContent = metin;
+      if (installBtn) installBtn.hidden = d.asama !== 'hazir';
+      if (checkBtn) checkBtn.disabled = d.asama === 'kapali' || d.asama === 'denetleniyor' || d.asama === 'indiriliyor';
+      if (banner) {
+        const ertelendi = sessionStorage.getItem('vetassist_update_later') === String(d.yeni);
+        banner.hidden = !(d.asama === 'hazir' && !ertelendi);
+        const t = document.getElementById('updateBannerTitle');
+        if (t) t.textContent = `VetAssist ${d.yeni || ''} hazır`;
+      }
+    };
+    const kur = async () => {
+      if (installBtn) installBtn.disabled = true;
+      const r = document.getElementById('btnUpdateBannerRestart');
+      if (r) r.disabled = true;
+      this.showToast('🔄 Güncelleme kuruluyor, uygulama yeniden açılacak…');
+      const ok = await g.kur();
+      if (!ok) { if (installBtn) installBtn.disabled = false; if (r) r.disabled = false; }
+    };
+    if (checkBtn) checkBtn.addEventListener('click', async () => goster(await g.denetle()));
+    if (installBtn) installBtn.addEventListener('click', kur);
+    const restart = document.getElementById('btnUpdateBannerRestart');
+    if (restart) restart.addEventListener('click', kur);
+    const later = document.getElementById('btnUpdateBannerLater');
+    if (later) later.addEventListener('click', async () => {
+      const d = await g.durum();
+      sessionStorage.setItem('vetassist_update_later', String(d.yeni));
+      if (banner) banner.hidden = true;
+    });
+    g.dinle(goster);
+    g.durum().then(goster).catch(() => {});
+  }
+
+  // ================= MASAÜSTÜ: STOKTAN HIZLI EKLE PANELİ =================
+  // Yalnız geniş ekranda görünür (CSS). Ürün adları dış kaynaktan gelir: metinler textContent ile basılır.
+  bindDeskQuickPick() {
+    const search = document.getElementById('deskQuickPickSearch');
+    const list = document.getElementById('deskQuickPickList');
+    const cats = document.getElementById('deskQuickPickCats');
+    if (!search || !list || !cats) return;
+    this.deskQuickPickCategory = 'all';
+    search.addEventListener('input', () => this.renderDeskQuickPick());
+    list.addEventListener('click', (e) => {
+      const btn = e.target.closest('.desk-qp-item');
+      if (!btn || !window.stockManager) return;
+      const product = window.stockManager.get(btn.dataset.id);
+      if (product) this.addToCart(product, 1, true);
+    });
+    cats.addEventListener('click', (e) => {
+      const chip = e.target.closest('.desk-qp-cat');
+      if (!chip) return;
+      this.deskQuickPickCategory = chip.dataset.cat;
+      this.renderDeskQuickPick();
+    });
+  }
+
+  renderDeskQuickPick() {
+    const list = document.getElementById('deskQuickPickList');
+    const cats = document.getElementById('deskQuickPickCats');
+    const search = document.getElementById('deskQuickPickSearch');
+    if (!list || !cats || !window.stockManager) return;
+    const isEn = window.i18n && window.i18n.getLanguage() === 'en';
+    const items = window.stockManager.getAll();
+    const margin = window.paramManager ? window.paramManager.getProfitMargin() : 25;
+    const term = (search ? search.value : '').trim().toLocaleLowerCase('tr');
+    const activeCat = this.deskQuickPickCategory || 'all';
+
+    const head = document.querySelector('#deskQuickPick .section-title');
+    if (head) head.textContent = isEn ? 'Quick Add from Stock' : 'Stoktan Hızlı Ekle';
+    if (search) search.placeholder = isEn ? 'Search stock (name, category)...' : 'Stokta ara (isim, kategori)...';
+
+    // Kategori çipleri
+    const catNames = Array.from(new Set(items.map(i => i.category).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'tr'));
+    cats.textContent = '';
+    [['all', isEn ? 'All' : 'Tümü'], ...catNames.map(c => [c, c])].forEach(([val, label]) => {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'desk-qp-cat' + (val === activeCat ? ' active' : '');
+      chip.dataset.cat = val;
+      chip.textContent = label;
+      cats.appendChild(chip);
+    });
+
+    const filtered = items
+      .filter(i => activeCat === 'all' || i.category === activeCat)
+      .filter(i => !term || (i.name || '').toLocaleLowerCase('tr').includes(term) || (i.category || '').toLocaleLowerCase('tr').includes(term))
+      .sort((a, b) => (a.name || '').localeCompare(b.name || '', 'tr'));
+
+    const countEl = document.getElementById('deskQuickPickCount');
+    if (countEl) countEl.textContent = isEn ? `${filtered.length} items` : `${filtered.length} ürün`;
+
+    list.textContent = '';
+    if (filtered.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'desk-qp-empty';
+      empty.textContent = isEn ? 'No matching product in stock.' : 'Aramaya uyan ürün yok.';
+      list.appendChild(empty);
+      return;
+    }
+    const inCart = new Map(this.cart.map(ci => [ci.item.id, ci.qty]));
+    filtered.forEach(item => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'desk-qp-item';
+      btn.dataset.id = item.id;
+      btn.setAttribute('role', 'listitem');
+      const stockNum = parseFloat(item.currentStock) || 0;
+      const isCritical = stockNum <= (parseFloat(item.minStock) || 0);
+      const exp = typeof expiryStatus === 'function' ? expiryStatus(item) : null;
+      if (exp) btn.classList.add('exp-' + exp);
+
+      const name = document.createElement('span');
+      name.className = 'desk-qp-name';
+      name.textContent = item.name;
+      const meta = document.createElement('span');
+      meta.className = 'desk-qp-meta';
+      const stockTxt = document.createElement('span');
+      stockTxt.className = 'desk-qp-stock' + (isCritical ? ' is-critical' : '');
+      stockTxt.textContent = (isEn ? 'Stock ' : 'Stok ') + stockNum;
+      meta.appendChild(stockTxt);
+      if (exp) {
+        const expTxt = document.createElement('span');
+        expTxt.className = 'desk-qp-exp';
+        expTxt.textContent = exp === 'expired' ? (isEn ? 'Expired' : 'SKT geçti') : `SKT ${formatExpiryDate(item.expiryDate)}`;
+        meta.appendChild(expTxt);
+      }
+      const price = document.createElement('span');
+      price.className = 'desk-qp-price';
+      const sale = (parseFloat(item.unitCost) || 0) * (1 + margin / 100);
+      price.textContent = window.i18n ? window.i18n.formatMoney(sale) : sale.toFixed(2) + ' TL';
+      btn.append(name, meta, price);
+      if (inCart.has(item.id)) {
+        const q = document.createElement('span');
+        q.className = 'desk-qp-incart';
+        q.textContent = '×' + inCart.get(item.id);
+        btn.appendChild(q);
+      }
+      btn.title = isEn ? `Add "${item.name}" to the bill` : `"${item.name}" adisyona ekle`;
+      list.appendChild(btn);
+    });
+  }
+
   onLanguageChanged() {
     this.setMode(this.mode);
     this.renderPresets();
@@ -1451,6 +1704,10 @@ class AppController {
         this.renderDrawerPresetsList();
         if (window.paramManager) window.paramManager.renderUI();
         drawerEl.style.display = 'flex';
+        // Ölçüm hemen (scrollWidth okumak yerleşimi zorlar); sonraki kare ve kısa gecikme yedek
+        this.refreshHorizontalScrollIndicators();
+        requestAnimationFrame(() => this.refreshHorizontalScrollIndicators());
+        setTimeout(() => this.refreshHorizontalScrollIndicators(), 120);
       });
     }
 
@@ -1471,6 +1728,7 @@ class AppController {
         document.querySelectorAll('.drawer-pane').forEach(p => p.style.display = 'none');
 
         btn.classList.add('active');
+        if (btn.offsetParent) btn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
         const targetPaneId = btn.getAttribute('data-target');
         const targetPane = document.getElementById(targetPaneId);
         if (targetPane) targetPane.style.display = 'block';
@@ -1576,7 +1834,7 @@ class AppController {
           const sellPrice = prod.unitCost * (1 + profitMargin / 100);
           div.innerHTML = `
             <div>
-              <div class="autocomplete-item-name">${prod.name}</div>
+              <div class="autocomplete-item-name">${escHtml(prod.name)}</div>
               <div class="autocomplete-item-sub">${window.i18n ? window.i18n.t('stock_card_stock') : 'Stok:'} ${prod.currentStock} • ${prod.category || ''}</div>
             </div>
             <div class="autocomplete-item-price">${window.i18n ? window.i18n.formatMoney(sellPrice) : sellPrice.toFixed(2) + ' TL'}</div>
@@ -1987,6 +2245,17 @@ class AppController {
       });
     });
 
+    // VET-006: "SKT Yaklaşan" sayaç kartı filtreyi açar
+    const expiringCard = document.getElementById('kpiExpiringCard');
+    if (expiringCard) {
+      const openExpiring = () => {
+        const tab = document.querySelector('.stock-filter-tabs .filter-tab[data-filter="expiring"]');
+        if (tab) tab.click();
+      };
+      expiringCard.addEventListener('click', openExpiring);
+      expiringCard.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openExpiring(); } });
+    }
+
     // CSV Buttons
     const exportCsvBtn = document.getElementById('exportCsvBtn');
     if (exportCsvBtn && window.stockManager) {
@@ -2002,7 +2271,7 @@ class AppController {
         reader.onload = (evt) => {
           try {
             const count = window.stockManager.parseAndImportCsv(evt.target.result);
-            this.showToast(`${count} ürün içe aktarıldı.`);
+            this.showToast(this.stockImportSummary(`${count} ürün içe aktarıldı.`), 6000);
           } catch (err) {
             alert('CSV Hatası: ' + err.message);
           }
@@ -2017,6 +2286,8 @@ class AppController {
       syncSheetsBtn.addEventListener('click', () => {
         if (this.getSyncMode() === 'syncra') {
           this.runSyncraSync({ manual: true });
+        } else if (this.getSyncMode() === 'firebase') {
+          if (window.vetKaynak) this.showToast(window.vetKaynak.durumMetni().metin);
         } else {
           this.triggerSheetsSync();
         }
@@ -2274,7 +2545,7 @@ class AppController {
         row.innerHTML = `
           <div style="display:flex; align-items:center; justify-content:space-between;">
             <div>
-              <strong style="font-size:0.88rem;">${item.name}</strong>
+              <strong style="font-size:0.88rem;">${escHtml(item.name)}</strong>
               <div style="font-size:0.72rem; color:var(--text-muted);">${window.i18n ? window.i18n.t('stock_card_cost') : 'Maliyet:'} ${window.i18n ? window.i18n.formatMoney(item.unitCost) : item.unitCost.toFixed(2) + ' TL'} • ${window.i18n ? window.i18n.t('stock_card_stock') : 'Stok:'} ${item.currentStock}</div>
             </div>
             <div class="qty-control-glass">
@@ -2406,7 +2677,8 @@ class AppController {
             unitCost: i.unitCost !== undefined ? i.unitCost : 0,
             currentStock: i.currentStock,
             minStock: i.minStock,
-            category: i.category
+            category: i.category,
+            expiryDate: i.expiryDate || null
           })) : [],
           presets: this.presets || [],
           parameters: window.paramManager ? window.paramManager.getAll() : [],
@@ -2489,32 +2761,115 @@ class AppController {
     if (window.stockManager) {
       this.showToast('⏳ Google Sheets senkronizasyonu yapılıyor...');
       window.stockManager.syncGoogleSheets(url)
-        .then(count => this.showToast(`✅ ${count} ürün başarıyla güncellendi.`))
+        .then(count => this.showToast(this.stockImportSummary(`✅ ${count} ürün başarıyla güncellendi.`), 6000))
         .catch(err => alert('Senkronizasyon Hatası: ' + err.message));
     }
   }
 
   setupHorizontalScrollIndicators() {
+    this._scrollIndicatorUpdaters = [];
+    const setArrow = (el, visible) => {
+      el.style.opacity = visible ? '1' : '0';
+      el.style.pointerEvents = visible ? 'auto' : 'none';
+    };
+
     const attachIndicator = (containerEl, arrowEl) => {
       if (!containerEl || !arrowEl) return;
+
+      // Sola dönüş oku (sağ okun aynası)
+      const leftArrowEl = document.createElement('div');
+      leftArrowEl.className = 'scroll-arrow-hint scroll-arrow-hint-left';
+      leftArrowEl.id = arrowEl.id + 'Left';
+      leftArrowEl.title = 'Sola Kaydır';
+      leftArrowEl.textContent = '‹';
+      arrowEl.parentNode.insertBefore(leftArrowEl, arrowEl);
+
       const updateVisibility = () => {
-        const hasScroll = containerEl.scrollWidth > containerEl.clientWidth + 6;
-        const isAtEnd = containerEl.scrollLeft >= (containerEl.scrollWidth - containerEl.clientWidth - 10);
-        if (hasScroll && !isAtEnd) {
-          arrowEl.style.opacity = '1';
-          arrowEl.style.pointerEvents = 'auto';
-        } else {
-          arrowEl.style.opacity = '0';
-          arrowEl.style.pointerEvents = 'none';
-        }
+        const maxScroll = containerEl.scrollWidth - containerEl.clientWidth;
+        const hasScroll = maxScroll > 6;
+        setArrow(arrowEl, hasScroll && containerEl.scrollLeft < maxScroll - 10);
+        setArrow(leftArrowEl, hasScroll && containerEl.scrollLeft > 10);
       };
+      // rAF gizli/arka plandaki pencerede çalışmayabilir; zamanlayıcı yedek
+      let pending = false;
+      const scheduleUpdate = () => {
+        if (pending) return;
+        pending = true;
+        const run = () => { if (!pending) return; pending = false; updateVisibility(); };
+        requestAnimationFrame(run);
+        setTimeout(run, 100);
+      };
+      this._scrollIndicatorUpdaters.push(updateVisibility);
 
       containerEl.addEventListener('scroll', updateVisibility, { passive: true });
-      window.addEventListener('resize', updateVisibility, { passive: true });
+      window.addEventListener('resize', scheduleUpdate, { passive: true });
+      // Kapalı (display:none) çekmece açılınca ya da boyutu değişince yeniden ölç
+      if (typeof ResizeObserver === 'function') new ResizeObserver(scheduleUpdate).observe(containerEl);
+      // İçerik yeniden çizilince (set/kategori listesi, dil değişimi) yeniden ölç
+      if (typeof MutationObserver === 'function') {
+        new MutationObserver(scheduleUpdate).observe(containerEl, { childList: true, subtree: true, characterData: true });
+      }
+
       arrowEl.addEventListener('click', (e) => {
         e.stopPropagation();
         containerEl.scrollBy({ left: 160, behavior: 'smooth' });
       });
+      leftArrowEl.addEventListener('click', (e) => {
+        e.stopPropagation();
+        containerEl.scrollBy({ left: -160, behavior: 'smooth' });
+      });
+
+      // Masaüstü: dikey tekerlek yatay kaydırır (yalnız şerit taşıyorsa ve o yöne gidebiliyorsa)
+      containerEl.addEventListener('wheel', (e) => {
+        if (e.ctrlKey || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+        const maxScroll = containerEl.scrollWidth - containerEl.clientWidth;
+        if (maxScroll <= 1) return;
+        const delta = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? containerEl.clientWidth : 1);
+        if ((delta > 0 && containerEl.scrollLeft >= maxScroll - 1) || (delta < 0 && containerEl.scrollLeft <= 0)) return;
+        e.preventDefault();
+        containerEl.scrollLeft += delta;
+      }, { passive: false });
+
+      // Masaüstü: fareyle tutup sürükleyerek kaydırma (dokunmatik tarayıcının kendi kaydırmasında kalır)
+      let drag = null;
+      let suppressClick = false;
+      containerEl.addEventListener('pointerdown', (e) => {
+        if (e.pointerType !== 'mouse' || e.button !== 0) return;
+        if (containerEl.scrollWidth - containerEl.clientWidth <= 1) return;
+        drag = { id: e.pointerId, x: e.clientX, left: containerEl.scrollLeft, moved: false };
+      });
+      containerEl.addEventListener('pointermove', (e) => {
+        if (!drag || e.pointerId !== drag.id) return;
+        const dx = e.clientX - drag.x;
+        if (!drag.moved) {
+          if (Math.abs(dx) < 5) return;
+          drag.moved = true;
+          containerEl.classList.add('h-scroll-dragging');
+          try { containerEl.setPointerCapture(e.pointerId); } catch (_) { /* yok sayılır */ }
+          const sel = window.getSelection && window.getSelection();
+          if (sel) sel.removeAllRanges();
+        }
+        containerEl.scrollLeft = drag.left - dx;
+      });
+      const endDrag = (e) => {
+        if (!drag || e.pointerId !== drag.id) return;
+        if (drag.moved) {
+          suppressClick = true;
+          setTimeout(() => { suppressClick = false; }, 0);
+        }
+        containerEl.classList.remove('h-scroll-dragging');
+        try { if (containerEl.hasPointerCapture(e.pointerId)) containerEl.releasePointerCapture(e.pointerId); } catch (_) { /* yok sayılır */ }
+        drag = null;
+      };
+      containerEl.addEventListener('pointerup', endDrag);
+      containerEl.addEventListener('pointercancel', endDrag);
+      // Sürükleme sonrası bırakılan noktadaki sekmeye tıklama gitmesin
+      containerEl.addEventListener('click', (e) => {
+        if (!suppressClick) return;
+        suppressClick = false;
+        e.preventDefault();
+        e.stopPropagation();
+      }, true);
 
       setTimeout(updateVisibility, 300);
     };
@@ -2522,6 +2877,10 @@ class AppController {
     attachIndicator(document.getElementById('presetsScrollRow'), document.getElementById('presetsScrollArrow'));
     attachIndicator(document.getElementById('drawerTabsRow'), document.getElementById('drawerTabsScrollArrow'));
     attachIndicator(document.getElementById('categoryPills'), document.getElementById('categoryPillsScrollArrow'));
+  }
+
+  refreshHorizontalScrollIndicators() {
+    (this._scrollIndicatorUpdaters || []).forEach(fn => fn());
   }
 
   openConsumptionReportModal() {
@@ -2573,9 +2932,9 @@ class AppController {
       row.className = `report-consumption-card ${isCritical ? 'is-critical-warning' : ''}`;
       row.innerHTML = `
         <div style="flex:1;">
-          <div class="report-item-title">${item.name}</div>
+          <div class="report-item-title">${escHtml(item.name)}</div>
           <div class="report-item-sub">
-            <span>📁 ${item.category || 'Genel'}</span>
+            <span>📁 ${escHtml(item.category || 'Genel')}</span>
             <span>•</span>
             <span>${isEn ? 'Stock:' : 'Mevcut:'} <strong class="text-mono">${item.currentStock}</strong></span>
             <span>•</span>
@@ -2729,7 +3088,7 @@ class AppController {
           </div>
           <div style="font-size:0.75rem; color:var(--text-muted); margin-top:6px; line-height:1.4;">
             <strong>${isEn ? 'Deducted Medicines:' : 'Düşülen İlaçlar:'}</strong> 
-            ${(batch.consumptions || []).map(c => `${c.totalQty}x ${c.name}`).join(', ') || (isEn ? 'No item details' : 'Kalem detayı yok')}
+            ${(batch.consumptions || []).map(c => `${c.totalQty}x ${escHtml(c.name)}`).join(', ') || (isEn ? 'No item details' : 'Kalem detayı yok')}
           </div>
           <div class="archive-batch-footer" style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; padding-top:8px; border-top:1px dashed var(--glass-border-subtle);">
             <span style="font-size:0.72rem; color:var(--text-muted); font-family:var(--font-mono);">${batch.batchId || ''}</span>
@@ -2782,7 +3141,7 @@ window.onRewardedAdSuccess = function(actionType) {
       if (window.app) window.app.showToast('🔄 Reklam tamamlandı, Google Sheets senkronizasyonu yapılıyor...');
       window.stockManager.syncGoogleSheets(url)
         .then(count => {
-          if (window.app) window.app.showToast(`✅ ${count} ürün başarıyla güncellendi!`);
+          if (window.app) window.app.showToast(window.app.stockImportSummary(`✅ ${count} ürün başarıyla güncellendi!`), 6000);
         })
         .catch(err => {
           alert('Senkronizasyon Hatası: ' + err.message);

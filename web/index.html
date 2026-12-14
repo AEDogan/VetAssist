@@ -188,7 +188,7 @@
         </div>
 
         <!-- Seri Tohumlama / Sürü Şablonu Çubuğu -->
-        <div style="margin-bottom:12px;">
+        <div class="ins-template" style="margin-bottom:12px;">
           <button type="button" id="btnInsCloneLast" class="btn btn-outline-primary btn-sm w-100" style="padding:10px 14px; font-weight:700; border-radius:10px; display:inline-flex; align-items:center; justify-content:center; gap:8px;">
             <svg class="pet-svg pet-svg-xs" viewBox="0 0 32 32" fill="none"><rect x="7" y="5" width="18" height="22" rx="2" fill="currentColor" fill-opacity="0.25" stroke="currentColor" stroke-width="2.2"/><line x1="11" y1="11" x2="21" y2="11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="11" y1="16" x2="17" y2="16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
             <span>Son Boğa & İşletmeyi Doldur (Seri Tohumlama)</span>
@@ -196,7 +196,7 @@
         </div>
 
         <!-- Form Kartı -->
-        <div class="glass-card" style="margin-bottom:14px;">
+        <div class="glass-card ins-form" style="margin-bottom:14px;">
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
             <!-- Hayvan Küpe No -->
             <div class="form-group" style="grid-column:span 2;">
@@ -282,7 +282,7 @@
         </div>
 
         <!-- Canlı Üreme & Doğum Takvimi Kartı -->
-        <div class="glass-card" style="margin-bottom:14px; border:1px solid var(--glass-border-subtle);">
+        <div class="glass-card ins-calendar" style="margin-bottom:14px; border:1px solid var(--glass-border-subtle);">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
             <strong style="font-size:0.85rem; color:var(--text-main); display:flex; align-items:center; gap:6px;">
               <span>📅</span> <span>Otomatik Üreme & Takip Takvimi</span>
@@ -314,7 +314,7 @@
         </div>
 
         <!-- Alt Eylem Butonları -->
-        <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:20px;">
+        <div class="ins-actions" style="display:flex; flex-direction:column; gap:8px; margin-bottom:20px;">
           <button type="button" id="btnSaveInsemination" class="btn btn-primary w-100" style="padding:12px; font-weight:800; font-size:0.92rem;">
             <span>💾</span> <span>Kaydet & Resmi Belge Oluştur</span>
           </button>
@@ -337,7 +337,9 @@
       <!-- 1. HESAPLAMA & ADİSYON SEKME (ANA ÇALIŞMA ALANI) -->
       <!-- ============================================== -->
       <section id="tab-calc" class="tab-pane active">
-        
+        <!-- Geniş ekranda sol sütun (telefonda düz akış; sıra değişmez) -->
+        <div class="calc-main">
+
         <!-- Mode Switcher (Pill Glass) -->
         <div class="mode-segmented-control">
           <button type="button" id="modeBtnTreatment" class="mode-pill-btn active">
@@ -442,6 +444,25 @@
           </div>
         </div>
 
+        <!-- Masaüstü: stoktan tek tıkla ekleme paneli (yalnız geniş ekranda görünür) -->
+        <div class="glass-card desk-quickpick" id="deskQuickPick">
+          <div class="card-title-row desk-quickpick-head">
+            <h2 class="section-title">Stoktan Hızlı Ekle</h2>
+            <span class="desk-quickpick-count" id="deskQuickPickCount"></span>
+          </div>
+          <div class="desk-quickpick-tools">
+            <div class="search-input-group">
+              <span class="search-icon">🔍</span>
+              <input type="text" id="deskQuickPickSearch" class="form-input" placeholder="Stokta ara (isim, kategori)..." autocomplete="off">
+            </div>
+            <div class="desk-quickpick-cats" id="deskQuickPickCats"></div>
+          </div>
+          <div class="desk-quickpick-list" id="deskQuickPickList" role="list"></div>
+        </div>
+        </div><!-- /.calc-main -->
+
+        <!-- Geniş ekranda sağ sütun: sepet, ulaşım ve toplam -->
+        <aside class="calc-side">
         <!-- Selected Items (Cart) -->
         <div class="glass-card">
           <div class="card-title-row">
@@ -580,6 +601,7 @@
             <span>📋</span> <span>Resmi E-Reçete / İTS Bildirimi (Tarım Bak.)</span>
           </button>
         </div>
+        </aside><!-- /.calc-side -->
       </section>
 
       <!-- ============================================== -->
@@ -588,7 +610,7 @@
       <section id="tab-stock" class="tab-pane">
         
         <!-- Stock KPI Banner -->
-        <div class="kpi-grid">
+        <div class="kpi-grid kpi-grid-3">
           <div class="kpi-card">
             <span class="kpi-icon">
               <svg class="pet-svg pet-svg-lg" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -616,6 +638,13 @@
             <div class="kpi-info">
               <span class="kpi-num" id="kpiCriticalItems" style="color:var(--danger);">0</span>
               <span class="kpi-label" data-i18n="kpi_critical_items">Kritik Stok Uyarısı</span>
+            </div>
+          </div>
+          <div class="kpi-card kpi-card-expiring" id="kpiExpiringCard" role="button" tabindex="0" title="SKT'si 60 gün içinde dolacak ürünleri göster">
+            <span class="kpi-icon" style="font-size:1.7rem; line-height:1;">⏳</span>
+            <div class="kpi-info">
+              <span class="kpi-num" id="kpiExpiringItems" style="color:#d97706;">0</span>
+              <span class="kpi-label" data-i18n="kpi_expiring_items">SKT Yaklaşan (60 gün)</span>
             </div>
           </div>
         </div>
@@ -664,6 +693,7 @@
                 </svg>
                 <span data-i18n="filter_critical">Kritik Stok</span> (<span id="countCritical">0</span>)
               </button>
+              <button class="filter-tab" data-filter="expiring">⏳ <span data-i18n="filter_expiring">SKT Yaklaşan</span> (<span id="countExpiring">0</span>)</button>
             </div>
 
             <!-- Categories pills -->
@@ -949,12 +979,15 @@
             <div style="display:flex; align-items:center; justify-content:space-between;">
               <span style="font-size:0.8rem; font-weight:700; color:var(--text-main);">Aktif Senkronizasyon Modu:</span>
             </div>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; width:100%;">
+            <div class="sync-mode-grid" style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px; width:100%;">
               <button type="button" id="btnSelectModeSheets" class="btn btn-primary btn-sm" style="font-size:0.74rem; padding:7px 6px; justify-content:center; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
                 📊 Google Sheets
               </button>
               <button type="button" id="btnSelectModeSyncra" class="btn btn-outline-primary btn-sm" style="font-size:0.74rem; padding:7px 6px; justify-content:center; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
-                🔗 Syncra ERP Modülü
+                🔗 Syncra ERP
+              </button>
+              <button type="button" id="btnSelectModeFirebase" class="btn btn-outline-primary btn-sm" style="font-size:0.74rem; padding:7px 6px; justify-content:center; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                🔥 Firebase
               </button>
             </div>
           </div>
@@ -1107,29 +1140,62 @@
                 <div class="sync-accordion-header-left">
                   <span class="sync-accordion-icon">🔥</span>
                   <div>
-                    <span class="sync-accordion-title">Firebase & Gerçek Zamanlı Bulut Depolama</span>
-                    <span class="sync-accordion-subtitle">Cihazlar arası anlık P2P / Firestore eşitlemesi ve tam JSON yedekleme</span>
+                    <span class="sync-accordion-title">Firebase — Telefon + Bilgisayar Ortak Veri</span>
+                    <span class="sync-accordion-subtitle">Stok, satış geçmişi ve arşiv iki cihazda da aynı; internetsiz de çalışır</span>
                   </div>
                 </div>
                 <div class="sync-accordion-header-right">
-                  <span class="badge" style="background:rgba(245,158,11,0.18); color:#d97706; font-size:0.7rem; font-weight:700; padding:3px 8px; border-radius:12px;">Sıfır Sunucu</span>
+                  <span class="badge" id="firebaseActiveBadge" style="background:rgba(100,116,139,0.15); color:var(--text-muted); font-size:0.7rem; font-weight:700; padding:3px 8px; border-radius:12px;">Beklemede</span>
                   <span class="sync-accordion-chevron">▼</span>
                 </div>
               </summary>
-              <div class="sync-accordion-body">
-                <p class="section-desc" style="font-size:0.75rem; margin-bottom:10px; line-height:1.4;">
-                  Herhangi bir sunucu maliyeti olmadan tüm cihazlarınız (Telefon, Tablet, Bilgisayar) arasında gerçek zamanlı veri eşitlemesi ve taşınabilir JSON yedekleme sağlar.
+              <div class="sync-accordion-body" id="firebaseConfigCard">
+                <p class="section-desc fb-intro">
+                  Telefon ve bilgisayar aynı Firebase hesabına bağlanınca stok, satış geçmişi ve arşiv ikisinde de aynı olur. Veriler <strong>sizin Google hesabınızdaki</strong> projede durur; VetAssist geliştiricisine gitmez. Ücretsiz plan (Spark) yeterlidir, kredi kartı istemez. Aynı anda tek kaynak kullanılır: Firebase seçilince Sheets ve Syncra eşitlemesi durur.
                 </p>
 
-                <div style="background:rgba(0,0,0,0.03); border-radius:8px; padding:8px 12px; margin-bottom:10px; font-size:0.75rem; color:var(--text-main); display:flex; align-items:center; gap:8px;">
-                  <span>🟢</span>
-                  <div>
-                    <strong>Yerel Depolama (Offline-First):</strong>
-                    <span style="color:var(--text-muted); display:block;">Tüm ürün ve adisyonlarınız cihazınızda güvenle saklanır, internetsiz ortamda sıfır gecikmeyle çalışır.</span>
-                  </div>
+                <div class="fb-status fb-status-kapali" id="firebaseStatus" role="status" aria-live="polite">Bağlı değil.</div>
+
+                <div class="sync-guide-card fb-guide">
+                  <div class="sync-guide-title"><span>📖</span> <span>Kurulum (bir kez, ~10 dakika)</span></div>
+                  <ol class="sync-guide-steps fb-steps">
+                    <li><strong>Proje açın.</strong> <a href="https://console.firebase.google.com/" target="_blank" rel="noopener">Firebase konsolunu aç ↗</a> → Google hesabınızla girin → <em>"Proje oluştur"</em> → bir ad yazın (ör. <code>vetassist-klinik</code>). Google Analytics sorulursa kapatabilirsiniz.</li>
+                    <li><strong>Veritabanını oluşturun.</strong> <a href="https://console.firebase.google.com/project/_/firestore" target="_blank" rel="noopener">Firestore Database'i aç ↗</a> → projenizi seçin → <em>"Veritabanı oluştur"</em> → konum olarak Avrupa (ör. <code>europe-west3</code> Frankfurt) → <em>"Üretim modunda başlat"</em>.</li>
+                    <li><strong>Güvenlik kurallarını yapıştırın.</strong> <a href="https://console.firebase.google.com/project/_/firestore/rules" target="_blank" rel="noopener">Firestore Kurallar'ı aç ↗</a> → oradaki metni tamamen silin → aşağıdaki kuralları yapıştırın → <em>"Yayınla"</em>. Bu kural her hesabın yalnız kendi verisini görmesini sağlar.
+                      <div class="fb-rules">
+                        <pre id="firebaseRulesText"></pre>
+                        <button type="button" id="btnFirebaseCopyRules" class="btn btn-outline-secondary btn-sm">📋 Kuralları kopyala</button>
+                      </div>
+                    </li>
+                    <li><strong>E-posta ile girişi açın.</strong> <a href="https://console.firebase.google.com/project/_/authentication/providers" target="_blank" rel="noopener">Authentication'ı aç ↗</a> → <em>"Başlayın"</em> → <em>"Oturum açma yöntemi"</em> → <em>"E-posta/Şifre"</em> → <em>"Etkinleştir"</em> → <em>"Kaydet"</em>.</li>
+                    <li><strong>Ayar kodunu alın.</strong> <a href="https://console.firebase.google.com/project/_/settings/general" target="_blank" rel="noopener">Proje ayarları'nı aç ↗</a> → aşağıda <em>"Uygulamalarınız"</em> → Web simgesi <code>&lt;/&gt;</code> → bir takma ad yazın → <em>"Uygulamayı kaydet"</em>. Görünen <code>const firebaseConfig = { … };</code> bloğunu kopyalayıp aşağıdaki kutuya yapıştırın. (Bu kod gizli değildir; erişimi kurallar ve şifreniz korur.)</li>
+                    <li><strong>Bağlanın.</strong> İlk cihazda e-posta ve yeni bir şifre yazıp <em>"Hesap oluştur ve bağlan"</em>. Öteki cihazda <strong>aynı ayar kodunu</strong> yapıştırıp <strong>aynı e-posta ve şifreyle</strong> <em>"Giriş yap ve bağlan"</em>. Ayar kodunu telefona almak için 5. adımdaki sayfayı telefonda da açabilirsiniz.</li>
+                  </ol>
                 </div>
 
-                <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+                <div class="fb-form">
+                  <label class="form-label" for="firebaseConfigInput">Firebase ayar kodu (5. adım)</label>
+                  <textarea id="firebaseConfigInput" class="form-input fb-config" rows="5" spellcheck="false" autocomplete="off" placeholder="const firebaseConfig = {&#10;  apiKey: &quot;…&quot;,&#10;  authDomain: &quot;…&quot;,&#10;  projectId: &quot;…&quot;,&#10;  appId: &quot;…&quot;&#10;};"></textarea>
+                  <div class="fb-cred">
+                    <div>
+                      <label class="form-label" for="firebaseEmail">E-posta</label>
+                      <input type="email" id="firebaseEmail" class="form-input" autocomplete="username" placeholder="ornek@eposta.com">
+                    </div>
+                    <div>
+                      <label class="form-label" for="firebasePassword">Şifre (en az 6 karakter)</label>
+                      <input type="password" id="firebasePassword" class="form-input" autocomplete="current-password">
+                    </div>
+                  </div>
+                  <div class="fb-actions">
+                    <button type="button" id="btnFirebaseCreate" class="btn btn-primary btn-sm">Hesap oluştur ve bağlan (ilk cihaz)</button>
+                    <button type="button" id="btnFirebaseLogin" class="btn btn-outline-primary btn-sm">Giriş yap ve bağlan (öteki cihaz)</button>
+                    <button type="button" id="btnFirebaseDisconnect" class="btn btn-outline-danger btn-sm" style="display:none;">Bağlantıyı kes</button>
+                  </div>
+                  <p class="fb-note">İlk bağlanan cihazın stok ve geçmişi buluta yüklenir. Bulutta veri varsa bu cihazdaki stok ve geçmiş buluttakiyle <strong>değiştirilir</strong>; önceki hâli bu cihazda yedeklenir. Şifre cihazda saklanmaz.</p>
+                </div>
+
+                <div class="fb-backup">
+                  <span class="fb-backup-title">Dosya yedeği (internetsiz taşıma):</span>
                   <button type="button" id="btnExportFullBackupJson" class="btn btn-outline-secondary btn-sm" style="font-size:0.78rem;">
                     <span>📥</span> <span>Tüm Verileri Yedekle (JSON)</span>
                   </button>
@@ -1137,22 +1203,6 @@
                     <span>📤</span> <span>Yedekten Geri Yükle</span>
                     <input type="file" id="btnImportFullBackupJson" accept=".json" style="display:none;">
                   </label>
-                </div>
-
-                <!-- Kurulum Rehberi -->
-                <div class="sync-guide-card">
-                  <div class="sync-guide-title">
-                    <span>📖</span> <span>Firebase & Bulut Yedekleme Rehberi</span>
-                  </div>
-                  <ol class="sync-guide-steps">
-                    <li><strong>Firebase Projesi Açın:</strong> Google hesabınızla <strong>console.firebase.google.com</strong> adresine gidip <em>"Proje Ekle"</em> diyerek yeni bir proje oluşturun.</li>
-                    <li><strong>Firestore Veritabanı Başlatın:</strong> Sol menüden <strong>Firestore Database</strong> sekmesine geçin, <em>"Veritabanı Oluştur"</em> butonuna basarak Test modunda başlatın.</li>
-                    <li><strong>Web Uygulaması Ekleyin:</strong> Proje Ayarları &gt; Genel &gt; <em>Web Uygulaması Ekle (&lt;/&gt;)</em> seçeneğine tıklayarak projenize ait <code>apiKey</code> ve <code>projectId</code> anahtarlarını edinin.</li>
-                    <li><strong>Cihaz Değiştirme / Hızlı Taşıma:</strong> Telefonunuzu değiştirdiğinizde veya başka bir hekime verilerinizi aktarırken yukarıdaki <em>"Tüm Verileri Yedekle (JSON)"</em> butonuna tıklayın. Yeni cihazda <em>"Yedekten Geri Yükle"</em> diyerek 1 saniyede tüm envanteri aktarabilirsiniz.</li>
-                  </ol>
-                  <div class="sync-guide-tip">
-                    <span>⚡</span> <span>Hızlı İpucu: JSON yedeği sadece stokları değil; müşteri portföyünü, adisyon loglarını ve özel reçete formüllerinizi de eksiksiz korur.</span>
-                  </div>
                 </div>
               </div>
             </details>
@@ -1297,6 +1347,17 @@
           <div style="margin-bottom:12px;">
             <h4 class="section-title" data-i18n="other_settings_title">🛠️ Diğer Ayarlar</h4>
             <p class="section-desc" data-i18n="other_settings_desc">Uygulama dili, Google Sheets bağlantısı, kapalı test katılımı ve sistem seçenekleri.</p>
+          </div>
+
+          <!-- Masaüstü: sürüm ve otomatik güncelleme (yalnız bilgisayar sürümünde görünür) -->
+          <div id="desktopUpdateCard" class="desk-update-card" hidden>
+            <div class="desk-update-head">
+              <strong>💻 Masaüstü sürümü <span id="desktopUpdateVersion"></span></strong>
+              <button type="button" id="btnDesktopUpdateCheck" class="btn btn-outline-primary btn-sm">Güncellemeleri denetle</button>
+            </div>
+            <p class="desk-update-status" id="desktopUpdateStatus" role="status" aria-live="polite"></p>
+            <button type="button" id="btnDesktopUpdateInstall" class="btn btn-primary btn-sm" hidden>Yeniden başlat ve güncelle</button>
+            <p class="desk-update-note">Güncellemeler otomatik denetlenir ve arka planda indirilir. Hemen yeniden başlatmazsanız uygulamayı kapattığınızda kurulur; verileriniz yerinde kalır.</p>
           </div>
 
           <!-- Tohumlama & E-Islah Modülü Aç / Kapat (Yalnızca TR) -->
@@ -1953,7 +2014,7 @@ function doGet(e) {
   var sheet = ss.getSheetByName("Stok") || ss.getSheets()[0];
   var data = sheet.getDataRange().getValues();
   if (data.length < 1) {
-    return ContentService.createTextOutput("Urun_Adi,Birim_Maliyet,Mevcut_Stok,Min_Stok,Kategori\n").setMimeType(ContentService.MimeType.TEXT);
+    return ContentService.createTextOutput("Urun_Adi,Birim_Maliyet,Mevcut_Stok,Min_Stok,Kategori,SKT\n").setMimeType(ContentService.MimeType.TEXT);
   }
   var csvLines = [];
   for (var i = 0; i < data.length; i++) {
@@ -2363,6 +2424,18 @@ function doPost(e) {
   <script src="its.js"></script>
   <script src="insemination.js"></script>
   <script src="cariler.js"></script>
+  <!-- Masaüstü: güncelleme hazır bildirimi -->
+  <div id="updateBanner" class="update-banner" role="status" aria-live="polite" hidden>
+    <div class="update-banner-text">
+      <strong id="updateBannerTitle">Yeni sürüm hazır</strong>
+      <span>Yeniden başlatınca kurulur (birkaç saniye). Sonra derseniz uygulamayı kapattığınızda kurulur.</span>
+    </div>
+    <div class="update-banner-actions">
+      <button type="button" id="btnUpdateBannerLater" class="btn btn-outline-secondary btn-sm">Sonra</button>
+      <button type="button" id="btnUpdateBannerRestart" class="btn btn-primary btn-sm">Yeniden başlat</button>
+    </div>
+  </div>
+  <script src="datasource.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

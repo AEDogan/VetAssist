@@ -75,6 +75,10 @@ const allowedWebFiles = [
   'logs.js',
   'its.js',
   'insemination.js',
+  'cariler.js',
+  'datasource.js',
+  'vendor/firebase-vet.min.js',
+  'vendor/firebase-vet.min.js.LEGAL.txt',
   'html5-qrcode.min.js',
   'manifest.json',
   'service-worker.js',
@@ -97,6 +101,7 @@ allowedWebFiles.forEach(file => {
   
   if (!fs.existsSync(srcPath)) return;
 
+  fs.mkdirSync(path.dirname(destPath), { recursive: true });
   const originalContent = fs.readFileSync(srcPath);
   const originalSize = originalContent.length;
   totalOriginal += originalSize;

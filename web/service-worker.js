@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vetassist-cache-v5';
+const CACHE_NAME = 'vetassist-cache-v6';
 const ASSETS = [
   './',
   './index.html',
@@ -12,6 +12,8 @@ const ASSETS = [
   './its.js',
   './insemination.js',
   './html5-qrcode.min.js',
+  './cariler.js',
+  './datasource.js',
   './app.js',
   './manifest.json',
   './sample_data.csv'

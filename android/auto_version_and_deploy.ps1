@@ -57,7 +57,8 @@ if (-not $SkipBump) {
     $i18nPath = "$projectDir\web\i18n.js"
     if (Test-Path $i18nPath) {
         $i18nContent = [System.IO.File]::ReadAllText($i18nPath, [System.Text.Encoding]::UTF8)
-        $i18nContent = $i18nContent -replace "version_text:\s*'v[^']+'", "version_text: 'v$nextVersionName'"
+        # i18n.js anahtarlari JSON bicimindedir: "version_text": "v1.0.20" (eski desen yalniz version_text: 'v..' arardi, eslesmiyordu)
+        $i18nContent = $i18nContent -replace '"version_text":\s*"v[^"]+"', ('"version_text": "v' + $nextVersionName + '"')
         [System.IO.File]::WriteAllText($i18nPath, $i18nContent, $utf8NoBom)
         Write-Host "[+] web/i18n.js surum rozeti guncellendi (v$nextVersionName)." -ForegroundColor Green
     }

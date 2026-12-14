@@ -21,6 +21,80 @@ const INITIAL_INVENTORY = [
   { id: '15', name: 'Oral Rehidratasyon Tozu', unitCost: 30.00, currentStock: 20, minStock: 8, category: 'Sindirim Sistemi' }
 ];
 
+// ================= SKT (Son Kullanma Tarihi) =================
+// SKT Google Sheets'teki SKT sütunundan gelir (VET-006). Uyarı eşiği: son 60 gün.
+const SKT_UYARI_GUN = 60;
+
+/**
+ * Sheets/CSV hücresindeki tarihi 'YYYY-MM-DD' metnine çevirir; tanınmazsa null.
+ * Kabul: 31.12.2026, 31/12/2026, 31-12-2026, 31.12.26, 2026-12-31, 12/2026 ve 12.2026 (ay sonu),
+ * ABD biçimi 12/31/2026 (ikinci sayı 12'den büyükse), Sheets seri günü (ör. 46387),
+ * Apps Script'in uzun tarih metni ("Thu Dec 31 2026 00:00:00 GMT+0300").
+ */
+function parseExpiryDate(value) {
+  if (value === undefined || value === null) return null;
+  const raw = String(value).trim();
+  if (!raw) return null;
+  const pad = (n) => String(n).padStart(2, '0');
+  const build = (y, m, d) => {
+    if (y < 100) y += 2000;
+    if (y < 2000 || y > 2100 || m < 1 || m > 12 || d < 1) return null;
+    const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    if (d > last) return null;
+    return `${y}-${pad(m)}-${pad(d)}`;
+  };
+  let m;
+  if ((m = raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T\s].*)?$/))) return build(+m[1], +m[2], +m[3]);
+  if ((m = raw.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{2}|\d{4})$/))) {
+    let a = +m[1], b = +m[2];
+    if (b > 12 && a <= 12) { const t = a; a = b; b = t; } // ABD sırası: ay/gün/yıl
+    return build(+m[3], b, a);
+  }
+  if ((m = raw.match(/^(\d{1,2})[./-](\d{4})$/))) {
+    const y = +m[2], mo = +m[1];
+    if (mo < 1 || mo > 12) return null;
+    return build(y, mo, new Date(Date.UTC(y, mo, 0)).getUTCDate());
+  }
+  if (/^\d{5}$/.test(raw)) {
+    const serial = +raw;
+    if (serial < 36000 || serial > 75000) return null; // 1998–2105 arası
+    const d = new Date(Date.UTC(1899, 11, 30) + serial * 86400000);
+    return build(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate());
+  }
+  if (/[a-z]/i.test(raw)) {
+    const t = Date.parse(raw.replace(/\s*\(.*\)\s*$/, ''));
+    if (!isNaN(t)) {
+      const d = new Date(t);
+      return build(d.getFullYear(), d.getMonth() + 1, d.getDate());
+    }
+  }
+  return null;
+}
+
+/** SKT'ye kalan gün (bugün = 0, geçmiş = eksi). SKT yoksa null. */
+function daysToExpiry(expiryDate, today = new Date()) {
+  if (!expiryDate || !/^\d{4}-\d{2}-\d{2}$/.test(expiryDate)) return null;
+  const [y, mo, d] = expiryDate.split('-').map(Number);
+  const end = Date.UTC(y, mo - 1, d);
+  const now = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+  return Math.round((end - now) / 86400000);
+}
+
+/** 'expired' (süresi geçmiş), 'soon' (60 gün içinde) veya null. */
+function expiryStatus(item, today = new Date()) {
+  const days = daysToExpiry(item && item.expiryDate, today);
+  if (days === null) return null;
+  if (days < 0) return 'expired';
+  if (days <= SKT_UYARI_GUN) return 'soon';
+  return null;
+}
+
+function formatExpiryDate(expiryDate) {
+  if (!expiryDate) return '';
+  const [y, mo, d] = expiryDate.split('-');
+  return `${d}.${mo}.${y}`;
+}
+
 class StockManager {
   constructor() {
     this.storageKey = 'vetassist_inventory_v2';
@@ -101,7 +175,8 @@ class StockManager {
             unitCost: parseFloat(item.unitCost !== undefined ? item.unitCost : (item.cost !== undefined ? item.cost : (item.price !== undefined ? item.price : 0))) || 0,
             currentStock: parseFloat(item.currentStock) || 0,
             minStock: parseFloat(item.minStock) || 0,
-            category: item.category || 'Genel'
+            category: item.category || 'Genel',
+            expiryDate: parseExpiryDate(item.expiryDate)
           }));
           // Eğer eski anahtardan geldiyse güncel anahtara da yaz
           if (!localStorage.getItem(this.storageKey)) {
@@ -119,6 +194,7 @@ class StockManager {
   saveInventory() {
     try {
       localStorage.setItem(this.storageKey, JSON.stringify(this.inventory));
+      if (window.vetKaynak) window.vetKaynak.yerelDegisti('urunler'); // ortak kaynak (VET-011)
       this.updateKPIs();
       if (window.app && typeof window.app.onInventoryChanged === 'function') {
         window.app.onInventoryChanged();
@@ -151,14 +227,22 @@ class StockManager {
     return this.inventory.filter(item => (parseInt(item.currentStock) || 0) <= (parseInt(item.minStock) || 0)).length;
   }
 
+  /** SKT'si geçmiş veya 60 gün içinde dolacak ürünler, en yakın SKT önce. */
+  getExpiringItems(today = new Date()) {
+    return this.inventory
+      .filter(item => expiryStatus(item, today) !== null)
+      .sort((a, b) => daysToExpiry(a.expiryDate, today) - daysToExpiry(b.expiryDate, today));
+  }
+
   addItem(itemData) {
     const newItem = {
-      id: 'prod_' + Date.now(),
+      id: 'prod_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7), // iki cihaz aynı anda ürün eklerse kimlik çakışmasın
       name: (itemData.name || '').trim(),
       unitCost: parseFloat(itemData.unitCost !== undefined ? itemData.unitCost : (itemData.cost !== undefined ? itemData.cost : 0)) || 0,
       currentStock: parseInt(itemData.currentStock) || 0,
       minStock: parseInt(itemData.minStock) || 0,
-      category: itemData.category ? itemData.category.trim() : (window.i18n && window.i18n.getLanguage() === 'en' ? 'General' : 'Genel')
+      category: itemData.category ? itemData.category.trim() : (window.i18n && window.i18n.getLanguage() === 'en' ? 'General' : 'Genel'),
+      expiryDate: parseExpiryDate(itemData.expiryDate)
     };
     this.inventory.push(newItem);
     this.saveInventory();
@@ -220,6 +304,12 @@ class StockManager {
     if (countAllEl) countAllEl.textContent = totalCount;
     if (countCritEl) countCritEl.textContent = criticalCount;
 
+    const expiringCount = this.getExpiringItems().length;
+    const kpiExpEl = document.getElementById('kpiExpiringItems');
+    const countExpEl = document.getElementById('countExpiring');
+    if (kpiExpEl) kpiExpEl.textContent = expiringCount;
+    if (countExpEl) countExpEl.textContent = expiringCount;
+
     if (navBadge) {
       if (criticalCount > 0) {
         navBadge.textContent = criticalCount;
@@ -231,7 +321,8 @@ class StockManager {
   }
 
   getFilteredList() {
-    return this.inventory.filter(item => {
+    const source = this.activeFilter === 'expiring' ? this.getExpiringItems() : this.inventory;
+    return source.filter(item => {
       // Filter by stock level
       const isCritical = (parseInt(item.currentStock) || 0) <= (parseInt(item.minStock) || 0);
       if (this.activeFilter === 'critical' && !isCritical) {
@@ -283,13 +374,29 @@ class StockManager {
       const isCritical = (parseInt(item.currentStock) || 0) <= (parseInt(item.minStock) || 0);
       const salePrice = item.unitCost * (1 + (profitMargin / 100));
 
+      const expStatus = expiryStatus(item);
+      const expDays = daysToExpiry(item.expiryDate);
+      let expiryHtml = '';
+      if (item.expiryDate) {
+        const dateTxt = formatExpiryDate(item.expiryDate);
+        if (expStatus === 'expired') {
+          expiryHtml = `<div class="stock-card-expiry expiry-expired">⛔ ${isEn ? `EXPIRED: ${dateTxt} (${-expDays} days ago)` : `SKT GEÇTİ: ${dateTxt} (${-expDays} gün önce)`}</div>`;
+        } else if (expStatus === 'soon') {
+          const left = expDays === 0 ? (isEn ? 'today' : 'bugün') : (isEn ? `${expDays} days left` : `${expDays} gün kaldı`);
+          expiryHtml = `<div class="stock-card-expiry expiry-soon">⏳ SKT: ${dateTxt} (${left})</div>`;
+        } else {
+          expiryHtml = `<div class="stock-card-expiry">📅 SKT: ${dateTxt}</div>`;
+        }
+      }
+
       const card = document.createElement('div');
-      card.className = `stock-card ${isCritical ? 'critical-border' : ''}`;
+      card.className = `stock-card ${isCritical ? 'critical-border' : ''} ${expStatus ? 'expiry-border-' + expStatus : ''}`;
       card.innerHTML = `
         <div class="stock-card-header">
           <div>
-            <div class="stock-card-title">${item.name}</div>
-            <div class="stock-card-category">📁 ${item.category || (isEn ? 'General' : 'Genel')}</div>
+            <div class="stock-card-title">${escHtml(item.name)}</div>
+            <div class="stock-card-category">📁 ${escHtml(item.category || (isEn ? 'General' : 'Genel'))}</div>
+            ${expiryHtml}
           </div>
           <div>
             ${isCritical 
@@ -537,18 +644,30 @@ class StockManager {
       return parseFloat(str) || 0;
     };
 
+    // SKT sütunu: başlıkta "SKT", "Son Kullanma" veya "Expiry" geçen sütun; yoksa 6. sütun (F) başlığı boş değilse.
+    const headerParts = parseLine(header, delimiter);
+    let expiryCol = headerParts.findIndex(h => /(^|[^a-zçğıöşü])skt([^a-zçğıöşü]|$)|son[\s_-]*kullan|expir/i.test(h));
+    if (expiryCol === -1 && headerParts.length >= 6 && headerParts[5]) expiryCol = 5;
+
     const newInventory = [];
+    this.lastExpiryParseErrors = [];
     for (let i = 1; i < lines.length; i++) {
       const parts = parseLine(lines[i], delimiter);
       if (parts.length >= 2 && parts[0]) {
-        newInventory.push({
+        const row = {
           id: 'item_' + i + '_' + Date.now(),
           name: parts[0],
           unitCost: parseNumber(parts[1]),
           currentStock: Math.max(0, parseInt(parseNumber(parts[2])) || 0),
           minStock: Math.max(0, parseInt(parseNumber(parts[3])) || 0),
           category: parts[4] || (isEn ? 'General' : 'Genel')
-        });
+        };
+        if (expiryCol !== -1) {
+          const cell = (parts[expiryCol] || '').trim();
+          row.expiryDate = parseExpiryDate(cell); // boş hücre: SKT yok
+          if (cell && !row.expiryDate) this.lastExpiryParseErrors.push(`${parts[0]}: "${cell}"`);
+        }
+        newInventory.push(row);
       }
     }
 
@@ -566,16 +685,30 @@ class StockManager {
   mergeExternalInventory(incomingItems) {
     if (!Array.isArray(incomingItems) || incomingItems.length === 0) return;
 
-    const merged = [...incomingItems.map(inc => ({
-      id: inc.id || ('prod_' + Math.random().toString(36).substr(2, 9)),
-      syncraId: inc.syncraId || inc.id || null,
-      sku: inc.sku || null,
-      name: (inc.name || '').trim(),
-      unitCost: parseFloat(inc.unitCost) || 0,
-      currentStock: Math.max(0, parseFloat(inc.currentStock) || 0),
-      minStock: Math.max(0, parseFloat(inc.minStock) || 0),
-      category: inc.category || 'Genel'
-    }))];
+    // SKT: gelen kayıtta alan hiç yoksa (ör. SKT sütunu olmayan tablo, Syncra) yereldeki SKT korunur.
+    const findLocal = (inc) => {
+      const name = (inc.name || '').trim().toLowerCase();
+      return this.inventory.find(l =>
+        (inc.syncraId && l.syncraId === inc.syncraId) ||
+        (inc.id && l.id === inc.id) ||
+        (name && (l.name || '').trim().toLowerCase() === name)
+      );
+    };
+
+    const merged = [...incomingItems.map(inc => {
+      const local = Object.prototype.hasOwnProperty.call(inc, 'expiryDate') ? null : findLocal(inc);
+      return {
+        id: inc.id || ('prod_' + Math.random().toString(36).substr(2, 9)),
+        syncraId: inc.syncraId || inc.id || null,
+        sku: inc.sku || null,
+        name: (inc.name || '').trim(),
+        unitCost: parseFloat(inc.unitCost) || 0,
+        currentStock: Math.max(0, parseFloat(inc.currentStock) || 0),
+        minStock: Math.max(0, parseFloat(inc.minStock) || 0),
+        category: inc.category || 'Genel',
+        expiryDate: local ? (local.expiryDate || null) : parseExpiryDate(inc.expiryDate)
+      };
+    })];
 
     // Yerelde olup gelen listede olmayan ürünleri koru (veri kaybını engelle)
     this.inventory.forEach(localItem => {

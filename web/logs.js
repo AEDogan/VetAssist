@@ -61,6 +61,7 @@ class LogManager {
   saveLogs() {
     try {
       localStorage.setItem(this.storageKey, JSON.stringify(this.logs));
+      if (window.vetKaynak) window.vetKaynak.yerelDegisti('satislar'); // ortak kaynak (VET-011)
       this.updateKPIs();
       if (window.app && typeof window.app.triggerSecureAutoBackup === 'function') {
         window.app.triggerSecureAutoBackup();
@@ -73,6 +74,7 @@ class LogManager {
   saveArchivedLogs() {
     try {
       localStorage.setItem(this.archiveKey, JSON.stringify(this.archivedLogs));
+      if (window.vetKaynak) window.vetKaynak.yerelDegisti('arsiv'); // ortak kaynak (VET-011)
     } catch (e) {
       console.error('Arşiv kaydedilirken hata:', e);
     }
@@ -101,7 +103,7 @@ class LogManager {
       : now.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' ' + now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
 
     const newLog = {
-      id: 'log_' + Date.now(),
+      id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
       timestamp: Date.now(),
       dateStr: dateStr,
       mode: entryData.mode || 'treatment', // 'treatment' | 'quote'
@@ -289,7 +291,7 @@ class LogManager {
     });
 
     const archiveBatch = {
-      batchId: 'batch_' + Date.now(),
+      batchId: 'batch_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
       archivedAt: Date.now(),
       dateStr: dateStr,
       logsCount: this.logs.length,
@@ -304,7 +306,7 @@ class LogManager {
     // 3. Aktif moda göre senkronizasyon: Syncra (kuyruk) veya Google Sheets (webhook)
     if (isSyncraMode) {
       if (window.app && typeof window.app.triggerSyncraAutoSync === 'function') window.app.triggerSyncraAutoSync();
-    } else {
+    } else if (localStorage.getItem('vetassist_sync_mode_v2') !== 'firebase') { // Firebase'de arşiv zaten canlı eşitlenir
       this.syncToSheetsWebhook(archiveBatch);
     }
 
@@ -778,7 +780,7 @@ class LogManager {
             </span>
             <span class="log-customer-name">
               <svg class="pet-svg pet-svg-xs" viewBox="0 0 32 32" fill="none"><circle cx="16" cy="11" r="5" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="2"/><path d="M7 27C7 22.5 11 19 16 19C21 19 25 22.5 25 27" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-              <span>${log.customer}</span>
+              <span>${escHtml(log.customer)}</span>
             </span>
           </div>
           <div class="log-header-right">
@@ -799,7 +801,7 @@ class LogManager {
 
         <div class="log-summary-content">
           <div class="log-items-text">
-            <strong>${isEn ? 'Items:' : 'Kalemler:'}</strong> ${log.itemsSummary || (isEn ? 'No item details' : 'Kalem detayı yok')}
+            <strong>${isEn ? 'Items:' : 'Kalemler:'}</strong> ${escHtml(log.itemsSummary) || (isEn ? 'No item details' : 'Kalem detayı yok')}
           </div>
           ${inseminationActions}
         </div>

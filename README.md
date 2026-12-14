@@ -43,7 +43,7 @@
 
 ### 📁 Directory Structure
 ```text
-C:\Projeler\VetAssist\
+C:\Projeler\VetAssist-Projesi\VetAssist\
 ├── web\                      # Web Source Code & UI (HTML, JS, CSS, Assets)
 │   ├── index.html            # Main UI, responsive tabs & Cupertino design system
 │   ├── styles.css            # Glassmorphism, Sunlight & iOS themes
@@ -75,7 +75,7 @@ C:\Projeler\VetAssist\
 
 ### ⚡ 1-Click Build Pipeline
 ```powershell
-powershell -ExecutionPolicy Bypass -File "C:\Projeler\VetAssist\android\build_all.ps1"
+powershell -ExecutionPolicy Bypass -File "C:\Projeler\VetAssist-Projesi\VetAssist\android\build_all.ps1"
 ```
 
 ### 🔑 Signing Keystore Info
@@ -113,7 +113,7 @@ powershell -ExecutionPolicy Bypass -File "C:\Projeler\VetAssist\android\build_al
 
 ### ⚡ Tek Tıkla Derleme (Build Pipeline)
 ```powershell
-powershell -ExecutionPolicy Bypass -File "C:\Projeler\VetAssist\android\build_all.ps1"
+powershell -ExecutionPolicy Bypass -File "C:\Projeler\VetAssist-Projesi\VetAssist\android\build_all.ps1"
 ```
 
 ### 🔑 Dijital İmza (Keystore) Bilgileri
