@@ -661,7 +661,7 @@ class AppController {
         const fallbackItem = {
           id: pItem.id || ('preset_item_' + Math.random().toString(36).substr(2, 7)),
           name: pItem.name,
-          unitCost: parseFloat(pItem.unitCost || 50),
+          unitCost: parseFloat(pItem.unitCost) || 0,
           category: 'Genel',
           currentStock: 99,
           minStock: 5

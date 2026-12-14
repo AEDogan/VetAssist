@@ -3,24 +3,6 @@
  * Google Sheets CSV Senkronizasyonu, Offline Cache, Kritik Stok Alarmları, Çoklu Dil Desteği
  */
 
-const INITIAL_INVENTORY = [
-  { id: '1', name: 'Serum 500 ml (SF)', unitCost: 45.00, currentStock: 15, minStock: 5, category: 'Serum & Sıvılar' },
-  { id: '2', name: 'Serum 500 ml (Dekstroz %5)', unitCost: 55.00, currentStock: 12, minStock: 4, category: 'Serum & Sıvılar' },
-  { id: '3', name: 'Vitamin A-D3-E (100 ml)', unitCost: 120.00, currentStock: 2, minStock: 3, category: 'Vitamin & Mineral' },
-  { id: '4', name: 'Enjektör 10cc (Adet)', unitCost: 2.50, currentStock: 50, minStock: 20, category: 'Sarf Malzeme' },
-  { id: '5', name: 'Enjektör 20cc (Adet)', unitCost: 3.50, currentStock: 40, minStock: 15, category: 'Sarf Malzeme' },
-  { id: '6', name: 'Kelebek Set 21G', unitCost: 4.00, currentStock: 30, minStock: 10, category: 'Sarf Malzeme' },
-  { id: '7', name: 'Antibiyotik Enjeksiyon (100 ml)', unitCost: 250.00, currentStock: 6, minStock: 2, category: 'Antibiyotikler' },
-  { id: '8', name: 'Ağrı Kesici & Antienflamatuar (50 ml)', unitCost: 180.00, currentStock: 8, minStock: 3, category: 'Antienflamatuar' },
-  { id: '9', name: 'Doğum Takviye Jeli (Tüp)', unitCost: 90.00, currentStock: 1, minStock: 2, category: 'Doğum & Jinekoloji' },
-  { id: '10', name: 'Antiparaziter Aşı (Doz)', unitCost: 75.00, currentStock: 25, minStock: 10, category: 'Aşı & Parazit' },
-  { id: '11', name: 'Kuduz Aşısı (Doz)', unitCost: 110.00, currentStock: 18, minStock: 5, category: 'Aşı & Parazit' },
-  { id: '12', name: 'Yara Bakım Spreyi (200 ml)', unitCost: 135.00, currentStock: 4, minStock: 2, category: 'Dermatoloji & Bakım' },
-  { id: '13', name: 'Suni Tohumlama Kateteri', unitCost: 15.00, currentStock: 35, minStock: 10, category: 'Sarf Malzeme' },
-  { id: '14', name: 'Meme İçi Tüp (Antibakteriyel)', unitCost: 65.00, currentStock: 3, minStock: 4, category: 'Meme Sağlığı' },
-  { id: '15', name: 'Oral Rehidratasyon Tozu', unitCost: 30.00, currentStock: 20, minStock: 8, category: 'Sindirim Sistemi' }
-];
-
 // ================= SKT (Son Kullanma Tarihi) =================
 // SKT Google Sheets'teki SKT sütunundan gelir (VET-006). Uyarı eşiği: son 60 gün.
 const SKT_UYARI_GUN = 60;
@@ -188,7 +170,7 @@ class StockManager {
     } catch (e) {
       console.error('Envanter yüklenirken hata:', e);
     }
-    return JSON.parse(JSON.stringify(INITIAL_INVENTORY));
+    return [];
   }
 
   saveInventory() {
@@ -284,7 +266,7 @@ class StockManager {
   }
 
   resetToInitial() {
-    this.inventory = JSON.parse(JSON.stringify(INITIAL_INVENTORY));
+    this.inventory = [];
     this.saveInventory();
     this.renderUI();
   }
