@@ -128,11 +128,11 @@ class StockManager {
     const dl = document.getElementById('vetassistPartnersDatalist');
     if (!dl) return;
     dl.innerHTML = (this.partners || []).map(pt => {
-      const debtInfo = pt.currentDebt > 0 ? `Borç: ${pt.currentDebt} TL` : '';
+      const debtInfo = pt.currentDebt > 0 ? tx('Borç: {p0} TL', 'Debt: {p0} TL', { p0: pt.currentDebt }) : '';
       const limitInfo = pt.creditLimit > 0 ? `Limit: ${pt.creditLimit} TL` : '';
       const finInfo = [debtInfo, limitInfo].filter(Boolean).join(' / ');
       const meta = [pt.phone, finInfo, pt.city, pt.district].filter(Boolean).join(' • ');
-      const roleLabel = pt.isVendor && !pt.isCustomer ? 'Tedarikçi' : 'Müşteri';
+      const roleLabel = pt.isVendor && !pt.isCustomer ? tx('Tedarikçi', 'Supplier') : tx('Müşteri', 'Customer');
       const label = meta ? `${roleLabel}: ${meta}` : roleLabel;
       const escapedName = String(pt.name || '').replace(/"/g, '&quot;');
       const escapedLabel = String(label).replace(/"/g, '&quot;');
@@ -362,9 +362,9 @@ class StockManager {
       if (item.expiryDate) {
         const dateTxt = formatExpiryDate(item.expiryDate);
         if (expStatus === 'expired') {
-          expiryHtml = `<div class="stock-card-expiry expiry-expired">⛔ ${isEn ? `EXPIRED: ${dateTxt} (${-expDays} days ago)` : `SKT GEÇTİ: ${dateTxt} (${-expDays} gün önce)`}</div>`;
+          expiryHtml = `<div class="stock-card-expiry expiry-expired">⛔ ${tx('SKT GEÇTİ: {p0} ({p1} gün önce)', 'EXPIRED: {p0} ({p1} days ago)', { p0: dateTxt, p1: -expDays })}</div>`;
         } else if (expStatus === 'soon') {
-          const left = expDays === 0 ? (isEn ? 'today' : 'bugün') : (isEn ? `${expDays} days left` : `${expDays} gün kaldı`);
+          const left = expDays === 0 ? (tx('bugün', 'today')) : (tx('{p0} gün kaldı', '{p0} days left', { p0: expDays }));
           expiryHtml = `<div class="stock-card-expiry expiry-soon">⏳ SKT: ${dateTxt} (${left})</div>`;
         } else {
           expiryHtml = `<div class="stock-card-expiry">📅 SKT: ${dateTxt}</div>`;
@@ -377,13 +377,13 @@ class StockManager {
         <div class="stock-card-header">
           <div>
             <div class="stock-card-title">${escHtml(item.name)}</div>
-            <div class="stock-card-category">📁 ${escHtml(item.category || (isEn ? 'General' : 'Genel'))}</div>
+            <div class="stock-card-category">📁 ${escHtml(item.category || (tx('Genel', 'General')))}</div>
             ${expiryHtml}
           </div>
           <div>
             ${isCritical 
-              ? `<span class="badge-alert">🚨 ${isEn ? 'LOW STOCK' : 'KRİTİK STOK'} (${item.currentStock}/${item.minStock})</span>` 
-              : `<span class="badge-normal">✅ ${isEn ? 'Sufficient' : 'Yeterli'} (${item.currentStock})</span>`}
+              ? `<span class="badge-alert">🚨 ${tx('KRİTİK STOK', 'LOW STOCK')} (${item.currentStock}/${item.minStock})</span>` 
+              : `<span class="badge-normal">✅ ${tx('Yeterli', 'Sufficient')} (${item.currentStock})</span>`}
           </div>
         </div>
 
@@ -400,13 +400,13 @@ class StockManager {
 
         <div class="stock-card-actions">
           <div style="display:flex; align-items:center; gap:6px;">
-            <span style="font-size:0.78rem; font-weight:700;">${isEn ? 'Stock:' : 'Stok:'}</span>
+            <span style="font-size:0.78rem; font-weight:700;">${tx('Stok:', 'Stock:')}</span>
             <button class="btn btn-outline-secondary btn-xs adjust-stock-btn" data-id="${item.id}" data-delta="-1">➖</button>
             <span class="text-mono text-bold" style="font-size:0.95rem; min-width:24px; text-align:center;">${item.currentStock}</span>
             <button class="btn btn-outline-secondary btn-xs adjust-stock-btn" data-id="${item.id}" data-delta="1">➕</button>
           </div>
           <div style="display:flex; gap:6px;">
-            <button class="btn btn-outline-primary btn-xs edit-item-btn" data-id="${item.id}">✏️ ${isEn ? 'Edit' : 'Düzenle'}</button>
+            <button class="btn btn-outline-primary btn-xs edit-item-btn" data-id="${item.id}">✏️ ${tx('Düzenle', 'Edit')}</button>
             <button class="btn btn-outline-danger btn-xs delete-item-btn" data-id="${item.id}">🗑️</button>
           </div>
         </div>
@@ -423,7 +423,7 @@ class StockManager {
 
     const isEn = window.i18n && window.i18n.getLanguage() === 'en';
     const categories = this.getCategories();
-    let html = `<button class="cat-pill ${this.activeCategory === 'all' ? 'active' : ''}" data-cat="all">${isEn ? 'All Categories' : 'Tüm Kategoriler'}</button>`;
+    let html = `<button class="cat-pill ${this.activeCategory === 'all' ? 'active' : ''}" data-cat="all">${tx('Tüm Kategoriler', 'All Categories')}</button>`;
 
     categories.forEach(cat => {
       html += `<button class="cat-pill ${this.activeCategory === cat ? 'active' : ''}" data-cat="${cat}">${cat}</button>`;
@@ -466,7 +466,7 @@ class StockManager {
         const id = btn.getAttribute('data-id');
         const item = this.get(id);
         const isEn = window.i18n && window.i18n.getLanguage() === 'en';
-        if (item && confirm(isEn ? `Are you sure you want to delete "${item.name}"?` : `"${item.name}" ürününü silmek istediğinize emin misiniz?`)) {
+        if (item && confirm(tx('"{p0}" ürününü silmek istediğinize emin misiniz?', 'Are you sure you want to delete "{p0}"?', { p0: item.name }))) {
           this.deleteItem(id);
         }
       });
@@ -512,7 +512,7 @@ class StockManager {
   async syncGoogleSheets(csvUrl) {
     const isEn = window.i18n && window.i18n.getLanguage() === 'en';
     if (!csvUrl) {
-      throw new Error(isEn ? 'Google Sheets CSV link is not configured. Please enter a published URL in Settings or Stock tab.' : 'Google Sheets CSV bağlantı adresi girilmedi. Lütfen Stok sekmesindeki link alanından veya Ayarlar sekmesinden URL tanımlayın.');
+      throw new Error(tx('Google Sheets CSV bağlantı adresi girilmedi. Lütfen Stok sekmesindeki link alanından veya Ayarlar sekmesinden URL tanımlayın.', 'Google Sheets CSV link is not configured. Please enter a published URL in Settings or Stock tab.'));
     }
 
     const normalizedUrl = this.normalizeSheetsUrl(csvUrl);
@@ -566,7 +566,7 @@ class StockManager {
     if (!csvText) {
       const tipTr = 'Google Sheets tablosuna erişilemedi.\n\nLütfen şunları kontrol edin:\n1. Google Sheets\'te: Dosya > Paylaş > Web\'de Yayınla > CSV seçeneğini kullanın.\n2. Veya "Paylaş" ayarını "Bağlantıya sahip herkes (Görüntüleyen)" yapın.';
       const tipEn = 'Could not access Google Sheets table.\n\nPlease check:\n1. In Google Sheets: File > Share > Publish to web > CSV.\n2. Or set Link Sharing to "Anyone with the link can view".';
-      throw new Error(isEn ? tipEn : tipTr);
+      throw new Error(tx(tipTr, tipEn));
     }
 
     return this.parseAndImportCsv(csvText);
@@ -579,7 +579,7 @@ class StockManager {
     const isEn = window.i18n && window.i18n.getLanguage() === 'en';
     const lines = csvText.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 0);
     if (lines.length <= 1) {
-      throw new Error(isEn ? 'No data rows found in CSV file.' : 'CSV dosyasında veri satırı bulunamadı.');
+      throw new Error(tx('CSV dosyasında veri satırı bulunamadı.', 'No data rows found in CSV file.'));
     }
 
     // Delimiter tespiti
@@ -642,7 +642,7 @@ class StockManager {
           unitCost: parseNumber(parts[1]),
           currentStock: Math.max(0, parseInt(parseNumber(parts[2])) || 0),
           minStock: Math.max(0, parseInt(parseNumber(parts[3])) || 0),
-          category: parts[4] || (isEn ? 'General' : 'Genel')
+          category: parts[4] || (tx('Genel', 'General'))
         };
         if (expiryCol !== -1) {
           const cell = (parts[expiryCol] || '').trim();
@@ -657,7 +657,7 @@ class StockManager {
       this.mergeExternalInventory(newInventory);
       return newInventory.length;
     } else {
-      throw new Error(isEn ? 'Valid product rows could not be parsed.' : 'Geçerli ürün satırları okunamadı.');
+      throw new Error(tx('Geçerli ürün satırları okunamadı.', 'Valid product rows could not be parsed.'));
     }
   }
 
@@ -722,7 +722,7 @@ class StockManager {
     const mergeLocal = options.mergeLocal !== false;
 
     if (!apiKey && !deviceToken) {
-      throw new Error('Syncra bağlantısı bulunamadı. Lütfen QR kod okutarak veya API anahtarınızı girerek Syncra\'ya bağlanın.');
+      throw new Error(tx('Syncra bağlantısı bulunamadı. Lütfen QR kod okutarak veya API anahtarınızı girerek Syncra\'ya bağlanın.', 'Syncra connection not found. Please connect to Syncra by scanning the QR code or entering your API key.'));
     }
 
     const unsyncedLogs = (window.logManager && typeof window.logManager.getUnsyncedLogs === 'function')
@@ -752,9 +752,9 @@ class StockManager {
     const data = await response.json();
     if (!response.ok) {
       if (response.status === 403) {
-        throw new Error(`🚫 ERİŞİM İPTALİ: ${data.error || 'Bu cihazın klinik bağlantısı başhekim tarafından iptal edilmiştir.'}`);
+        throw new Error('🚫 ' + tx('ERİŞİM İPTALİ', 'ACCESS REVOKED') + ': ' + (data.error || tx('Bu cihazın klinik bağlantısı başhekim tarafından iptal edilmiştir.', 'This device\'s clinic connection has been revoked by the head veterinarian.')));
       }
-      throw new Error(data.error || 'Syncra sunucusu ile bağlantı kurulamadı.');
+      throw new Error(data.error || tx('Syncra sunucusu ile bağlantı kurulamadı.', 'Could not connect to the Syncra server.'));
     }
 
     // 1. Güncel Syncra ürünlerini yerel envanterle birleştir
@@ -782,7 +782,7 @@ class StockManager {
    * Fiyat ve stok listesinin toplu dışa aktarımı güvenlik nedeniyle engellenmiştir.
    */
   exportCsv() {
-    const msg = '🔒 Güvenlik Politikası: Kurumsal fiyat ve ürün kataloğunun toplu olarak cihaz dışına aktarılması veya indirilmesi güvenlik nedeniyle engellenmiştir.';
+    const msg = tx('🔒 Güvenlik Politikası: Kurumsal fiyat ve ürün kataloğunun toplu olarak cihaz dışına aktarılması veya indirilmesi güvenlik nedeniyle engellenmiştir.', '🔒 Security Policy: Bulk export or download of the corporate price and product catalog is blocked for security reasons.');
     if (window.app && window.app.showToast) {
       window.app.showToast(msg);
     } else {

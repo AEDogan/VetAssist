@@ -35,6 +35,7 @@ class CarilerManager {
 
   // Syncra ile eşleşme durumunu kontrol et
   isSyncraConnected() {
+    if (typeof SYNCRA_UI_ETKIN !== 'undefined' && !SYNCRA_UI_ETKIN) return false;
     const key = (localStorage.getItem('vetassist_syncra_key_v2') || '').trim();
     const token = (localStorage.getItem('vetassist_syncra_device_token_v2') || '').trim();
     const partners = JSON.parse(localStorage.getItem('vetassist_partners_v2') || '[]');
@@ -119,7 +120,7 @@ class CarilerManager {
         this.sortMode = this.sortMode === 'debt_desc' ? 'name_asc' : 'debt_desc';
         const label = document.getElementById('carilerSortLabel');
         if (label) {
-          label.textContent = this.sortMode === 'debt_desc' ? 'Açık Tutara Göre (Azalan)' : 'Alfabetik (A-Z)';
+          label.textContent = this.sortMode === 'debt_desc' ? tx('Açık Tutara Göre (Azalan)', 'By Open Balance (Descending)') : tx('Alfabetik (A-Z)', 'Alphabetical (A-Z)');
         }
         this.renderCards();
       });
@@ -138,7 +139,7 @@ class CarilerManager {
 
   openModal() {
     if (!this.isSyncraConnected()) {
-      alert('Cari Hesaplar modülü yalnızca Syncra ERP bağlantısı kurulduğunda aktiftir.');
+      alert(tx('Cari Hesaplar modülü yalnızca Syncra ERP bağlantısı kurulduğunda aktiftir.', 'The Accounts module is only active when a Syncra ERP connection is set up.'));
       return;
     }
     const modal = document.getElementById('carilerModal');
@@ -177,7 +178,7 @@ class CarilerManager {
         list.push({
           id: pt.id || name,
           name: name,
-          role: isVendor ? 'Tedarikçi' : 'Müşteri',
+          role: isVendor ? tx('Tedarikçi', 'Supplier') : tx('Müşteri', 'Customer'),
           isVendor: isVendor,
           isCustomer: !isVendor,
           balance: rawDebt, // Pozitif: Müşteri borcu veya Tedarikçiye borç
@@ -205,7 +206,7 @@ class CarilerManager {
             list.push({
               id: 'local_' + custName,
               name: custName,
-              role: 'Müşteri',
+              role: tx('Müşteri', 'Customer'),
               isVendor: false,
               isCustomer: true,
               balance: logDebts[custName],
@@ -250,7 +251,7 @@ class CarilerManager {
     if (drawerBanner && drawerText) {
       if (isExceeded) {
         drawerBanner.style.display = 'flex';
-        drawerText.textContent = `Toplam alacak (${this.formatCurrency(totalReceivable)}) belirlenen ${this.formatCurrency(this.currentThreshold)} sınırını aştı!`;
+        drawerText.textContent = tx('Toplam alacak ({p0}) belirlenen {p1} sınırını aştı!', 'Total receivables ({p0}) exceeded the set limit of {p1}!', { p0: this.formatCurrency(totalReceivable), p1: this.formatCurrency(this.currentThreshold) });
       } else {
         drawerBanner.style.display = 'none';
       }
@@ -262,7 +263,7 @@ class CarilerManager {
     if (modalBanner && modalText) {
       if (isExceeded) {
         modalBanner.style.display = 'flex';
-        modalText.textContent = `⚠️ DİKKAT: Toplam alacak (${this.formatCurrency(totalReceivable)}), ${this.formatCurrency(this.currentThreshold)} uyarı eşiğini aştı!`;
+        modalText.textContent = tx('⚠️ DİKKAT: Toplam alacak ({p0}), {p1} uyarı eşiğini aştı!', '⚠️ WARNING: Total receivables ({p0}) exceeded the {p1} warning threshold!', { p0: this.formatCurrency(totalReceivable), p1: this.formatCurrency(this.currentThreshold) });
       } else {
         modalBanner.style.display = 'none';
       }
@@ -306,7 +307,7 @@ class CarilerManager {
     // Alt Başlık Sayacı
     const countSub = document.getElementById('carilerCountSubtitle');
     if (countSub) {
-      countSub.textContent = `${filtered.length} Gösterilen / ${all.length} Toplam Cari`;
+      countSub.textContent = tx('{p0} Gösterilen / {p1} Toplam Cari', '{p0} Shown / {p1} Total Accounts', { p0: filtered.length, p1: all.length });
     }
 
     // Kartlar Boşsa
@@ -333,7 +334,7 @@ class CarilerManager {
 
       if (isDebt) {
         balanceClass = isVendor ? 'cari-balance-vendor-debt' : 'cari-balance-customer-debt';
-        balanceSuffix = isVendor ? ' (Ödenecek)' : ' (Alacak)';
+        balanceSuffix = isVendor ? ' (' + tx('Ödenecek', 'Payable') + ')' : ' (' + tx('Alacak', 'Receivable') + ')';
       }
 
       return `

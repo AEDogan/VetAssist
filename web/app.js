@@ -11,9 +11,9 @@ const DEFAULT_PRESETS = [
     name: '🩺 Mastitis Standart Seti',
     name_en: '🩺 Standard Mastitis Set',
     items: [
-      { name: 'Antibiyotik Enjeksiyon (100 ml)', qty: 1 },
-      { name: 'Ağrı Kesici & Antienflamatuar (50 ml)', qty: 1 },
-      { name: 'Meme İçi Tüp (Antibakteriyel)', qty: 2 }
+      { name: 'Antibiyotik Enjeksiyon (100 ml)', name_en: 'Antibiotic Injection (100 ml)', qty: 1 },
+      { name: 'Ağrı Kesici & Antienflamatuar (50 ml)', name_en: 'Painkiller & Anti-inflammatory (50 ml)', qty: 1 },
+      { name: 'Meme İçi Tüp (Antibakteriyel)', name_en: 'Intramammary Tube (Antibacterial)', qty: 2 }
     ]
   },
   {
@@ -21,9 +21,9 @@ const DEFAULT_PRESETS = [
     name: '🧪 Buzağı İshal Protokolü',
     name_en: '🧪 Calf Scours Protocol',
     items: [
-      { name: 'Serum 500 ml (SF)', qty: 2 },
-      { name: 'Oral Rehidratasyon Tozu', qty: 1 },
-      { name: 'Vitamin A-D3-E (100 ml)', qty: 1 }
+      { name: 'Serum 500 ml (SF)', name_en: 'Saline 500 ml (SF)', qty: 2 },
+      { name: 'Oral Rehidratasyon Tozu', name_en: 'Oral Rehydration Powder', qty: 1 },
+      { name: 'Vitamin A-D3-E (100 ml)', name_en: 'Vitamin A-D3-E (100 ml)', qty: 1 }
     ]
   },
   {
@@ -31,12 +31,15 @@ const DEFAULT_PRESETS = [
     name: '💉 Rutin Aşılama & Parazit',
     name_en: '💉 Routine Vaccine & Parasite',
     items: [
-      { name: 'Antiparaziter Aşı (Doz)', qty: 1 },
-      { name: 'Kuduz Aşısı (Doz)', qty: 1 },
-      { name: 'Enjektör 10cc (Adet)', qty: 2 }
+      { name: 'Antiparaziter Aşı (Doz)', name_en: 'Antiparasitic Vaccine (Dose)', qty: 1 },
+      { name: 'Kuduz Aşısı (Doz)', name_en: 'Rabies Vaccine (Dose)', qty: 1 },
+      { name: 'Enjektör 10cc (Adet)', name_en: 'Syringe 10cc (Piece)', qty: 2 }
     ]
   }
 ];
+
+// Syncra ERP köprüsü henüz bitmedi: arayüzde gizli, kod arka planda kapalı duruyor (true yapınca geri gelir).
+const SYNCRA_UI_ETKIN = false;
 
 class AppController {
   constructor() {
@@ -120,7 +123,7 @@ class AppController {
       if (sessionStorage.getItem('vetassist_backup_restored') === '1') {
         sessionStorage.removeItem('vetassist_backup_restored');
         setTimeout(() => {
-          this.showToast('🛡️ Yerel güvenlik kalkanından verileriniz başarıyla kurtarıldı!');
+          this.showToast(tx('🛡️ Yerel güvenlik kalkanından verileriniz başarıyla kurtarıldı!', '🛡️ Your data was successfully recovered from the local safety backup!'));
         }, 500);
         return;
       }
@@ -169,11 +172,12 @@ class AppController {
   // Aktif veri kaynağı: aynı anda yalnız biri ('sheets' | 'syncra' | 'firebase')
   getSyncMode() {
     const m = localStorage.getItem('vetassist_sync_mode_v2');
+    if (m === 'syncra' && !SYNCRA_UI_ETKIN) return 'sheets';
     return m === 'syncra' || m === 'firebase' ? m : 'sheets';
   }
 
   setSyncMode(mode) {
-    const yeni = mode === 'syncra' || mode === 'firebase' ? mode : 'sheets';
+    const yeni = (mode === 'syncra' && SYNCRA_UI_ETKIN) || mode === 'firebase' ? mode : 'sheets';
     const onceki = this.getSyncMode();
     localStorage.setItem('vetassist_sync_mode_v2', yeni);
     if (window.vetKaynak) {
@@ -196,7 +200,7 @@ class AppController {
     if (btnFirebase) btnFirebase.className = 'btn btn-sm ' + (isFirebase ? 'btn-primary' : 'btn-outline-primary');
     const firebaseBadge = document.getElementById('firebaseActiveBadge');
     if (firebaseBadge) {
-      firebaseBadge.textContent = isFirebase ? 'Aktif Kaynak' : 'Beklemede';
+      firebaseBadge.textContent = this.tt(isFirebase ? 'ss_badge_active_source' : 'ss_badge_waiting');
       firebaseBadge.style.background = isFirebase ? 'rgba(245,158,11,0.22)' : 'rgba(100,116,139,0.15)';
       firebaseBadge.style.color = isFirebase ? '#b45309' : 'var(--text-muted)';
     }
@@ -208,21 +212,25 @@ class AppController {
     const syncraBadge = document.getElementById('syncraActiveBadge');
     if (sheetsBadge) {
       const sheetsPasif = mode !== 'sheets';
-      sheetsBadge.textContent = sheetsPasif ? 'E-Tablo (Pasif)' : 'Aktif Kaynak';
+      sheetsBadge.textContent = this.tt(sheetsPasif ? 'ss_badge_sheets_passive' : 'ss_badge_active_source');
       sheetsBadge.style.background = sheetsPasif ? 'rgba(100,116,139,0.15)' : 'rgba(2,132,199,0.2)';
       sheetsBadge.style.color = sheetsPasif ? 'var(--text-muted)' : 'var(--primary)';
     }
     if (syncraBadge) {
-      syncraBadge.textContent = isSyncra ? 'Aktif Köprü' : 'Beklemede';
+      syncraBadge.textContent = this.tt(isSyncra ? 'ss_badge_active_bridge' : 'ss_badge_waiting');
       syncraBadge.style.background = isSyncra ? 'rgba(16,185,129,0.22)' : 'rgba(100,116,139,0.15)';
       syncraBadge.style.color = isSyncra ? '#059669' : 'var(--text-muted)';
     }
     const headerBtnLabel = document.querySelector('#syncSheetsBtn [data-i18n="btn_sync_sheets"]');
-    if (headerBtnLabel) headerBtnLabel.textContent = isSyncra ? 'Syncra' : (isFirebase ? 'Firebase' : 'Sheets');
+    if (headerBtnLabel) headerBtnLabel.textContent = isSyncra ? 'Syncra' : (isFirebase ? this.tt('ss_mode_cloud_short') : 'Sheets');
     this.updateSyncraQueueInfo();
     if (window.carilerManager && typeof window.carilerManager.updateVisibility === 'function') {
       window.carilerManager.updateVisibility();
     }
+  }
+
+  tt(key, params) {
+    return window.i18n ? window.i18n.t(key, params || {}) : key;
   }
 
   updateSyncraQueueInfo(extraText) {
@@ -232,9 +240,9 @@ class AppController {
     const last = localStorage.getItem('vetassist_syncra_last_sync_v2');
     const parts = [];
     if (this.getSyncMode() === 'syncra') {
-      parts.push(pending > 0 ? `⏳ Syncra'ya gönderilmeyi bekleyen ${pending} kayıt var (internet gelince otomatik gider).` : '✅ Bekleyen kayıt yok.');
+      parts.push(pending > 0 ? this.tt('ss_syncra_q_pending', { n: pending }) : this.tt('ss_syncra_q_none'));
     }
-    if (last) parts.push(`Son eşitleme: ${new Date(parseInt(last, 10)).toLocaleString('tr-TR')}`);
+    if (last) parts.push(this.tt('ss_syncra_q_last', { t: new Date(parseInt(last, 10)).toLocaleString(window.i18n ? window.i18n.getLanguage() : 'tr') }));
     if (extraText) parts.push(extraText);
     el.textContent = parts.join(' • ');
   }
@@ -260,23 +268,23 @@ class AppController {
       const acc = document.getElementById('accordionFirebase');
       if (acc) acc.open = true;
       if (!localStorage.getItem('vetassist_firebase_bagli_uid_v1')) {
-        this.showToast('🔥 Önce rehberdeki adımlarla Firebase\'e bağlanın.');
+        this.showToast(tx('🔥 Önce aşağıdan bulut hesabınızla giriş yapın.', '🔥 First sign in to your cloud account below.'));
         return;
       }
       this.setSyncMode('firebase');
-      this.showToast('🔥 Firebase aktif kaynak. Sheets ve Syncra eşitlemesi durdu.');
+      this.showToast(tx('🔥 Bulut hesabı kullanımda. Google Sheets eşitlemesi durdu.', '🔥 Cloud account is now in use. Google Sheets sync stopped.'));
     });
     if (btnSheets) btnSheets.addEventListener('click', () => {
       this.setSyncMode('sheets');
       const acc = document.getElementById('accordionSheets');
       if (acc) acc.open = true;
-      this.showToast('📊 Google Sheets modu aktif. Syncra ayarlarınız saklı kalır.');
+      this.showToast(tx('📊 Google Sheets kullanımda.', '📊 Google Sheets is now in use.'));
     });
     if (btnSyncra) btnSyncra.addEventListener('click', () => {
       const acc = document.getElementById('accordionSyncra');
       if (acc) acc.open = true;
       if (!localStorage.getItem('vetassist_syncra_key_v2')) {
-        this.showToast('🔑 Önce Syncra QR kodunu tarayın veya API anahtarını girin.');
+        this.showToast(tx('🔑 Önce Syncra QR kodunu tarayın veya API anahtarını girin.', '🔑 First scan the Syncra QR code or enter the API key.'));
         if (keyInput) keyInput.focus();
         return;
       }
@@ -289,16 +297,17 @@ class AppController {
       const url = (urlInput ? urlInput.value : '').trim() || 'http://localhost:3000';
       const key = (keyInput ? keyInput.value : '').trim();
       if (!key) {
-        this.showToast('⚠️ Syncra API anahtarı boş olamaz.');
+        this.showToast(tx('⚠️ Syncra API anahtarı boş olamaz.', '⚠️ Syncra API key cannot be empty.'));
         return;
       }
       const isFirstConnect = !localStorage.getItem('vetassist_syncra_since_v2');
       if (isFirstConnect) {
         const ok = window.confirm(
-          'Syncra\'ya ilk bağlantı:\n\n' +
+          tx('Syncra\'ya ilk bağlantı:\n\n' +
           '• Telefondaki mevcut ürünleriniz SİLİNMEZ; Syncra\'da olmayanlar Syncra\'ya yeni ürün olarak eklenir.\n' +
           '• Google Sheets linkiniz saklı kalır, istediğiniz zaman geri dönebilirsiniz.\n' +
-          '• Bu andan ÖNCEKİ eski adisyonlar Syncra\'ya gönderilmez (mükerrer stok düşümünü önlemek için). Bundan sonraki tüm kayıtlar otomatik gider.\n\nDevam edilsin mi?'
+          '• Bu andan ÖNCEKİ eski adisyonlar Syncra\'ya gönderilmez (mükerrer stok düşümünü önlemek için). Bundan sonraki tüm kayıtlar otomatik gider.\n\nDevam edilsin mi?',
+          'First connection to Syncra:\n\n• Your existing products on the phone are NOT deleted; those not in Syncra are added to Syncra as new products.\n• Your Google Sheets link is kept; you can switch back at any time.\n• Old bills from BEFORE this moment are not sent to Syncra (to avoid duplicate stock deductions). All records from now on are sent automatically.\n\nContinue?')
         );
         if (!ok) return;
       }
@@ -324,14 +333,14 @@ class AppController {
     const btnForget = document.getElementById('btnForgetSyncraDevice');
     if (btnForget) {
       btnForget.addEventListener('click', () => {
-        if (window.confirm('Bu cihazın Syncra klinik bağlantısını silmek istediğinize emin misiniz?')) {
+        if (window.confirm(tx('Bu cihazın Syncra klinik bağlantısını silmek istediğinize emin misiniz?', 'Are you sure you want to remove this device\'s Syncra clinic connection?'))) {
           localStorage.removeItem('vetassist_syncra_device_token_v2');
           localStorage.removeItem('vetassist_syncra_doctor_name_v2');
           localStorage.removeItem('vetassist_syncra_clinic_name_v2');
           localStorage.removeItem('vetassist_syncra_key_v2');
           if (keyInput) keyInput.value = '';
           this.renderActiveDeviceInfo();
-          this.showToast('ℹ️ Klinik bağlantısı bu cihazdan silindi.');
+          this.showToast(tx('ℹ️ Klinik bağlantısı bu cihazdan silindi.', 'ℹ️ Clinic connection removed from this device.'));
         }
       });
     }
@@ -373,7 +382,7 @@ class AppController {
     if (modal) modal.style.display = 'flex';
 
     if (typeof Html5Qrcode === 'undefined') {
-      this.showToast('⚠️ QR tarayıcı kütüphanesi hazır değil. Lütfen sayfayı yenileyin.');
+      this.showToast(tx('⚠️ QR tarayıcı kütüphanesi hazır değil. Lütfen sayfayı yenileyin.', '⚠️ QR scanner library is not ready. Please reload the page.'));
       return;
     }
 
@@ -388,7 +397,7 @@ class AppController {
       }
     } catch (e) {
       console.error('QR scanner başlatma hatası:', e);
-      this.showToast('⚠️ Kamera başlatılamadı: ' + (e.message || e));
+      this.showToast(tx('⚠️ Kamera başlatılamadı: ', '⚠️ Camera could not be started: ') + (e.message || e));
     }
   }
 
@@ -406,7 +415,7 @@ class AppController {
       }
     ).catch(err => {
       console.error('Kamera açma hatası:', err);
-      this.showToast('⚠️ Kamera açılamadı: ' + (err.message || 'Lütfen kamera iznini kontrol edin.'));
+      this.showToast(tx('⚠️ Kamera açılamadı: ', '⚠️ Camera could not be opened: ') + (err.message || tx('Lütfen kamera iznini kontrol edin.', 'Please check the camera permission.')));
     });
   }
 
@@ -425,7 +434,7 @@ class AppController {
     try {
       const payload = JSON.parse(decodedText);
       if (!payload || payload.type !== 'syncra_vetassist_pair' || !payload.apiKey) {
-        this.showToast('⚠️ Geçersiz QR kod! Lütfen Syncra ERP ekranındaki VetAssist QR kodunu tarayın.');
+        this.showToast(tx('⚠️ Geçersiz QR kod! Lütfen Syncra ERP ekranındaki VetAssist QR kodunu tarayın.', '⚠️ Invalid QR code! Please scan the VetAssist QR code on the Syncra ERP screen.'));
         return;
       }
 
@@ -436,16 +445,16 @@ class AppController {
       // Hekim adını al
       const existingDoc = localStorage.getItem('vetassist_syncra_doctor_name_v2') || '';
       const doctorName = (window.prompt(
-        `"${clinicName}" kliniğine bağlanılıyor.\n\nLütfen adınızı veya unvanınızı girin:`,
+        tx('"{p0}" kliniğine bağlanılıyor.\n\nLütfen adınızı veya unvanınızı girin:', 'Connecting to clinic "{p0}".\n\nPlease enter your name or title:', { p0: clinicName }),
         existingDoc || 'Veteriner Hekim'
       ) || '').trim();
 
       if (!doctorName) {
-        this.showToast('⚠️ Hekim adı girilmediği için eşleşme iptal edildi.');
+        this.showToast(tx('⚠️ Hekim adı girilmediği için eşleşme iptal edildi.', '⚠️ Pairing cancelled because no name was entered.'));
         return;
       }
 
-      this.showToast('⏳ Syncra ile güvenli eşleşme kuruluyor...');
+      this.showToast(tx('⏳ Syncra ile güvenli eşleşme kuruluyor...', '⏳ Setting up secure pairing with Syncra...'));
 
       // Syncra backend pair ucuna istek at
       const resp = await fetch(`${serverUrl}/api/vetassist-bridge/pair`, {
@@ -460,7 +469,7 @@ class AppController {
 
       const resData = await resp.json();
       if (!resp.ok || !resData.success) {
-        throw new Error(resData.error || resData.message || 'Eşleşme başarısız oldu.');
+        throw new Error(resData.error || resData.message || tx('Eşleşme başarısız oldu.', 'Pairing failed.'));
       }
 
       const deviceToken = resData.deviceToken;
@@ -480,14 +489,14 @@ class AppController {
 
       this.setSyncMode('syncra');
       this.renderActiveDeviceInfo();
-      this.showToast(`✅ Başarılı! ${doctorName} olarak "${clinicName}" kliniğine bağlandınız.`);
+      this.showToast(tx('✅ Başarılı! {p0} olarak "{p1}" kliniğine bağlandınız.', '✅ Success! You are connected to clinic "{p1}" as {p0}.', { p0: doctorName, p1: clinicName }));
 
       // İlk eşitlemeyi otomatik başlat
       await this.runSyncraSync({ manual: true, mergeLocal: true });
 
     } catch (err) {
       console.error('QR Eşleşme Hatası:', err);
-      this.showToast('❌ Bağlantı başarısız: ' + (err.message || 'Hata oluştu'));
+      this.showToast(tx('❌ Bağlantı başarısız: ', '❌ Connection failed: ') + (err.message || tx('Hata oluştu', 'An error occurred')));
     }
   }
 
@@ -495,7 +504,7 @@ class AppController {
     if (this.getSyncMode() !== 'syncra') return;
     if (!localStorage.getItem('vetassist_syncra_key_v2')) return;
     if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-      this.updateSyncraQueueInfo('📴 Çevrimdışı');
+      this.updateSyncraQueueInfo(tx('📴 Çevrimdışı', '📴 Offline'));
       return;
     }
     clearTimeout(this._syncraDebounce);
@@ -503,6 +512,7 @@ class AppController {
   }
 
   async runSyncraSync({ manual = false, mergeLocal = false } = {}) {
+    if (!SYNCRA_UI_ETKIN) return;
     if (this._syncraSyncing) return;
     if (!window.stockManager) return;
     this._syncraSyncing = true;
@@ -512,7 +522,7 @@ class AppController {
     const originalText = manualBtn ? manualBtn.innerHTML : '';
     if (manualBtn && manual) {
       manualBtn.disabled = true;
-      manualBtn.innerHTML = '⏳ <span>Eşitleniyor...</span>';
+      manualBtn.innerHTML = tx('⏳ <span>Eşitleniyor...</span>', '⏳ <span>Syncing...</span>');
     }
 
     try {
@@ -522,16 +532,16 @@ class AppController {
       const sent = (res.processedLogsCount || 0) + (res.reviewLogsCount || 0);
       if (manual || sent > 0) {
         const parts = [];
-        if (res.processedLogsCount) parts.push(`${res.processedLogsCount} kayıt işlendi`);
-        if (res.reviewLogsCount) parts.push(`${res.reviewLogsCount} kayıt Syncra'da eşleştirme bekliyor`);
-        if (res.mergedProductsCount) parts.push(`${res.mergedProductsCount} yerel ürün Syncra'ya eklendi`);
-        this.showToast('🔗 Syncra eşitlendi' + (parts.length ? ': ' + parts.join(', ') : '.'));
+        if (res.processedLogsCount) parts.push(tx('{p0} kayıt işlendi', '{p0} records processed', { p0: res.processedLogsCount }));
+        if (res.reviewLogsCount) parts.push(tx('{p0} kayıt Syncra\'da eşleştirme bekliyor', '{p0} records awaiting matching in Syncra', { p0: res.reviewLogsCount }));
+        if (res.mergedProductsCount) parts.push(tx('{p0} yerel ürün Syncra\'ya eklendi', '{p0} local products added to Syncra', { p0: res.mergedProductsCount }));
+        this.showToast(tx('🔗 Syncra eşitlendi', '🔗 Syncra synced') + (parts.length ? ': ' + parts.join(', ') : '.'));
       }
       this.updateSyncraQueueInfo();
     } catch (err) {
       console.warn('Syncra senkronizasyon hatası:', err);
-      this.updateSyncraQueueInfo('⚠️ Bağlantı yok, kayıtlar telefonda güvende bekliyor.');
-      if (manual) this.showToast('⚠️ ' + (err.message || 'Syncra\'ya ulaşılamadı. Kayıtlar kuyrukta bekliyor.'));
+      this.updateSyncraQueueInfo(tx('⚠️ Bağlantı yok, kayıtlar telefonda güvende bekliyor.', '⚠️ No connection; records are waiting safely on the phone.'));
+      if (manual) this.showToast('⚠️ ' + (err.message || tx('Syncra\'ya ulaşılamadı. Kayıtlar kuyrukta bekliyor.', 'Could not reach Syncra. Records are waiting in the queue.')));
     } finally {
       this._syncraSyncing = false;
       if (manualBtn && manual) {
@@ -569,10 +579,10 @@ class AppController {
   checkNetworkStatus() {
     const isEn = window.i18n && window.i18n.getLanguage() === 'en';
     window.addEventListener('online', () => {
-      this.showToast(isEn ? '🟢 Back Online' : '🟢 Çevrimiçi');
+      this.showToast(tx('🟢 Çevrimiçi', '🟢 Back Online'));
     });
     window.addEventListener('offline', () => {
-      this.showToast(isEn ? '🟡 Offline Mode Active' : '🟡 Çevrimdışı Saha Modu Aktif');
+      this.showToast(tx('🟡 Çevrimdışı Saha Modu Aktif', '🟡 Offline Mode Active'));
     });
   }
 
@@ -620,9 +630,9 @@ class AppController {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'preset-chip-btn';
-      const title = (isEn && preset.name_en) ? preset.name_en : preset.name;
+      const title = preset.name_en ? tx(preset.name, preset.name_en) : preset.name;
       btn.innerHTML = escHtml(title);
-      btn.title = preset.items.map(i => `${i.qty}x ${i.name}`).join(', ');
+      btn.title = preset.items.map(i => `${i.qty}x ${i.name_en ? tx(i.name, i.name_en) : i.name}`).join(', ');
 
       btn.addEventListener('click', () => {
         this.applyPreset(preset);
@@ -637,7 +647,7 @@ class AppController {
     addBtn.className = 'preset-chip-btn';
     addBtn.style.borderStyle = 'dashed';
     addBtn.style.opacity = '0.85';
-    addBtn.innerHTML = `➕ ${isEn ? 'New Preset' : 'Yeni Set'}`;
+    addBtn.innerHTML = `➕ ${tx('Yeni Set', 'New Preset')}`;
     addBtn.addEventListener('click', () => {
       this.openPresetModal();
     });
@@ -675,7 +685,7 @@ class AppController {
     this.recalculate();
 
     const isEn = window.i18n && window.i18n.getLanguage() === 'en';
-    const title = (isEn && preset.name_en) ? preset.name_en : preset.name;
+    const title = preset.name_en ? tx(preset.name, preset.name_en) : preset.name;
     this.showToast(window.i18n ? window.i18n.t('preset_loaded_toast', { name: title }) : `"${title}" sepete eklendi.`);
   }
 
@@ -696,7 +706,7 @@ class AppController {
 
     if (presetToEdit) {
       if (idInput) idInput.value = presetToEdit.id;
-      if (titleEl) titleEl.innerHTML = `✏️ ${isEn ? 'Edit Preset' : 'Tedavi Setini Düzenle'}`;
+      if (titleEl) titleEl.innerHTML = `✏️ ${tx('Tedavi Setini Düzenle', 'Edit Preset')}`;
       
       let pName = presetToEdit.name || '';
       const emojis = ['🩺', '💉', '🧪', '💊', '🛡️', '🐂', '🐄', '🐑', '🐕', '🐈'];
@@ -716,7 +726,7 @@ class AppController {
       });
     } else if (prefillFromCart && this.cart.length > 0) {
       if (idInput) idInput.value = '';
-      if (titleEl) titleEl.innerHTML = `✨ ${isEn ? 'Create Preset from Cart' : 'Sepetten Tedavi Seti Oluştur'}`;
+      if (titleEl) titleEl.innerHTML = `✨ ${tx('Sepetten Tedavi Seti Oluştur', 'Create Preset from Cart')}`;
       if (nameInput) nameInput.value = '';
       if (iconSelect) iconSelect.value = '🩺';
 
@@ -725,7 +735,7 @@ class AppController {
       });
     } else {
       if (idInput) idInput.value = '';
-      if (titleEl) titleEl.innerHTML = `✨ ${isEn ? 'Create Treatment Preset' : 'Yeni Tedavi Seti Oluştur'}`;
+      if (titleEl) titleEl.innerHTML = `✨ ${tx('Yeni Tedavi Seti Oluştur', 'Create Treatment Preset')}`;
       if (nameInput) nameInput.value = '';
       if (iconSelect) iconSelect.value = '🩺';
     }
@@ -805,7 +815,7 @@ class AppController {
     });
 
     if (counterEl) {
-      counterEl.textContent = `${totalSelected} ${isEn ? 'items selected' : 'kalem seçildi'}`;
+      counterEl.textContent = `${totalSelected} ${tx('kalem seçildi', 'items selected')}`;
     }
   }
 
@@ -814,7 +824,7 @@ class AppController {
     const isEn = window.i18n && window.i18n.getLanguage() === 'en';
     const total = Object.values(this.presetItemQuantities || {}).filter(q => q > 0).length;
     if (counterEl) {
-      counterEl.textContent = `${total} ${isEn ? 'items selected' : 'kalem seçildi'}`;
+      counterEl.textContent = `${total} ${tx('kalem seçildi', 'items selected')}`;
     }
   }
 
@@ -830,7 +840,7 @@ class AppController {
     const editId = idInput ? idInput.value : '';
 
     if (!name) {
-      this.showToast(isEn ? 'Please enter a preset name.' : 'Lütfen set için bir isim girin.');
+      this.showToast(tx('Lütfen set için bir isim girin.', 'Please enter a preset name.'));
       if (nameInput) nameInput.focus();
       return;
     }
@@ -853,7 +863,7 @@ class AppController {
     }
 
     if (selectedItems.length === 0) {
-      this.showToast(isEn ? 'Please select at least 1 medication.' : 'Lütfen en az 1 adet ilaç veya malzeme seçin.');
+      this.showToast(tx('Lütfen en az 1 adet ilaç veya malzeme seçin.', 'Please select at least 1 medication.'));
       return;
     }
 
@@ -878,7 +888,7 @@ class AppController {
 
     this.savePresets();
     if (modal) modal.style.display = 'none';
-    this.showToast(isEn ? `✨ Preset saved: ${fullName}` : `✨ Tedavi seti kaydedildi: ${fullName}`);
+    this.showToast(tx('✨ Tedavi seti kaydedildi: {p0}', '✨ Preset saved: {p0}', { p0: fullName }));
   }
 
   saveCurrentCartAsPreset() {
@@ -903,7 +913,7 @@ class AppController {
     const isEn = window.i18n && window.i18n.getLanguage() === 'en';
 
     if (this.presets.length === 0) {
-      container.innerHTML = `<p class="section-desc">${isEn ? 'No custom presets created yet.' : 'Henüz kayıtlı tedavi seti yok.'}</p>`;
+      container.innerHTML = `<p class="section-desc">${tx('Henüz kayıtlı tedavi seti yok.', 'No custom presets created yet.')}</p>`;
       return;
     }
 
@@ -913,8 +923,8 @@ class AppController {
       card.style.padding = '10px 14px';
       card.style.marginBottom = '8px';
 
-      const itemsSummary = escHtml(p.items.map(i => `${i.qty}x ${i.name}`).join(' + '));
-      const title = (isEn && p.name_en) ? p.name_en : p.name; // ekrana escHtml ile
+      const itemsSummary = escHtml(p.items.map(i => `${i.qty}x ${i.name_en ? tx(i.name, i.name_en) : i.name}`).join(' + '));
+      const title = p.name_en ? tx(p.name, p.name_en) : p.name; // ekrana escHtml ile
 
       card.innerHTML = `
         <div style="display:flex; align-items:center; justify-content:space-between;">
@@ -923,10 +933,10 @@ class AppController {
             <p class="section-desc" style="font-size:0.75rem; margin-top:2px;">${itemsSummary}</p>
           </div>
           <div style="display:flex; gap:6px;">
-            <button class="btn btn-outline-secondary btn-xs edit-preset-btn" data-id="${p.id}" title="${isEn ? 'Edit' : 'Düzenle'}">
+            <button class="btn btn-outline-secondary btn-xs edit-preset-btn" data-id="${p.id}" title="${tx('Düzenle', 'Edit')}">
               ✏️
             </button>
-            <button class="btn btn-outline-danger btn-xs delete-preset-btn" data-id="${p.id}" title="${isEn ? 'Delete preset' : 'Seti Sil'}">
+            <button class="btn btn-outline-danger btn-xs delete-preset-btn" data-id="${p.id}" title="${tx('Seti Sil', 'Delete preset')}">
               🗑️
             </button>
           </div>
@@ -1014,11 +1024,11 @@ class AppController {
     const expiring = sm.getExpiringItems();
     if (expiring.length > 0) {
       const expired = expiring.filter(i => expiryStatus(i) === 'expired').length;
-      msg += ` ⏳ ${expiring.length} üründe SKT son ${SKT_UYARI_GUN} gün içinde` + (expired ? ` (${expired} tanesi geçmiş)` : '') + '.';
+      msg += ' ⏳ ' + tx('{p0} üründe SKT son {p1} gün içinde', 'Expiry date within the next {p1} days for {p0} products', { p0: expiring.length, p1: SKT_UYARI_GUN }) + (expired ? ' (' + tx('{p0} tanesi geçmiş', '{p0} already expired', { p0: expired }) + ')' : '') + '.';
     }
     const errors = sm.lastExpiryParseErrors || [];
     if (errors.length > 0) {
-      msg += ` ⚠️ ${errors.length} SKT okunamadı: ${errors.slice(0, 3).join(', ')}${errors.length > 3 ? '…' : ''}`;
+      msg += ' ⚠️ ' + tx('{p0} SKT okunamadı', '{p0} expiry dates could not be read', { p0: errors.length }) + `: ${errors.slice(0, 3).join(', ')}${errors.length > 3 ? '…' : ''}`;
     }
     return msg;
   }
@@ -1033,11 +1043,9 @@ class AppController {
     const dateTxt = formatExpiryDate(stockItem.expiryDate);
     const days = daysToExpiry(stockItem.expiryDate);
     if (status === 'expired') {
-      return isEn ? `⛔ "${product.name}" EXPIRED (${dateTxt}). Added to the bill — check before use.`
-                  : `⛔ "${product.name}" SKT'Sİ GEÇMİŞ (${dateTxt}). Adisyona eklendi, kullanmadan önce kontrol edin.`;
+      return tx('⛔ "{p0}" SKT\'Sİ GEÇMİŞ ({p1}). Adisyona eklendi, kullanmadan önce kontrol edin.', '⛔ "{p0}" EXPIRED ({p1}). Added to the bill — check before use.', { p0: product.name, p1: dateTxt });
     }
-    return isEn ? `⏳ "${product.name}" added — expires ${dateTxt} (${days} days left).`
-                : `⏳ "${product.name}" eklendi — SKT ${dateTxt} (${days} gün kaldı).`;
+    return tx('⏳ "{p0}" eklendi — SKT {p1} ({p2} gün kaldı).', '⏳ "{p0}" added — expires {p1} ({p2} days left).', { p0: product.name, p1: dateTxt, p2: days });
   }
 
   updateCartQty(productId, delta) {
@@ -1099,8 +1107,8 @@ class AppController {
       const formattedUnit = window.i18n ? window.i18n.formatMoney(unitSellingPrice) : `${unitSellingPrice.toFixed(2)} TL`;
       const formattedCost = window.i18n ? window.i18n.formatMoney(itemCost) : `${itemCost.toFixed(2)} TL`;
       const formattedTotal = window.i18n ? window.i18n.formatMoney(totalItemPrice) : `${totalItemPrice.toFixed(2)} TL`;
-      const unitLabel = window.i18n ? (isEn ? 'Unit:' : 'Birim:') : 'Birim:';
-      const costLabel = window.i18n ? (isEn ? 'Cost:' : 'Mal:') : 'Mal:';
+      const unitLabel = window.i18n ? (tx('Birim:', 'Unit:')) : 'Birim:';
+      const costLabel = window.i18n ? (tx('Mal:', 'Cost:')) : 'Mal:';
 
       card.innerHTML = `
         <div class="cart-item-header">
@@ -1117,9 +1125,9 @@ class AppController {
         <div class="cart-item-controls">
           <div class="cart-stepper-group">
             <div class="qty-control-glass">
-              <button type="button" class="btn-qty btn-cart-minus" data-id="${ci.item.id}" title="${isEn ? 'Decrease' : 'Azalt'}">−</button>
+              <button type="button" class="btn-qty btn-cart-minus" data-id="${ci.item.id}" title="${tx('Azalt', 'Decrease')}">−</button>
               <span class="qty-display">${ci.qty}</span>
-              <button type="button" class="btn-qty btn-cart-plus" data-id="${ci.item.id}" title="${isEn ? 'Increase' : 'Artır'}">+</button>
+              <button type="button" class="btn-qty btn-cart-plus" data-id="${ci.item.id}" title="${tx('Artır', 'Increase')}">+</button>
             </div>
             <div class="quick-dosage-chips">
               <button type="button" class="btn-dosage-chip" data-id="${ci.item.id}" data-delta="1">+1</button>
@@ -1128,7 +1136,7 @@ class AppController {
             </div>
           </div>
           <button type="button" class="btn btn-outline-danger btn-xs btn-cart-remove" data-id="${ci.item.id}">
-            🗑️ ${isEn ? 'Remove' : 'Kaldır'}
+            🗑️ ${tx('Kaldır', 'Remove')}
           </button>
         </div>
       `;
@@ -1279,35 +1287,16 @@ class AppController {
   }
 
   applyTheme() {
+    // Tek tema: açık modda "sade" (iOS) görünüm, koyu modda klasik koyu görünüm.
     const isDark = localStorage.getItem('vetassist_theme') === 'dark';
-    const themeStyle = localStorage.getItem('vetassist_theme_style') || 'ios';
-
-    if (isDark) {
-      document.body.classList.add('theme-dark');
-      document.documentElement.classList.add('theme-dark');
-    } else {
-      document.body.classList.remove('theme-dark');
-      document.documentElement.classList.remove('theme-dark');
-    }
-
-    if (themeStyle === 'ios') {
-      document.body.classList.add('theme-style-ios');
-      document.documentElement.classList.add('theme-style-ios');
-    } else {
-      document.body.classList.remove('theme-style-ios');
-      document.documentElement.classList.remove('theme-style-ios');
-    }
-
+    [document.body, document.documentElement].forEach(el => {
+      el.classList.toggle('theme-dark', isDark);
+      el.classList.toggle('theme-style-ios', !isDark);
+    });
     const themeIcon = document.getElementById('themeIcon');
-    if (themeIcon) {
-      themeIcon.textContent = isDark ? '🌙' : '☀️';
-    }
-
-    const themeStyleSelect = document.getElementById('settingThemeStyle');
-    if (themeStyleSelect) {
-      themeStyleSelect.value = themeStyle;
-    }
+    if (themeIcon) themeIcon.textContent = isDark ? '🌙' : '☀️';
   }
+
 
   loadClinicSettingsToInputs() {
     if (!window.receiptGenerator) return;
@@ -1324,7 +1313,6 @@ class AppController {
     const distToggle = document.getElementById('globalDistributeExpenseToggle');
     const langSelect = document.getElementById('settingLanguage');
     const currSelect = document.getElementById('settingCurrency');
-    const themeStyleSelect = document.getElementById('settingThemeStyle');
 
     if (nameInput) nameInput.value = info.title || '';
     if (bankInput) bankInput.value = info.bank || '';
@@ -1348,9 +1336,6 @@ class AppController {
     }
     if (currSelect && window.i18n) {
       currSelect.value = window.i18n.getCurrency();
-    }
-    if (themeStyleSelect) {
-      themeStyleSelect.value = localStorage.getItem('vetassist_theme_style') || 'ios';
     }
 
     this.updateClinicLockUI();
@@ -1387,22 +1372,22 @@ class AppController {
         lockText.textContent = isLocked ? window.i18n.t('clinic_locked_badge') : window.i18n.t('clinic_unlocked_badge');
       } else {
         lockText.textContent = isLocked
-          ? (isEn ? 'Clinic details are locked and protected.' : 'Bilgileriniz kilitli ve güvendedir.')
-          : (isEn ? 'Fill in details and tap "Save & Lock".' : 'Bilgilerinizi girip kilitleyin.');
+          ? (tx('Bilgileriniz kilitli ve güvendedir.', 'Clinic details are locked and protected.'))
+          : (tx('Bilgilerinizi girip kilitleyin.', 'Fill in details and tap "Save & Lock".'));
       }
     }
 
     if (toggleBtn) {
       toggleBtn.className = isLocked ? 'btn btn-outline-secondary btn-sm' : 'btn btn-primary btn-sm';
       const btnText = isLocked 
-        ? (window.i18n ? window.i18n.t('clinic_unlock_btn') : (isEn ? 'Unlock & Edit' : 'Kilidi Aç & Düzenle')) 
-        : (window.i18n ? window.i18n.t('clinic_lock_save_btn') : (isEn ? 'Save & Lock' : 'Bilgileri Kaydet ve Kilitle'));
+        ? (window.i18n ? window.i18n.t('clinic_unlock_btn') : (tx('Kilidi Aç & Düzenle', 'Unlock & Edit'))) 
+        : (window.i18n ? window.i18n.t('clinic_lock_save_btn') : (tx('Bilgileri Kaydet ve Kilitle', 'Save & Lock')));
       toggleBtn.innerHTML = `<span>${btnText}</span>`;
     }
 
     if (saveFormBtn) {
       saveFormBtn.style.display = isLocked ? 'none' : 'block';
-      const btnText = window.i18n ? window.i18n.t('clinic_lock_save_btn') : (isEn ? 'Save & Lock' : 'Bilgileri Kaydet ve Kilitle');
+      const btnText = window.i18n ? window.i18n.t('clinic_lock_save_btn') : (tx('Bilgileri Kaydet ve Kilitle', 'Save & Lock'));
       saveFormBtn.innerHTML = `<span>${btnText}</span>`;
     }
   }
@@ -1459,8 +1444,8 @@ class AppController {
 
     if (titleEl) {
       titleEl.textContent = item 
-        ? (isEn ? '✏️ Edit Product / Supply' : '✏️ İlaç / Malzemeyi Düzenle')
-        : (isEn ? '➕ Add New Product / Supply' : '➕ Yeni İlaç / Malzeme Ekle');
+        ? (tx('✏️ İlaç / Malzemeyi Düzenle', '✏️ Edit Product / Supply'))
+        : (tx('➕ Yeni İlaç / Malzeme Ekle', '➕ Add New Product / Supply'));
     }
 
     if (modal) modal.style.display = 'flex';
@@ -1487,20 +1472,21 @@ class AppController {
     const installBtn = document.getElementById('btnDesktopUpdateInstall');
     const checkBtn = document.getElementById('btnDesktopUpdateCheck');
     const banner = document.getElementById('updateBanner');
-    const saat = (t) => t ? new Date(t).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : '';
+    const saat = (t) => t ? new Date(t).toLocaleTimeString(window.i18n ? window.i18n.getLanguage() : 'tr', { hour: '2-digit', minute: '2-digit' }) : '';
     const goster = (d) => {
       if (!d) return;
+      this._guncellemeGoster = () => goster(d);
       const v = document.getElementById('desktopUpdateVersion');
       if (v) v.textContent = d.mevcut || '';
       const metin = {
-        kapali: 'Otomatik güncelleme bu kopyada kapalı (geliştirme sürümü).',
-        bos: 'Güncellemeler birazdan denetlenecek.',
-        denetleniyor: 'Güncellemeler denetleniyor…',
-        guncel: `VetAssist güncel.${d.sonDenetim ? ' Son denetim: ' + saat(d.sonDenetim) : ''}`,
-        indiriliyor: `Yeni sürüm ${d.yeni || ''} indiriliyor… %${d.yuzde || 0}`,
-        hazir: `Yeni sürüm ${d.yeni || ''} hazır.`,
-        cevrimdisi: 'İnternet yok; bağlantı gelince yeniden denenecek.',
-        hata: 'Güncelleme denetlenemedi: ' + (d.hata || 'bilinmeyen hata')
+        kapali: tx('Otomatik güncelleme bu kopyada kapalı (geliştirme sürümü).', 'Automatic updates are off in this copy (development build).'),
+        bos: tx('Güncellemeler birazdan denetlenecek.', 'Updates will be checked shortly.'),
+        denetleniyor: tx('Güncellemeler denetleniyor…', 'Checking for updates…'),
+        guncel: tx('VetAssist güncel.', 'VetAssist is up to date.') + (d.sonDenetim ? ' ' + tx('Son denetim:', 'Last check:') + ' ' + saat(d.sonDenetim) : ''),
+        indiriliyor: tx('Yeni sürüm {p0} indiriliyor… %{p1}', 'Downloading new version {p0}… {p1}%', { p0: d.yeni || '', p1: d.yuzde || 0 }),
+        hazir: tx('Yeni sürüm {p0} hazır.', 'New version {p0} is ready.', { p0: d.yeni || '' }),
+        cevrimdisi: tx('İnternet yok; bağlantı gelince yeniden denenecek.', 'No internet; will retry when the connection is back.'),
+        hata: tx('Güncelleme denetlenemedi: ', 'Could not check for updates: ') + (d.hata || tx('bilinmeyen hata', 'unknown error'))
       }[d.asama] || '';
       if (statusEl) statusEl.textContent = metin;
       if (installBtn) installBtn.hidden = d.asama !== 'hazir';
@@ -1509,14 +1495,14 @@ class AppController {
         const ertelendi = sessionStorage.getItem('vetassist_update_later') === String(d.yeni);
         banner.hidden = !(d.asama === 'hazir' && !ertelendi);
         const t = document.getElementById('updateBannerTitle');
-        if (t) t.textContent = `VetAssist ${d.yeni || ''} hazır`;
+        if (t) t.textContent = tx('VetAssist {p0} hazır', 'VetAssist {p0} is ready', { p0: d.yeni || '' });
       }
     };
     const kur = async () => {
       if (installBtn) installBtn.disabled = true;
       const r = document.getElementById('btnUpdateBannerRestart');
       if (r) r.disabled = true;
-      this.showToast('🔄 Güncelleme kuruluyor, uygulama yeniden açılacak…');
+      this.showToast(tx('🔄 Güncelleme kuruluyor, uygulama yeniden açılacak…', '🔄 Installing the update; the app will restart…'));
       const ok = await g.kur();
       if (!ok) { if (installBtn) installBtn.disabled = false; if (r) r.disabled = false; }
     };
@@ -1569,13 +1555,13 @@ class AppController {
     const activeCat = this.deskQuickPickCategory || 'all';
 
     const head = document.querySelector('#deskQuickPick .section-title');
-    if (head) head.textContent = isEn ? 'Quick Add from Stock' : 'Stoktan Hızlı Ekle';
-    if (search) search.placeholder = isEn ? 'Search stock (name, category)...' : 'Stokta ara (isim, kategori)...';
+    if (head) head.textContent = tx('Stoktan Hızlı Ekle', 'Quick Add from Stock');
+    if (search) search.placeholder = tx('Stokta ara (isim, kategori)...', 'Search stock (name, category)...');
 
     // Kategori çipleri
     const catNames = Array.from(new Set(items.map(i => i.category).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'tr'));
     cats.textContent = '';
-    [['all', isEn ? 'All' : 'Tümü'], ...catNames.map(c => [c, c])].forEach(([val, label]) => {
+    [['all', tx('Tümü', 'All')], ...catNames.map(c => [c, c])].forEach(([val, label]) => {
       const chip = document.createElement('button');
       chip.type = 'button';
       chip.className = 'desk-qp-cat' + (val === activeCat ? ' active' : '');
@@ -1590,13 +1576,13 @@ class AppController {
       .sort((a, b) => (a.name || '').localeCompare(b.name || '', 'tr'));
 
     const countEl = document.getElementById('deskQuickPickCount');
-    if (countEl) countEl.textContent = isEn ? `${filtered.length} items` : `${filtered.length} ürün`;
+    if (countEl) countEl.textContent = tx('{p0} ürün', '{p0} items', { p0: filtered.length });
 
     list.textContent = '';
     if (filtered.length === 0) {
       const empty = document.createElement('p');
       empty.className = 'desk-qp-empty';
-      empty.textContent = isEn ? 'No matching product in stock.' : 'Aramaya uyan ürün yok.';
+      empty.textContent = tx('Aramaya uyan ürün yok.', 'No matching product in stock.');
       list.appendChild(empty);
       return;
     }
@@ -1619,12 +1605,12 @@ class AppController {
       meta.className = 'desk-qp-meta';
       const stockTxt = document.createElement('span');
       stockTxt.className = 'desk-qp-stock' + (isCritical ? ' is-critical' : '');
-      stockTxt.textContent = (isEn ? 'Stock ' : 'Stok ') + stockNum;
+      stockTxt.textContent = (tx('Stok ', 'Stock ')) + stockNum;
       meta.appendChild(stockTxt);
       if (exp) {
         const expTxt = document.createElement('span');
         expTxt.className = 'desk-qp-exp';
-        expTxt.textContent = exp === 'expired' ? (isEn ? 'Expired' : 'SKT geçti') : `SKT ${formatExpiryDate(item.expiryDate)}`;
+        expTxt.textContent = exp === 'expired' ? (tx('SKT geçti', 'Expired')) : `SKT ${formatExpiryDate(item.expiryDate)}`;
         meta.appendChild(expTxt);
       }
       const price = document.createElement('span');
@@ -1638,7 +1624,7 @@ class AppController {
         q.textContent = '×' + inCart.get(item.id);
         btn.appendChild(q);
       }
-      btn.title = isEn ? `Add "${item.name}" to the bill` : `"${item.name}" adisyona ekle`;
+      btn.title = tx('"{p0}" adisyona ekle', 'Add "{p0}" to the bill', { p0: item.name });
       list.appendChild(btn);
     });
   }
@@ -1654,6 +1640,10 @@ class AppController {
     if (window.logManager) window.logManager.renderUI();
     if (window.inseminationManager) window.inseminationManager.updateVisibility();
     if (window.itsManager) window.itsManager.updateVisibility();
+    this.renderSyncModeUI();
+    if (window.vetKaynak && typeof window.vetKaynak.durumuGoster === 'function') window.vetKaynak.durumuGoster();
+    this.updateClinicLockUI();
+    if (typeof this._guncellemeGoster === 'function') this._guncellemeGoster();
   }
 
   onCurrencyChanged() {
@@ -1752,26 +1742,11 @@ class AppController {
         const isDark = !document.body.classList.contains('theme-dark');
         localStorage.setItem('vetassist_theme', isDark ? 'dark' : 'light');
         this.applyTheme();
-        const themeStyle = localStorage.getItem('vetassist_theme_style') || 'ios';
-        const msg = isDark
-          ? (themeStyle === 'ios' ? '✨ Koyu Mod Aktif 🌙' : (window.i18n ? window.i18n.t('theme_dark_active') : 'Koyu Saha Teması Aktif 🌙'))
-          : (themeStyle === 'ios' ? '✨ Açık Mod Aktif ☀️' : 'Açık Saha Teması Aktif ☀️');
+        const msg = isDark ? tx('✨ Koyu Mod Aktif 🌙', '✨ Dark Mode On 🌙') : tx('✨ Açık Mod Aktif ☀️', '✨ Light Mode On ☀️');
         this.showToast(msg);
       });
     }
 
-    const themeStyleSelect = document.getElementById('settingThemeStyle');
-    if (themeStyleSelect) {
-      themeStyleSelect.addEventListener('change', (e) => {
-        const val = e.target.value;
-        localStorage.setItem('vetassist_theme_style', val);
-        this.applyTheme();
-        const toastMsg = val === 'ios'
-          ? (window.i18n ? window.i18n.t('theme_default_active') : '✨ Varsayılan Tema Aktif')
-          : (window.i18n ? window.i18n.t('theme_classic_active') : '☀️ Klasik Tema Aktif');
-        this.showToast(toastMsg);
-      });
-    }
 
     // 4. Mode Switcher
     const btnTreatment = document.getElementById('modeBtnTreatment');
@@ -1884,7 +1859,7 @@ class AppController {
     if (clearCartBtn) {
       clearCartBtn.addEventListener('click', () => {
         const isEn = window.i18n && window.i18n.getLanguage() === 'en';
-        if (confirm(isEn ? 'Clear all items from cart?' : 'Tüm sepeti temizlemek istediğinize emin misiniz?')) {
+        if (confirm(tx('Tüm sepeti temizlemek istediğinize emin misiniz?', 'Clear all items from cart?'))) {
           this.clearCart();
         }
       });
@@ -1976,7 +1951,7 @@ class AppController {
         } catch (err) {
           console.error('WhatsApp paylasim hatasi:', err);
           const isEn = window.i18n && window.i18n.getLanguage() === 'en';
-          this.showToast(isEn ? 'Could not share to WhatsApp.' : 'WhatsApp paylaşımı başlatılamadı.');
+          this.showToast(tx('WhatsApp paylaşımı başlatılamadı.', 'Could not share to WhatsApp.'));
         } finally {
           waJpgBtn.style.opacity = '1';
           waJpgBtn.style.pointerEvents = 'auto';
@@ -2033,7 +2008,7 @@ class AppController {
         localStorage.setItem('vetassist_sheets_url_v2', url);
         const stockSheetsInput = document.getElementById('stockTabSheetsUrlInput');
         if (stockSheetsInput) stockSheetsInput.value = url;
-        this.showToast('✅ Google Sheets linki başarıyla kaydedildi.');
+        this.showToast(tx('✅ Google Sheets linki başarıyla kaydedildi.', '✅ Google Sheets link saved successfully.'));
       });
     }
 
@@ -2057,7 +2032,7 @@ class AppController {
     if (resetDefaultsBtn) {
       resetDefaultsBtn.addEventListener('click', () => {
         const isEn = window.i18n && window.i18n.getLanguage() === 'en';
-        if (confirm(isEn ? 'Reset all data and settings to factory defaults?' : 'Tüm verileri ve ayarları fabrika ayarlarına döndürmek istediğinize emin misiniz?')) {
+        if (confirm(tx('Tüm verileri ve ayarları fabrika ayarlarına döndürmek istediğinize emin misiniz?', 'Reset all data and settings to factory defaults?'))) {
           localStorage.clear();
           location.reload();
         }
@@ -2079,6 +2054,17 @@ class AppController {
       });
     }
 
+    // Gizlilik politikası: uygulama içi pencere (seçili dilde)
+    const privacyBtn = document.getElementById('privacyPolicyLink');
+    const privacyModal = document.getElementById('privacyPolicyModal');
+    const closePrivacyBtn = document.getElementById('closePrivacyModalBtn');
+    if (privacyBtn && privacyModal) {
+      privacyBtn.addEventListener('click', () => { privacyModal.style.display = 'flex'; });
+    }
+    if (closePrivacyBtn && privacyModal) {
+      closePrivacyBtn.addEventListener('click', () => { privacyModal.style.display = 'none'; });
+    }
+
     const checkUpdateBtn = document.getElementById('manualCheckUpdateBtn');
     if (checkUpdateBtn) {
       checkUpdateBtn.addEventListener('click', () => {
@@ -2087,7 +2073,7 @@ class AppController {
         } else {
           const isEn = window.i18n && window.i18n.getLanguage() === 'en';
           const ver = (window.i18n && window.i18n.t('version_text')) || 'v1.0.15';
-          this.showToast(isEn ? `🔍 Checking updates... VetAssist ${ver} is up to date.` : `🔍 Güncellemeler denetleniyor... VetAssist ${ver} en güncel sürümdür.`);
+          this.showToast(tx('🔍 Güncellemeler denetleniyor... VetAssist {p0} en güncel sürümdür.', '🔍 Checking updates... VetAssist {p0} is up to date.', { p0: ver }));
         }
       });
     }
@@ -2271,9 +2257,9 @@ class AppController {
         reader.onload = (evt) => {
           try {
             const count = window.stockManager.parseAndImportCsv(evt.target.result);
-            this.showToast(this.stockImportSummary(`${count} ürün içe aktarıldı.`), 6000);
+            this.showToast(this.stockImportSummary(tx('{p0} ürün içe aktarıldı.', '{p0} products imported.', { p0: count })), 6000);
           } catch (err) {
-            alert('CSV Hatası: ' + err.message);
+            alert(tx('CSV Hatası: ', 'CSV Error: ') + err.message);
           }
         };
         reader.readAsText(file);
@@ -2349,9 +2335,9 @@ class AppController {
         const isEn = window.i18n && window.i18n.getLanguage() === 'en';
         const ok = await window.logManager.exportToClipboard(this.currentReportConsumptions);
         if (ok) {
-          this.showToast(isEn ? 'Copied to clipboard in Google Sheets format!' : 'Google Sheets formatında panoya kopyalandı! E-tablonuza Ctrl+V ile yapıştırabilirsiniz.');
+          this.showToast(tx('Google Sheets formatında panoya kopyalandı! E-tablonuza Ctrl+V ile yapıştırabilirsiniz.', 'Copied to clipboard in Google Sheets format!'));
         } else {
-          this.showToast(isEn ? 'Could not access clipboard.' : 'Panoya kopyalanamadı.');
+          this.showToast(tx('Panoya kopyalanamadı.', 'Could not access clipboard.'));
         }
       });
     }
@@ -2359,11 +2345,11 @@ class AppController {
       downloadCsvBtn.addEventListener('click', () => {
         const isEn = window.i18n && window.i18n.getLanguage() === 'en';
         this.promptExportFormat({
-          title: isEn ? 'Export Current Period Report' : 'Dönem Tüketim Raporunu İndir',
-          subtitle: isEn ? 'Choose file format to export current consumptions and sales' : 'Aktif tüketim ve adisyon raporunu hangi formatta indirmek istersiniz?',
+          title: tx('Dönem Tüketim Raporunu İndir', 'Export Current Period Report'),
+          subtitle: tx('Aktif tüketim ve adisyon raporunu hangi formatta indirmek istersiniz?', 'Choose file format to export current consumptions and sales'),
           onSelect: (format) => {
             window.logManager.exportPendingLogs(format, this.currentReportConsumptions);
-            this.showToast(isEn ? `✅ Exported as .${format.toUpperCase()}` : `✅ .${format.toUpperCase()} formatında indirildi.`);
+            this.showToast(tx('✅ .{p0} formatında indirildi.', '✅ Exported as .{p0}', { p0: format.toUpperCase() }));
           }
         });
       });
@@ -2371,10 +2357,10 @@ class AppController {
     if (confirmDeductBtn && window.logManager) {
       confirmDeductBtn.addEventListener('click', () => {
         const isEn = window.i18n && window.i18n.getLanguage() === 'en';
-        if (confirm(isEn ? 'Confirm deducting consumptions from stock and archiving current history?' : 'Tüketimlerin stoktan düşülmesini ve aktif geçmişin arşivlenmesini onaylıyor musunuz?')) {
+        if (confirm(tx('Tüketimlerin stoktan düşülmesini ve aktif geçmişin arşivlenmesini onaylıyor musunuz?', 'Confirm deducting consumptions from stock and archiving current history?'))) {
           window.logManager.deductAndArchive(this.currentReportConsumptions);
           if (reportModal) reportModal.style.display = 'none';
-          this.showToast(isEn ? 'Stock deducted, history archived, and counter reset to 0.' : 'Tüketimler stoktan düşüldü, geçmiş arşivlendi ve sayaç sıfırlandı.');
+          this.showToast(tx('Tüketimler stoktan düşüldü, geçmiş arşivlendi ve sayaç sıfırlandı.', 'Stock deducted, history archived, and counter reset to 0.'));
           if (window.stockManager) window.stockManager.renderUI();
         }
       });
@@ -2401,11 +2387,11 @@ class AppController {
       exportLogsBtn.addEventListener('click', () => {
         const isEn = window.i18n && window.i18n.getLanguage() === 'en';
         this.promptExportFormat({
-          title: isEn ? 'Export Current Period Logs' : 'Aktif Dönem Adisyonlarını İndir',
-          subtitle: isEn ? 'Choose file format to export current transactions' : 'Aktif dönem adisyon kayıtlarını hangi formatta indirmek istersiniz?',
+          title: tx('Aktif Dönem Adisyonlarını İndir', 'Export Current Period Logs'),
+          subtitle: tx('Aktif dönem adisyon kayıtlarını hangi formatta indirmek istersiniz?', 'Choose file format to export current transactions'),
           onSelect: (format) => {
             window.logManager.exportPendingLogs(format);
-            this.showToast(isEn ? `✅ Exported as .${format.toUpperCase()}` : `✅ .${format.toUpperCase()} formatında indirildi.`);
+            this.showToast(tx('✅ .{p0} formatında indirildi.', '✅ Exported as .{p0}', { p0: format.toUpperCase() }));
           }
         });
       });
@@ -2415,7 +2401,7 @@ class AppController {
     if (clearLogsBtn && window.logManager) {
       clearLogsBtn.addEventListener('click', () => {
         const isEn = window.i18n && window.i18n.getLanguage() === 'en';
-        if (confirm(isEn ? 'Clear all pending history logs?' : 'Bekleyen tüm adisyon geçmişini temizlemek istediğinize emin misiniz?')) {
+        if (confirm(tx('Bekleyen tüm adisyon geçmişini temizlemek istediğinize emin misiniz?', 'Clear all pending history logs?'))) {
           window.logManager.clearAll();
           this.showToast(window.i18n ? window.i18n.t('toast_logs_cleared') : 'Tüm geçmiş temizlendi.');
         }
@@ -2449,10 +2435,10 @@ class AppController {
             appsScriptArea.select();
             document.execCommand('copy');
           }
-          this.showToast(isEn ? 'Google Apps Script code copied to clipboard!' : '📋 Google Apps Script kodu panoya kopyalandı!');
+          this.showToast(tx('📋 Google Apps Script kodu panoya kopyalandı!', 'Google Apps Script code copied to clipboard!'));
         } catch (e) {
           appsScriptArea.select();
-          this.showToast(isEn ? 'Please select and copy the code.' : 'Lütfen kutudaki kodu seçip kopyalayın.');
+          this.showToast(tx('Lütfen kutudaki kodu seçip kopyalayın.', 'Please select and copy the code.'));
         }
       });
     }
@@ -2510,8 +2496,8 @@ class AppController {
 
     const isEn = window.i18n && window.i18n.getLanguage() === 'en';
     const msg = this.mode === 'treatment'
-      ? (isEn ? '✅ Treatment saved & products deducted from local stock.' : '✅ Tedavi kaydedildi ve satılan ürünler yerel stoktan anında düşüldü.')
-      : (isEn ? '✅ Price quote saved to history.' : '✅ Fiyat teklifi geçmişe eklendi.');
+      ? (tx('✅ Tedavi kaydedildi ve satılan ürünler yerel stoktan anında düşüldü.', '✅ Treatment saved & products deducted from local stock.'))
+      : (tx('✅ Fiyat teklifi geçmişe eklendi.', '✅ Price quote saved to history.'));
     this.showToast(msg);
   }
 
@@ -2695,7 +2681,7 @@ class AppController {
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
-        this.showToast('✅ Tüm veriler JSON yedeği olarak indirildi.');
+        this.showToast(tx('✅ Tüm veriler JSON yedeği olarak indirildi.', '✅ All data downloaded as a JSON backup.'));
       });
     }
 
@@ -2734,10 +2720,10 @@ class AppController {
             if (data.sheetsUrl) {
               localStorage.setItem('vetassist_sheets_url_v2', data.sheetsUrl);
             }
-            this.showToast('✅ Yedek başarıyla geri yüklendi!');
+            this.showToast(tx('✅ Yedek başarıyla geri yüklendi!', '✅ Backup restored successfully!'));
             setTimeout(() => location.reload(), 1000);
           } catch (err) {
-            alert('Geçersiz yedek dosyası: ' + err.message);
+            alert(tx('Geçersiz yedek dosyası: ', 'Invalid backup file: ') + err.message);
           }
         };
         reader.readAsText(file);
@@ -2749,7 +2735,7 @@ class AppController {
     const url = (document.getElementById('settingSheetsUrl')?.value || '').trim() || localStorage.getItem('vetassist_sheets_url_v2');
     if (!url) {
       const isEn = window.i18n && window.i18n.getLanguage() === 'en';
-      if (confirm(isEn ? 'Google Sheets link is not configured yet. Would you like to open Stock Settings to configure it?' : 'Henüz Google Sheets linki girilmedi. Ayarlamak için Stok Yönetimi sekmesini açmak ister misiniz?')) {
+      if (confirm(tx('Henüz Google Sheets linki girilmedi. Ayarlamak için Stok Yönetimi sekmesini açmak ister misiniz?', 'Google Sheets link is not configured yet. Would you like to open Stock Settings to configure it?'))) {
         const drawerEl = document.getElementById('settingsDrawer');
         if (drawerEl) drawerEl.style.display = 'flex';
         const tabBtn = document.getElementById('drawerTabStockSyncBtn');
@@ -2759,10 +2745,10 @@ class AppController {
     }
 
     if (window.stockManager) {
-      this.showToast('⏳ Google Sheets senkronizasyonu yapılıyor...');
+      this.showToast(tx('⏳ Google Sheets senkronizasyonu yapılıyor...', '⏳ Syncing with Google Sheets...'));
       window.stockManager.syncGoogleSheets(url)
-        .then(count => this.showToast(this.stockImportSummary(`✅ ${count} ürün başarıyla güncellendi.`), 6000))
-        .catch(err => alert('Senkronizasyon Hatası: ' + err.message));
+        .then(count => this.showToast(this.stockImportSummary(tx('✅ {p0} ürün başarıyla güncellendi.', '✅ {p0} products updated successfully.', { p0: count })), 6000))
+        .catch(err => alert(tx('Senkronizasyon Hatası: ', 'Sync Error: ') + err.message));
     }
   }
 
@@ -2780,7 +2766,8 @@ class AppController {
       const leftArrowEl = document.createElement('div');
       leftArrowEl.className = 'scroll-arrow-hint scroll-arrow-hint-left';
       leftArrowEl.id = arrowEl.id + 'Left';
-      leftArrowEl.title = 'Sola Kaydır';
+      leftArrowEl.title = tx('Sola Kaydır', 'Scroll Left');
+      leftArrowEl.setAttribute('data-i18n-title', 'ui_085');
       leftArrowEl.textContent = '‹';
       arrowEl.parentNode.insertBefore(leftArrowEl, arrowEl);
 
@@ -2916,8 +2903,8 @@ class AppController {
       container.innerHTML = `
         <div class="empty-state" style="padding:16px;">
           <span class="empty-icon">📦</span>
-          <p style="font-size:0.85rem; font-weight:700;">${isEn ? 'No pending treatment consumptions to report.' : 'Stoktan düşülecek bekleyen tedavi adisyonu bulunmuyor.'}</p>
-          <small style="font-size:0.75rem;">${isEn ? 'Create treatments from Adisyon tab to see consumptions here.' : 'Adisyon sekmesinden tedavi uygulandıkça tüketimler burada listelenir.'}</small>
+          <p style="font-size:0.85rem; font-weight:700;">${tx('Stoktan düşülecek bekleyen tedavi adisyonu bulunmuyor.', 'No pending treatment consumptions to report.')}</p>
+          <small style="font-size:0.75rem;">${tx('Adisyon sekmesinden tedavi uygulandıkça tüketimler burada listelenir.', 'Create treatments from Adisyon tab to see consumptions here.')}</small>
         </div>
       `;
       return;
@@ -2936,10 +2923,10 @@ class AppController {
           <div class="report-item-sub">
             <span>📁 ${escHtml(item.category || 'Genel')}</span>
             <span>•</span>
-            <span>${isEn ? 'Stock:' : 'Mevcut:'} <strong class="text-mono">${item.currentStock}</strong></span>
+            <span>${tx('Mevcut:', 'Stock:')} <strong class="text-mono">${item.currentStock}</strong></span>
             <span>•</span>
             <span style="color:${isCritical ? 'var(--danger)' : 'var(--success)'}; font-weight:700;">
-              ${isEn ? 'Remaining:' : 'Kalan:'} ${remaining} ${isCritical ? '🚨' : '✅'}
+              ${tx('Kalan:', 'Remaining:')} ${remaining} ${isCritical ? '🚨' : '✅'}
             </span>
           </div>
         </div>
@@ -3000,8 +2987,8 @@ class AppController {
     const buttons = modal.querySelectorAll('.export-choice-btn');
 
     const isEn = window.i18n && window.i18n.getLanguage() === 'en';
-    if (titleEl) titleEl.textContent = title || (isEn ? 'Choose Export Format' : 'Dışa Aktarma Formatı Seçin');
-    if (subEl) subEl.textContent = subtitle || (isEn ? 'Select your desired file format to download.' : 'Verileri hangi dosya formatında indirmek istersiniz?');
+    if (titleEl) titleEl.textContent = title || (tx('Dışa Aktarma Formatı Seçin', 'Choose Export Format'));
+    if (subEl) subEl.textContent = subtitle || (tx('Verileri hangi dosya formatında indirmek istersiniz?', 'Select your desired file format to download.'));
 
     const closeModal = () => {
       modal.style.display = 'none';
@@ -3041,11 +3028,11 @@ class AppController {
 
     const handleExportAll = () => {
       this.promptExportFormat({
-        title: isEn ? 'Export All Archives' : 'Tüm Arşivleri İndir',
-        subtitle: isEn ? 'Choose file format to export all archived period reports' : 'Tüm geçmiş dönem arşivlerini hangi formatta indirmek istersiniz?',
+        title: tx('Tüm Arşivleri İndir', 'Export All Archives'),
+        subtitle: tx('Tüm geçmiş dönem arşivlerini hangi formatta indirmek istersiniz?', 'Choose file format to export all archived period reports'),
         onSelect: (format) => {
           window.logManager.exportAllArchives(format);
-          this.showToast(isEn ? `✅ All archives downloaded as .${format.toUpperCase()}` : `✅ Tüm arşivler .${format.toUpperCase()} formatında indirildi.`);
+          this.showToast(tx('✅ Tüm arşivler .{p0} formatında indirildi.', '✅ All archives downloaded as .{p0}', { p0: format.toUpperCase() }));
         }
       });
     };
@@ -3056,15 +3043,15 @@ class AppController {
       container.innerHTML = `
         <div class="empty-state" style="padding:16px;">
           <span class="empty-icon">📦</span>
-          <p style="font-weight:700;">${isEn ? 'No archived batches yet.' : 'Henüz arşivlenmiş dönem kaydı bulunmuyor.'}</p>
-          <small>${isEn ? 'When you deduct stock and complete reports, archives are saved here.' : 'Tüketim raporunu onaylayıp stoktan düştüğünüzde dönemler burada saklanır.'}</small>
+          <p style="font-weight:700;">${tx('Henüz arşivlenmiş dönem kaydı bulunmuyor.', 'No archived batches yet.')}</p>
+          <small>${tx('Tüketim raporunu onaylayıp stoktan düştüğünüzde dönemler burada saklanır.', 'When you deduct stock and complete reports, archives are saved here.')}</small>
         </div>
       `;
     } else {
       if (topActions) {
         topActions.style.display = 'flex';
         if (countSummary) {
-          countSummary.textContent = isEn ? `${archived.length} Archived Period(s)` : `${archived.length} Arşivlenmiş Dönem`;
+          countSummary.textContent = tx('{p0} Arşivlenmiş Dönem', '{p0} Archived Period(s)', { p0: archived.length });
         }
       }
       if (exportAllFooterBtn) exportAllFooterBtn.style.display = 'inline-flex';
@@ -3080,21 +3067,21 @@ class AppController {
           <div class="archive-batch-header">
             <div>
               <div class="archive-batch-title">🗓️ ${batch.dateStr}</div>
-              <small style="font-size:0.75rem; color:var(--text-muted);">${batch.logsCount || (batch.logs || []).length} ${isEn ? 'Receipts Processed' : 'Adisyon İşlendi'}</small>
+              <small style="font-size:0.75rem; color:var(--text-muted);">${batch.logsCount || (batch.logs || []).length} ${tx('Adisyon İşlendi', 'Receipts Processed')}</small>
             </div>
             <div>
               <strong class="text-mono" style="color:var(--primary); font-size:0.95rem;">${window.i18n ? window.i18n.formatMoney(batch.totalRevenue) : parseFloat(batch.totalRevenue || 0).toFixed(2) + ' TL'}</strong>
             </div>
           </div>
           <div style="font-size:0.75rem; color:var(--text-muted); margin-top:6px; line-height:1.4;">
-            <strong>${isEn ? 'Deducted Medicines:' : 'Düşülen İlaçlar:'}</strong> 
-            ${(batch.consumptions || []).map(c => `${c.totalQty}x ${escHtml(c.name)}`).join(', ') || (isEn ? 'No item details' : 'Kalem detayı yok')}
+            <strong>${tx('Düşülen İlaçlar:', 'Deducted Medicines:')}</strong> 
+            ${(batch.consumptions || []).map(c => `${c.totalQty}x ${escHtml(c.name)}`).join(', ') || (tx('Kalem detayı yok', 'No item details'))}
           </div>
           <div class="archive-batch-footer" style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; padding-top:8px; border-top:1px dashed var(--glass-border-subtle);">
             <span style="font-size:0.72rem; color:var(--text-muted); font-family:var(--font-mono);">${batch.batchId || ''}</span>
             <div style="display:flex; gap:6px;">
               <button type="button" class="btn btn-outline-primary btn-xs download-batch-btn" data-batch-idx="${idx}" style="font-weight:700; padding:4px 10px;">
-                <span>📥</span> <span>${isEn ? 'Export Period' : 'Dönemi İndir'}</span>
+                <span>📥</span> <span>${tx('Dönemi İndir', 'Export Period')}</span>
               </button>
             </div>
           </div>
@@ -3111,11 +3098,11 @@ class AppController {
           if (!targetBatch) return;
 
           this.promptExportFormat({
-            title: isEn ? `Export Period (${targetBatch.dateStr})` : `Dönem Raporunu İndir (${targetBatch.dateStr})`,
-            subtitle: isEn ? 'Select file format to download this archived period' : 'Bu arşivlenmiş dönemi hangi formatta indirmek istersiniz?',
+            title: tx('Dönem Raporunu İndir ({p0})', 'Export Period ({p0})', { p0: targetBatch.dateStr }),
+            subtitle: tx('Bu arşivlenmiş dönemi hangi formatta indirmek istersiniz?', 'Select file format to download this archived period'),
             onSelect: (format) => {
               window.logManager.exportBatch(targetBatch, format);
-              this.showToast(isEn ? `✅ Period report downloaded as .${format.toUpperCase()}` : `✅ Dönem raporu .${format.toUpperCase()} formatında indirildi.`);
+              this.showToast(tx('✅ Dönem raporu .{p0} formatında indirildi.', '✅ Period report downloaded as .{p0}', { p0: format.toUpperCase() }));
             }
           });
         });
@@ -3138,18 +3125,18 @@ window.onRewardedAdSuccess = function(actionType) {
     const input = document.getElementById('stockTabSheetsUrlInput') || document.getElementById('settingSheetsUrl');
     const url = (input ? input.value.trim() : '') || localStorage.getItem('vetassist_sheets_url_v2');
     if (url && window.stockManager) {
-      if (window.app) window.app.showToast('🔄 Reklam tamamlandı, Google Sheets senkronizasyonu yapılıyor...');
+      if (window.app) window.app.showToast(tx('🔄 Reklam tamamlandı, Google Sheets senkronizasyonu yapılıyor...', '🔄 Ad finished, syncing with Google Sheets...'));
       window.stockManager.syncGoogleSheets(url)
         .then(count => {
-          if (window.app) window.app.showToast(window.app.stockImportSummary(`✅ ${count} ürün başarıyla güncellendi!`), 6000);
+          if (window.app) window.app.showToast(window.app.stockImportSummary(tx('✅ {p0} ürün başarıyla güncellendi.', '✅ {p0} products updated successfully.', { p0: count })), 6000);
         })
         .catch(err => {
-          alert('Senkronizasyon Hatası: ' + err.message);
+          alert(tx('Senkronizasyon Hatası: ', 'Sync Error: ') + err.message);
         });
     }
   } else if (actionType === 'support_developer') {
     if (window.app) {
-      window.app.showToast('🎉 Harikasınız! Desteğiniz için yürekten teşekkür ederiz.');
+      window.app.showToast(tx('🎉 Harikasınız! Desteğiniz için yürekten teşekkür ederiz.', '🎉 You\'re awesome! Thank you so much for your support.'));
     }
   } else if (actionType === 'export_stock_csv') {
     if (window.stockManager) {
@@ -3159,7 +3146,7 @@ window.onRewardedAdSuccess = function(actionType) {
   } else if (actionType === 'export_logs_csv') {
     if (window.logManager) {
       window.logManager.exportCsv();
-      if (window.app) window.app.showToast('✅ Satış kayıtları CSV olarak indirildi.');
+      if (window.app) window.app.showToast(tx('✅ Satış kayıtları CSV olarak indirildi.', '✅ Sales records downloaded as CSV.'));
     }
   }
 };

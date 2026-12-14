@@ -159,7 +159,7 @@ class ParameterManager {
       visibility: paramData.visibility || 'separate',
       isSystem: false,
       removable: true,
-      description: paramData.description || 'Özel tanımlı maliyet kalemi'
+      description: paramData.description || tx('Özel tanımlı maliyet kalemi', 'Custom cost item')
     };
     this.parameters.push(newParam);
     this.saveParameters();
@@ -241,7 +241,7 @@ class ParameterManager {
         continue;
       }
 
-      const paramDisplayName = isEn && param.name_en ? param.name_en : param.name;
+      const paramDisplayName = param.name_en ? tx(param.name, param.name_en) : param.name;
 
       if (param.visibility === 'masked') {
         maskedTotal += amount;
@@ -249,7 +249,7 @@ class ParameterManager {
       } else {
         visibleItems.push({
           id: param.id,
-          name: param.id === 'distance_rate' ? (isEn ? `Travel Fee (${distanceKm} km)` : `Ulaşım Bedeli (${distanceKm} km)`) : paramDisplayName,
+          name: param.id === 'distance_rate' ? (tx('Ulaşım Bedeli ({p0} km)', 'Travel Fee ({p0} km)', { p0: distanceKm })) : paramDisplayName,
           qty: param.id === 'distance_rate' ? `${distanceKm} km` : '1',
           unitPrice: amount,
           total: amount
@@ -261,7 +261,7 @@ class ParameterManager {
     if (maskedTotal > 0) {
       visibleItems.push({
         id: 'masked_other_expenses',
-        name: isEn ? 'Other Service Expenses' : 'Diğer Hizmet Giderleri',
+        name: tx('Diğer Hizmet Giderleri', 'Other Service Expenses'),
         qty: '1',
         unitPrice: maskedTotal,
         total: maskedTotal,
@@ -301,20 +301,20 @@ class ParameterManager {
       const isProfitMargin = param.id === 'profit_margin';
       const isClinicFee = param.id === 'clinic_fixed_fee';
 
-      const paramTitle = isEn && param.name_en ? param.name_en : param.name;
-      const paramDesc = isEn && param.description_en ? param.description_en : (param.description || '');
+      const paramTitle = param.name_en ? tx(param.name, param.name_en) : param.name;
+      const paramDesc = param.description_en ? tx(param.description || '', param.description_en) : (param.description || '');
 
       let typeDesc = 'Sabit Tutar';
-      if (param.type === 'percent') typeDesc = isEn ? 'Percentage' : 'Yüzde Oranı';
-      else if (param.type === 'multiplier') typeDesc = isEn ? 'Multiplier' : 'Birim Çarpan';
-      else typeDesc = isEn ? 'Fixed Amount' : 'Sabit Tutar';
+      if (param.type === 'percent') typeDesc = tx('Yüzde Oranı', 'Percentage');
+      else if (param.type === 'multiplier') typeDesc = tx('Birim Çarpan', 'Multiplier');
+      else typeDesc = tx('Sabit Tutar', 'Fixed Amount');
 
       card.innerHTML = `
         <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
           <div>
             <strong style="font-size:0.9rem; color:var(--text-main);">
               ${paramTitle}
-              ${isClinicFee && this.distributeFixedExpense ? `<span style="font-size:0.7rem; background:var(--primary-bg); color:var(--primary); padding:2px 6px; border-radius:10px; margin-left:4px;">✨ ${isEn ? 'Distributing' : 'Dağıtımda'}</span>` : ''}
+              ${isClinicFee && this.distributeFixedExpense ? `<span style="font-size:0.7rem; background:var(--primary-bg); color:var(--primary); padding:2px 6px; border-radius:10px; margin-left:4px;">✨ ${tx('Dağıtımda', 'Distributing')}</span>` : ''}
             </strong>
             <p class="section-desc" style="font-size:0.75rem; margin-top:2px;">${paramDesc}</p>
           </div>
@@ -335,8 +335,8 @@ class ParameterManager {
           </div>
           ${!isProfitMargin ? `
             <select class="form-select param-vis-select" data-id="${param.id}" style="max-width:170px; min-height:38px; padding:4px 8px; font-size:0.75rem;">
-              <option value="separate" ${param.visibility === 'separate' ? 'selected' : ''}>👁️ ${isEn ? 'Separate Line' : 'Ayrı Satır'}</option>
-              <option value="masked" ${param.visibility === 'masked' ? 'selected' : ''}>🔒 ${isEn ? 'Group under "Other"' : 'Diğer Giderlerde Gizle'}</option>
+              <option value="separate" ${param.visibility === 'separate' ? 'selected' : ''}>👁️ ${tx('Ayrı Satır', 'Separate Line')}</option>
+              <option value="masked" ${param.visibility === 'masked' ? 'selected' : ''}>🔒 ${tx('Diğer Giderlerde Gizle', 'Group under "Other"')}</option>
             </select>
           ` : ''}
         </div>
@@ -381,7 +381,7 @@ class ParameterManager {
       btn.addEventListener('click', (e) => {
         const id = btn.getAttribute('data-id');
         const isEn = window.i18n && window.i18n.getLanguage() === 'en';
-        if (confirm(isEn ? 'Delete parameter?' : 'Bu parametreyi silmek istediğinize emin misiniz?')) {
+        if (confirm(tx('Bu parametreyi silmek istediğinize emin misiniz?', 'Delete parameter?'))) {
           this.deleteParameter(id);
           this.renderUI();
         }

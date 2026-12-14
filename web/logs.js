@@ -107,8 +107,8 @@ class LogManager {
       timestamp: Date.now(),
       dateStr: dateStr,
       mode: entryData.mode || 'treatment', // 'treatment' | 'quote'
-      modeLabel: entryData.mode === 'treatment' ? (isEn ? 'Treatment' : 'Tedavi') : (isEn ? 'Quote' : 'Teklif'),
-      customer: (entryData.customer || '').trim() || (isEn ? 'General Client' : 'Genel Müşteri'),
+      modeLabel: entryData.mode === 'treatment' ? (tx('Tedavi', 'Treatment')) : (tx('Teklif', 'Quote')),
+      customer: (entryData.customer || '').trim() || (tx('Genel Müşteri', 'General Client')),
       items: entryData.items || [],
       allItems: entryData.allItems || [],
       itemsSummary: entryData.itemsSummary || '',
@@ -347,7 +347,7 @@ class LogManager {
         });
         if (res.ok) {
           if (window.app) {
-            window.app.showToast(isEn ? '✅ Google Sheet updated (Stock deducted & History logged)!' : '✅ Google Sheets güncellendi (Stok düşüldü ve Geçmişe eklendi)!');
+            window.app.showToast(tx('✅ Google Sheets güncellendi (Stok düşüldü ve Geçmişe eklendi)!', '✅ Google Sheet updated (Stock deducted & History logged)!'));
           }
           return;
         }
@@ -364,12 +364,12 @@ class LogManager {
       });
 
       if (window.app) {
-        window.app.showToast(isEn ? '✅ Google Sheet sync request sent!' : '✅ Google Sheets güncelleme isteği iletildi!');
+        window.app.showToast(tx('✅ Google Sheets güncelleme isteği iletildi!', '✅ Google Sheet sync request sent!'));
       }
     } catch (err) {
       console.error('Google Sheets otomatik yazma hatası:', err);
       if (window.app) {
-        window.app.showToast(isEn ? '⚠️ Could not update Google Sheet online.' : '⚠️ Google Sheets online güncellenemedi.');
+        window.app.showToast(tx('⚠️ Google Sheets online güncellenemedi.', '⚠️ Could not update Google Sheet online.'));
       }
     }
   }
@@ -381,12 +381,12 @@ class LogManager {
     const isEn = window.i18n && window.i18n.getLanguage() === 'en';
     const consumptions = customConsumptions || this.getPendingConsumptions();
 
-    let text = isEn ? "=== VETASSIST PERIOD CONSUMPTION REPORT ===\n" : "=== VETASSIST DÖNEM TÜKETİM VE ADİSYON RAPORU ===\n";
-    text += (isEn ? "Report Date:\t" : "Rapor Tarihi:\t") + new Date().toLocaleString() + "\n\n";
+    let text = tx('=== VETASSIST DÖNEM TÜKETİM VE ADİSYON RAPORU ===\n', '=== VETASSIST PERIOD CONSUMPTION REPORT ===\n');
+    text += (tx('Rapor Tarihi:\\t', 'Report Date:\\t')) + new Date().toLocaleString() + "\n\n";
 
     // Bölüm 1: Tüketilen İlaç & Sarf Malzeme Özeti
-    text += isEn ? "[1] MEDICINE & SUPPLY CONSUMPTION SUMMARY\n" : "[1] İLAÇ VE SARF MALZEME TÜKETİM ÖZETİ\n";
-    text += isEn ? "Item_Name\tCategory\tConsumed_Qty\tInitial_Stock\tProjected_Remaining\n" : "Urun_Adi\tKategori\tTuketilen_Miktar\tMevcut_Stok\tKalan_Stok\n";
+    text += tx('[1] İLAÇ VE SARF MALZEME TÜKETİM ÖZETİ\n', '[1] MEDICINE & SUPPLY CONSUMPTION SUMMARY\n');
+    text += tx('Urun_Adi\\tKategori\\tTuketilen_Miktar\\tMevcut_Stok\\tKalan_Stok\n', 'Item_Name\\tCategory\\tConsumed_Qty\\tInitial_Stock\\tProjected_Remaining\n');
 
     consumptions.forEach(c => {
       text += `${c.name}\t${c.category || 'Genel'}\t${c.totalQty}\t${c.currentStock}\t${c.currentStock - c.totalQty}\n`;
@@ -395,12 +395,12 @@ class LogManager {
     text += "\n";
 
     // Bölüm 2: Adisyon İşlem Dökümü
-    text += isEn ? "[2] DETAILED SALES & RECEIPTS\n" : "[2] DETAYLI ADİSYON İŞLEMLERİ\n";
-    text += isEn ? "Date_Time\tType\tCustomer_Name\tItems_Summary\tSubTotal\tVAT\tGrand_Total\n" : "Tarih_Saat\tIslem_Tipi\tMusteri_Adi\tUygulanan_Kalemler\tAra_Toplam\tKDV\tGenel_Toplam\n";
+    text += tx('[2] DETAYLI ADİSYON İŞLEMLERİ\n', '[2] DETAILED SALES & RECEIPTS\n');
+    text += tx('Tarih_Saat\\tIslem_Tipi\\tMusteri_Adi\\tUygulanan_Kalemler\\tAra_Toplam\\tKDV\\tGenel_Toplam\n', 'Date_Time\\tType\\tCustomer_Name\\tItems_Summary\\tSubTotal\\tVAT\\tGrand_Total\n');
 
     this.logs.forEach(l => {
-      const typeStr = l.mode === 'treatment' ? (isEn ? 'Treatment' : 'Tedavi') : (isEn ? 'Quote' : 'Teklif');
-      const kdvStr = l.isVatEnabled ? `${l.vatAmount.toFixed(2)} (${l.vatRate}%)` : (isEn ? 'No VAT' : 'KDV Yok');
+      const typeStr = l.mode === 'treatment' ? (tx('Tedavi', 'Treatment')) : (tx('Teklif', 'Quote'));
+      const kdvStr = l.isVatEnabled ? `${l.vatAmount.toFixed(2)} (${l.vatRate}%)` : (tx('KDV Yok', 'No VAT'));
       text += `${l.dateStr}\t${typeStr}\t${l.customer}\t${l.itemsSummary}\t${l.subTotal.toFixed(2)}\t${kdvStr}\t${l.grandTotal.toFixed(2)}\n`;
     });
 
@@ -442,28 +442,28 @@ class LogManager {
 
     if (format === 'txt') {
       let txt = "============================================================\n";
-      txt += isEn ? " VETASSIST ARCHIVED PERIOD REPORT\n" : " VETASSIST ARSIVLENMIS DONEM RAPORU\n";
+      txt += tx(' VETASSIST ARSIVLENMIS DONEM RAPORU\n', ' VETASSIST ARCHIVED PERIOD REPORT\n');
       txt += "============================================================\n";
-      txt += (isEn ? "Period Date       : " : "Donem Tarihi      : ") + (batch.dateStr || '-') + "\n";
-      txt += (isEn ? "Processed Receipts: " : "Islenen Adisyon   : ") + (batch.logsCount || (batch.logs || []).length) + "\n";
-      txt += (isEn ? "Total Revenue     : " : "Toplam Ciro       : ") + (window.i18n ? window.i18n.formatMoney(batch.totalRevenue) : (batch.totalRevenue || 0) + " TL") + "\n";
+      txt += (tx('Donem Tarihi      : ', 'Period Date       : ')) + (batch.dateStr || '-') + "\n";
+      txt += (tx('Islenen Adisyon   : ', 'Processed Receipts: ')) + (batch.logsCount || (batch.logs || []).length) + "\n";
+      txt += (tx('Toplam Ciro       : ', 'Total Revenue     : ')) + (window.i18n ? window.i18n.formatMoney(batch.totalRevenue) : (batch.totalRevenue || 0) + " TL") + "\n";
       txt += "============================================================\n\n";
 
-      txt += isEn ? "[1] DEDUCTED MEDICINES & SUPPLIES SUMMARY:\n" : "[1] DUSULEN ILAC VE SARF MALZEME OZETI:\n";
+      txt += tx('[1] DUSULEN ILAC VE SARF MALZEME OZETI:\n', '[1] DEDUCTED MEDICINES & SUPPLIES SUMMARY:\n');
       txt += "------------------------------------------------------------\n";
       (batch.consumptions || []).forEach((c, idx) => {
         txt += `${idx + 1}. ${(c.name || '').padEnd(30, ' ')} : ${c.totalQty} adet | Kategori: ${c.category || 'Genel'}\n`;
       });
       if (!batch.consumptions || batch.consumptions.length === 0) {
-        txt += isEn ? "   (No item consumption recorded)\n" : "   (Ilac tuketim kaydi bulunmuyor)\n";
+        txt += tx('   (Ilac tuketim kaydi bulunmuyor)\n', '   (No item consumption recorded)\n');
       }
 
       txt += "\n";
-      txt += isEn ? "[2] DETAILED RECEIPTS & TRANSACTIONS:\n" : "[2] DETAYLI ADISYON VE ISLEM KAYITLARI:\n";
+      txt += tx('[2] DETAYLI ADISYON VE ISLEM KAYITLARI:\n', '[2] DETAILED RECEIPTS & TRANSACTIONS:\n');
       txt += "------------------------------------------------------------\n";
       (batch.logs || []).forEach((l, idx) => {
-        const typeStr = l.mode === 'treatment' ? (isEn ? 'Treatment' : 'Tedavi') : (isEn ? 'Quote' : 'Teklif');
-        txt += `#${idx + 1} [${l.dateStr}] - ${l.customer || (isEn ? 'Anonymous' : 'Musteri Belirtilmedi')} (${typeStr})\n`;
+        const typeStr = l.mode === 'treatment' ? (tx('Tedavi', 'Treatment')) : (tx('Teklif', 'Quote'));
+        txt += `#${idx + 1} [${l.dateStr}] - ${l.customer || (tx('Musteri Belirtilmedi', 'Anonymous'))} (${typeStr})\n`;
         txt += `   Kalemler: ${l.itemsSummary || '-'}\n`;
         txt += `   Tutar   : ${l.grandTotal} TL\n`;
         txt += "------------------------------------------------------------\n";
@@ -474,11 +474,11 @@ class LogManager {
     }
 
     // Default: CSV
-    let csv = isEn ? 'VETASSIST ARCHIVED PERIOD REPORT\n\n' : 'VETASSIST ARSIVLENMIS DONEM RAPORU\n\n';
-    csv += (isEn ? 'Period_Date,' : 'Donem_Tarihi,') + `"${batch.dateStr || ''}"\n`;
-    csv += (isEn ? 'Total_Revenue,' : 'Toplam_Ciro,') + `${batch.totalRevenue || 0}\n\n`;
+    let csv = tx('VETASSIST ARSIVLENMIS DONEM RAPORU\n\n', 'VETASSIST ARCHIVED PERIOD REPORT\n\n');
+    csv += (tx('Donem_Tarihi,', 'Period_Date,')) + `"${batch.dateStr || ''}"\n`;
+    csv += (tx('Toplam_Ciro,', 'Total_Revenue,')) + `${batch.totalRevenue || 0}\n\n`;
 
-    csv += isEn ? '--- CONSUMPTIONS ---\nItem_Name,Category,Consumed_Qty,Initial_Stock,Remaining_Stock\n' : '--- DUSULEN ILACLAR ---\nUrun_Adi,Kategori,Tuketilen_Miktar,Mevcut_Stok,Kalan_Stok\n';
+    csv += tx('--- DUSULEN ILACLAR ---\nUrun_Adi,Kategori,Tuketilen_Miktar,Mevcut_Stok,Kalan_Stok\n', '--- CONSUMPTIONS ---\nItem_Name,Category,Consumed_Qty,Initial_Stock,Remaining_Stock\n');
     (batch.consumptions || []).forEach(c => {
       csv += `"${(c.name || '').replace(/"/g, '""')}","${c.category || 'Genel'}",${c.totalQty},${c.currentStock || 0},${(c.currentStock || 0) - c.totalQty}\n`;
     });
@@ -487,7 +487,7 @@ class LogManager {
     (batch.logs || []).forEach(log => {
       const itemsEscaped = `"${(log.itemsSummary || '').replace(/"/g, '""')}"`;
       const custEscaped = `"${(log.customer || '').replace(/"/g, '""')}"`;
-      const typeStr = log.mode === 'treatment' ? (isEn ? 'Applied Treatment' : 'Uygulanan Tedavi') : (isEn ? 'Price Quote' : 'Fiyat Teklifi');
+      const typeStr = log.mode === 'treatment' ? (tx('Uygulanan Tedavi', 'Applied Treatment')) : (tx('Fiyat Teklifi', 'Price Quote'));
       const kdvStr = log.isVatEnabled ? `${log.vatAmount} TL (%${log.vatRate})` : 'KDV Yok';
       csv += `"${log.dateStr}","${typeStr}",${custEscaped},${itemsEscaped},${log.subTotal},"${kdvStr}",${log.grandTotal},"Stoktan Dusuldu"\n`;
     });
@@ -502,7 +502,7 @@ class LogManager {
     const isEn = window.i18n && window.i18n.getLanguage() === 'en';
     const archived = this.archivedLogs || [];
     if (archived.length === 0) {
-      alert(isEn ? 'No archives to export.' : 'Dışa aktarılacak geçmiş arşiv bulunmuyor.');
+      alert(tx('Dışa aktarılacak geçmiş arşiv bulunmuyor.', 'No archives to export.'));
       return;
     }
 
@@ -516,7 +516,7 @@ class LogManager {
 
     if (format === 'txt') {
       let txt = "============================================================\n";
-      txt += isEn ? " VETASSIST ALL ARCHIVED PERIODS REPORT\n" : " VETASSIST TUM ARSIVLENMIS DONEMLER RAPORU\n";
+      txt += tx(' VETASSIST TUM ARSIVLENMIS DONEMLER RAPORU\n', ' VETASSIST ALL ARCHIVED PERIODS REPORT\n');
       txt += "============================================================\n\n";
 
       archived.forEach((batch, bIdx) => {
@@ -531,13 +531,13 @@ class LogManager {
     }
 
     // Default: CSV
-    let csv = isEn ? 'VETASSIST ALL ARCHIVES\n\n' : 'VETASSIST TUM DONEM ARSIVLERI\n\n';
+    let csv = tx('VETASSIST TUM DONEM ARSIVLERI\n\n', 'VETASSIST ALL ARCHIVES\n\n');
     csv += 'Donem_Tarihi,Adisyon_Tarih_Saat,Islem_Tipi,Musteri_Detay,Satilan_Kalemler,Ara_Toplam,KDV,Genel_Toplam\n';
     archived.forEach(batch => {
       (batch.logs || []).forEach(log => {
         const itemsEscaped = `"${(log.itemsSummary || '').replace(/"/g, '""')}"`;
         const custEscaped = `"${(log.customer || '').replace(/"/g, '""')}"`;
-        const typeStr = log.mode === 'treatment' ? (isEn ? 'Treatment' : 'Tedavi') : (isEn ? 'Quote' : 'Teklif');
+        const typeStr = log.mode === 'treatment' ? (tx('Tedavi', 'Treatment')) : (tx('Teklif', 'Quote'));
         const kdvStr = log.isVatEnabled ? `${log.vatAmount} TL (%${log.vatRate})` : 'KDV Yok';
         csv += `"${batch.dateStr}","${log.dateStr}","${typeStr}",${custEscaped},${itemsEscaped},${log.subTotal},"${kdvStr}",${log.grandTotal}\n`;
       });
@@ -566,16 +566,16 @@ class LogManager {
 
     if (format === 'txt') {
       let txt = "============================================================\n";
-      txt += isEn ? " VETASSIST CURRENT PERIOD REPORT\n" : " VETASSIST AKTIF DONEM RAPORU\n";
+      txt += tx(' VETASSIST AKTIF DONEM RAPORU\n', ' VETASSIST CURRENT PERIOD REPORT\n');
       txt += "============================================================\n";
-      txt += (isEn ? "Date: " : "Tarih: ") + new Date().toLocaleString() + "\n\n";
+      txt += (tx('Tarih: ', 'Date: ')) + new Date().toLocaleString() + "\n\n";
 
-      txt += isEn ? "[1] CONSUMPTION SUMMARY:\n" : "[1] TUKETIM OZETI:\n";
+      txt += tx('[1] TUKETIM OZETI:\n', '[1] CONSUMPTION SUMMARY:\n');
       consumptions.forEach(c => {
         txt += `• ${(c.name || '').padEnd(28, ' ')} : ${c.totalQty} adet\n`;
       });
 
-      txt += "\n" + (isEn ? "[2] SALES DETAILS:\n" : "[2] ADISYON DETAYLARI:\n");
+      txt += "\n" + (tx('[2] ADISYON DETAYLARI:\n', '[2] SALES DETAILS:\n'));
       this.logs.forEach((l, i) => {
         txt += `#${i + 1} ${l.dateStr} | ${l.customer} | ${l.itemsSummary} | ${l.grandTotal} TL\n`;
       });
@@ -595,10 +595,10 @@ class LogManager {
     const isEn = window.i18n && window.i18n.getLanguage() === 'en';
     const consumptions = customConsumptions || this.getPendingConsumptions();
 
-    let csv = isEn ? 'VETASSIST PERIOD CONSUMPTION & SALES REPORT\n\n' : 'VETASSIST DONEM TUKETIM VE ADISYON RAPORU\n\n';
+    let csv = tx('VETASSIST DONEM TUKETIM VE ADISYON RAPORU\n\n', 'VETASSIST PERIOD CONSUMPTION & SALES REPORT\n\n');
     
     // 1. Tüketimler Tablosu
-    csv += isEn ? '--- CONSUMPTION SUMMARY ---\nItem_Name,Category,Consumed_Qty,Current_Stock,Remaining_Stock\n' : '--- ILAC VE SARF TUKETIM OZETI ---\nUrun_Adi,Kategori,Tuketilen_Miktar,Mevcut_Stok,Kalan_Stok\n';
+    csv += tx('--- ILAC VE SARF TUKETIM OZETI ---\nUrun_Adi,Kategori,Tuketilen_Miktar,Mevcut_Stok,Kalan_Stok\n', '--- CONSUMPTION SUMMARY ---\nItem_Name,Category,Consumed_Qty,Current_Stock,Remaining_Stock\n');
     consumptions.forEach(c => {
       csv += `"${(c.name || '').replace(/"/g, '""')}","${c.category || 'Genel'}",${c.totalQty},${c.currentStock},${c.currentStock - c.totalQty}\n`;
     });
@@ -606,21 +606,19 @@ class LogManager {
     csv += '\n\n';
 
     // 2. Adisyonlar Tablosu
-    csv += isEn 
-      ? '--- DETAILED TRANSACTIONS ---\nDate_Time,Transaction_Type,Customer_Name,Items_Summary,SubTotal,VAT,Grand_Total,Status\n'
-      : '--- DETAYLI ADISYON LISTESI ---\nTarih_Saat,Islem_Tipi,Musteri_Detay,Satilan_Kalemler,Ara_Toplam,KDV,Genel_Toplam,Durum\n';
+    csv += tx('--- DETAYLI ADISYON LISTESI ---\nTarih_Saat,Islem_Tipi,Musteri_Detay,Satilan_Kalemler,Ara_Toplam,KDV,Genel_Toplam,Durum\n', '--- DETAILED TRANSACTIONS ---\nDate_Time,Transaction_Type,Customer_Name,Items_Summary,SubTotal,VAT,Grand_Total,Status\n');
     
     this.logs.forEach(log => {
       const itemsEscaped = `"${(log.itemsSummary || '').replace(/"/g, '""')}"`;
       const custEscaped = `"${(log.customer || '').replace(/"/g, '""')}"`;
-      const typeStr = log.mode === 'treatment' ? (isEn ? 'Applied Treatment' : 'Uygulanan Tedavi') : (isEn ? 'Price Quote' : 'Fiyat Teklifi');
-      const statusStr = log.stockDeducted ? (isEn ? 'Deducted & Archived' : 'Stoktan Düşüldü') : (isEn ? 'Pending Deduction' : 'Bekliyor');
-      const kdvStr = log.isVatEnabled ? `${log.vatAmount.toFixed(2)} TL (%${log.vatRate})` : (isEn ? 'No VAT' : 'KDV Yok');
+      const typeStr = log.mode === 'treatment' ? (tx('Uygulanan Tedavi', 'Applied Treatment')) : (tx('Fiyat Teklifi', 'Price Quote'));
+      const statusStr = log.stockDeducted ? (tx('Stoktan Düşüldü', 'Deducted & Archived')) : (tx('Bekliyor', 'Pending Deduction'));
+      const kdvStr = log.isVatEnabled ? `${log.vatAmount.toFixed(2)} TL (%${log.vatRate})` : (tx('KDV Yok', 'No VAT'));
 
       csv += `"${log.dateStr}","${typeStr}",${custEscaped},${itemsEscaped},${log.subTotal.toFixed(2)},"${kdvStr}",${log.grandTotal.toFixed(2)},"${statusStr}"\n`;
     });
 
-    this.downloadFile("\uFEFF" + csv, `VetAssist_${isEn ? 'Period_Report' : 'Donem_Raporu'}_${new Date().toISOString().slice(0, 10)}.csv`, 'text/csv;charset=utf-8;');
+    this.downloadFile("\uFEFF" + csv, `VetAssist_${tx('Donem_Raporu', 'Period_Report')}_${new Date().toISOString().slice(0, 10)}.csv`, 'text/csv;charset=utf-8;');
   }
 
   getFilteredLogs() {
@@ -673,7 +671,7 @@ class LogManager {
           quote: quoteCount
         });
       } else {
-        kpiTotalLogsEl.textContent = `${this.logs.length} İşlem (${treatmentCount} Tedavi / ${quoteCount} Teklif)`;
+        kpiTotalLogsEl.textContent = tx('{p0} İşlem ({p1} Tedavi / {p2} Teklif)', '{p0} Transactions ({p1} Treatment / {p2} Quote)', { p0: this.logs.length, p1: treatmentCount, p2: quoteCount });
       }
     }
 
@@ -713,7 +711,7 @@ class LogManager {
           <span class="empty-icon">📜</span>
           <p>${window.i18n ? window.i18n.t('logs_empty_title') : 'Henüz bekleyen satış veya fiyat teklifi bulunmuyor.'}</p>
           <small>${window.i18n ? window.i18n.t('logs_empty_sub') : 'Adisyon oluşturduğunuzda işlemler burada toplanır ve gün sonunda topluca raporlanıp stoktan düşülür.'}</small>
-          ${hasArchive ? `<div style="margin-top:10px;"><button type="button" id="openArchiveFromEmptyBtn" class="btn btn-outline-primary btn-xs">📦 ${isEn ? 'View Past Archives' : 'Geçmiş Arşivleri Görüntüle'} (${this.archivedLogs.length})</button></div>` : ''}
+          ${hasArchive ? `<div style="margin-top:10px;"><button type="button" id="openArchiveFromEmptyBtn" class="btn btn-outline-primary btn-xs">📦 ${tx('Geçmiş Arşivleri Görüntüle', 'View Past Archives')} (${this.archivedLogs.length})</button></div>` : ''}
         </div>
       `;
       const archiveBtn = document.getElementById('openArchiveFromEmptyBtn');
@@ -738,21 +736,21 @@ class LogManager {
       }
       
       let badgeText = isTreatment 
-        ? (window.i18n ? window.i18n.t('log_treatment_badge') : (isEn ? 'Treatment' : 'Tedavi')) 
-        : (window.i18n ? window.i18n.t('log_quote_badge') : (isEn ? 'Quote' : 'Teklif'));
+        ? (window.i18n ? window.i18n.t('log_treatment_badge') : (tx('Tedavi', 'Treatment'))) 
+        : (window.i18n ? window.i18n.t('log_quote_badge') : (tx('Teklif', 'Quote')));
       if (isInsemination) {
         badgeText = 'Tohumlama';
       }
 
       let stockStatusText = isTreatment
-        ? (window.i18n ? window.i18n.t('log_status_pending') : (isEn ? '⏳ Pending Stock Deduction' : '⏳ Stok Düşümü Bekliyor'))
-        : (isEn ? 'Quote (No Stock)' : 'Teklif (Stok Etkilemez)');
+        ? (window.i18n ? window.i18n.t('log_status_pending') : (tx('⏳ Stok Düşümü Bekliyor', '⏳ Pending Stock Deduction')))
+        : (tx('Teklif (Stok Etkilemez)', 'Quote (No Stock)'));
       if (isInsemination) {
         stockStatusText = '🌾 E-Islah / Suni Tohumlama Kaydı';
       }
 
       const expenseBadge = log.distributedExpense 
-        ? `<span class="badge-masked" style="margin-left:6px;">✨ ${isEn ? 'Overhead Distributed' : 'Gider Giydirildi'}</span>` 
+        ? `<span class="badge-masked" style="margin-left:6px;">✨ ${tx('Gider Giydirildi', 'Overhead Distributed')}</span>` 
         : '';
 
       const inseminationActions = (isInsemination && log.inseminationData) ? `
@@ -789,10 +787,10 @@ class LogManager {
               <span>${log.dateStr}</span>
             </span>
             <div style="display:flex; gap:4px;">
-              <button class="btn btn-outline-secondary btn-xs edit-log-btn" data-id="${log.id}" title="${isEn ? 'Edit Customer' : 'Müşteri Adını Düzenle'}">
+              <button class="btn btn-outline-secondary btn-xs edit-log-btn" data-id="${log.id}" title="${tx('Müşteri Adını Düzenle', 'Edit Customer')}">
                 ✏️
               </button>
-              <button class="btn btn-outline-danger btn-xs delete-log-btn" data-id="${log.id}" title="${isEn ? 'Delete Record' : 'Kaydı Sil'}">
+              <button class="btn btn-outline-danger btn-xs delete-log-btn" data-id="${log.id}" title="${tx('Kaydı Sil', 'Delete Record')}">
                 <svg class="pet-svg pet-svg-xs" viewBox="0 0 32 32" fill="none"><path d="M8 10H24M12 10V7C12 6.4 12.4 6 13 6H19C19.6 6 20 6.4 20 7V10M10 10L11.5 25C11.6 25.6 12.1 26 12.7 26H19.3C19.9 26 20.4 25.6 20.5 25L22 10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </button>
             </div>
@@ -801,7 +799,7 @@ class LogManager {
 
         <div class="log-summary-content">
           <div class="log-items-text">
-            <strong>${isEn ? 'Items:' : 'Kalemler:'}</strong> ${escHtml(log.itemsSummary) || (isEn ? 'No item details' : 'Kalem detayı yok')}
+            <strong>${tx('Kalemler:', 'Items:')}</strong> ${escHtml(log.itemsSummary) || (tx('Kalem detayı yok', 'No item details'))}
           </div>
           ${inseminationActions}
         </div>
@@ -814,7 +812,7 @@ class LogManager {
             ${expenseBadge}
           </div>
           <div class="log-total-info">
-            ${log.isVatEnabled ? `<small class="text-muted">(${isEn ? 'Incl. VAT' : 'KDV Dahil'}) </small>` : ''}
+            ${log.isVatEnabled ? `<small class="text-muted">(${tx('KDV Dahil', 'Incl. VAT')}) </small>` : ''}
             <strong class="log-grand-amount text-mono">${window.i18n ? window.i18n.formatMoney(log.grandTotal) : parseFloat(log.grandTotal).toFixed(2) + ' TL'}</strong>
           </div>
         </div>
@@ -851,7 +849,7 @@ class LogManager {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
         const id = btn.getAttribute('data-id');
-        if (confirm(isEn ? 'Are you sure you want to delete this log entry?' : 'Bu işlem kaydını silmek istediğinize emin misiniz?')) {
+        if (confirm(tx('Bu işlem kaydını silmek istediğinize emin misiniz?', 'Are you sure you want to delete this log entry?'))) {
           this.deleteLog(id);
         }
       });
@@ -864,7 +862,7 @@ class LogManager {
         const id = btn.getAttribute('data-id');
         const log = this.get(id);
         if (log) {
-          const newName = prompt(isEn ? 'Enter updated client / patient name:' : 'Güncel hasta sahibi / müşteri adı:', log.customer);
+          const newName = prompt(tx('Güncel hasta sahibi / müşteri adı:', 'Enter updated client / patient name:'), log.customer);
           if (newName !== null) {
             this.updateLogCustomer(id, newName);
           }

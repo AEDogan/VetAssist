@@ -21,7 +21,7 @@ class InseminationManager {
   }
 
   isModuleEnabled() {
-    const isTr = (window.i18n && window.i18n.getLanguage() === 'tr') || (localStorage.getItem('vetassist_lang') || 'tr') === 'tr';
+    const isTr = (window.i18n ? window.i18n.getLanguage() : (localStorage.getItem('vetassist_lang') || 'en')) === 'tr';
     if (!isTr) return false;
     return localStorage.getItem(this.storageModuleKey) !== 'disabled';
   }
@@ -33,7 +33,7 @@ class InseminationManager {
     const toggleWrap = document.getElementById('wrapperSettingInseminationModule');
     const toggle = document.getElementById('settingInseminationModuleToggle');
 
-    const isTr = (window.i18n && window.i18n.getLanguage() === 'tr') || (localStorage.getItem('vetassist_lang') || 'tr') === 'tr';
+    const isTr = (window.i18n ? window.i18n.getLanguage() : (localStorage.getItem('vetassist_lang') || 'en')) === 'tr';
 
     if (toggleWrap) {
       toggleWrap.style.display = isTr ? 'block' : 'none';

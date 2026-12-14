@@ -16,7 +16,8 @@ if (process.env.VETASSIST_PROFIL) {
   app.setPath('userData', path.join(app.getPath('appData'), 'VetAssist'));
 }
 
-const WEB_KLASORU = app.isPackaged
+// Test: VETASSIST_WEB_KLASORU ile karartılmış Android varlıkları masaüstünde denenebilir.
+const WEB_KLASORU = process.env.VETASSIST_WEB_KLASORU ? path.resolve(process.env.VETASSIST_WEB_KLASORU) : app.isPackaged
   ? path.join(process.resourcesPath, 'web')
   : path.join(__dirname, '..', 'web');
 const YEDEK_KLASORU = path.join(app.getPath('userData'), 'yedek');

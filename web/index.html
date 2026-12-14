@@ -17,8 +17,8 @@
   <script>
     try {
       if (localStorage.getItem('vetassist_theme') === 'dark') document.documentElement.classList.add('theme-dark');
-      // Varsayilan tema sade tema: sadece ozellikle 'classic' secildiyse eklenmez
-      if (localStorage.getItem('vetassist_theme_style') !== 'classic') document.documentElement.classList.add('theme-style-ios');
+      /* Tek tema: acik modda sade (iOS) gorunum, koyu modda klasik koyu */
+      else document.documentElement.classList.add('theme-style-ios');
     } catch(e) {}
   </script>
 </head>
@@ -432,7 +432,7 @@
         <div class="presets-container">
           <div class="presets-header">
             <span class="presets-title" data-i18n="presets_title">⚡ Hızlı Protokoller & Çantam:</span>
-            <button type="button" id="openPresetModalHeaderBtn" class="btn-xs btn-outline-secondary" style="border-radius:var(--radius-full); font-weight:700; display:flex; align-items:center; gap:4px;" title="Yeni Hazır Set Oluştur">
+            <button data-i18n-title="ui_060" type="button" id="openPresetModalHeaderBtn" class="btn-xs btn-outline-secondary" style="border-radius:var(--radius-full); font-weight:700; display:flex; align-items:center; gap:4px;" title="Yeni Hazır Set Oluştur">
               <span>➕</span> <span data-i18n="btn_new_preset_short">Yeni Set Ekle</span>
             </button>
           </div>
@@ -440,20 +440,20 @@
             <div id="presetsScrollRow" class="presets-scroll-row">
               <!-- Rendered by app.js -->
             </div>
-            <div class="scroll-arrow-hint" id="presetsScrollArrow" title="Sağa Kaydır">›</div>
+            <div data-i18n-title="ui_061" class="scroll-arrow-hint" id="presetsScrollArrow" title="Sağa Kaydır">›</div>
           </div>
         </div>
 
         <!-- Masaüstü: stoktan tek tıkla ekleme paneli (yalnız geniş ekranda görünür) -->
         <div class="glass-card desk-quickpick" id="deskQuickPick">
           <div class="card-title-row desk-quickpick-head">
-            <h2 class="section-title">Stoktan Hızlı Ekle</h2>
+            <h2 data-i18n="ui_001" class="section-title">Stoktan Hızlı Ekle</h2>
             <span class="desk-quickpick-count" id="deskQuickPickCount"></span>
           </div>
           <div class="desk-quickpick-tools">
             <div class="search-input-group">
               <span class="search-icon">🔍</span>
-              <input type="text" id="deskQuickPickSearch" class="form-input" placeholder="Stokta ara (isim, kategori)..." autocomplete="off">
+              <input data-i18n-placeholder="ui_062" type="text" id="deskQuickPickSearch" class="form-input" placeholder="Stokta ara (isim, kategori)..." autocomplete="off">
             </div>
             <div class="desk-quickpick-cats" id="deskQuickPickCats"></div>
           </div>
@@ -536,7 +536,7 @@
         <!-- Distributed Expense Notice (If enabled in settings) -->
         <div id="distributedExpenseNotice" class="mode-hint-compact" style="display:none; background: var(--primary-bg); color: var(--primary-text); border: 1px solid var(--glass-border-active);">
           <span class="info-icon">💡</span>
-          <span id="distNoticeContent">Sabit Klinik Bedeli ilaç kalemlerine orantılı dağıtıldı.</span>
+          <span id="distNoticeContent"></span>
         </div>
 
         <!-- Grand Total & Action Card -->
@@ -640,7 +640,7 @@
               <span class="kpi-label" data-i18n="kpi_critical_items">Kritik Stok Uyarısı</span>
             </div>
           </div>
-          <div class="kpi-card kpi-card-expiring" id="kpiExpiringCard" role="button" tabindex="0" title="SKT'si 60 gün içinde dolacak ürünleri göster">
+          <div data-i18n-title="ui_063" class="kpi-card kpi-card-expiring" id="kpiExpiringCard" role="button" tabindex="0" title="SKT'si 60 gün içinde dolacak ürünleri göster">
             <span class="kpi-icon" style="font-size:1.7rem; line-height:1;">⏳</span>
             <div class="kpi-info">
               <span class="kpi-num" id="kpiExpiringItems" style="color:#d97706;">0</span>
@@ -657,7 +657,7 @@
               <button id="openNewItemModalBtn" class="btn btn-primary btn-sm" style="display:inline-flex; align-items:center; gap:6px; padding:7px 14px; font-weight:700;">
                 <svg class="pet-svg pet-svg-sm" viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="13" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="2"/><path d="M16 10V22M10 16H22" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg> <span data-i18n="btn_new_product">Yeni Ürün</span>
               </button>
-              <button id="syncSheetsBtn" class="btn btn-outline-primary btn-sm" title="Google Sheets CSV senkronizasyonu" style="display:inline-flex; align-items:center; gap:6px; padding:7px 14px; font-weight:700;">
+              <button data-i18n-title="ui_064" id="syncSheetsBtn" class="btn btn-outline-primary btn-sm" title="Google Sheets CSV senkronizasyonu" style="display:inline-flex; align-items:center; gap:6px; padding:7px 14px; font-weight:700;">
                 <span>🔄</span> <span data-i18n="btn_sync_sheets">Sheets</span>
               </button>
             </div>
@@ -701,7 +701,7 @@
               <div id="categoryPills" class="category-pills-row">
                 <!-- Rendered by stock.js -->
               </div>
-              <div class="scroll-arrow-hint" id="categoryPillsScrollArrow" title="Sağa Kaydır">›</div>
+              <div data-i18n-title="ui_061" class="scroll-arrow-hint" id="categoryPillsScrollArrow" title="Sağa Kaydır">›</div>
             </div>
           </div>
 
@@ -719,7 +719,7 @@
               </label>
             </div>
             <button type="button" id="btnOpenStockSyncSettings" class="btn btn-outline-primary btn-sm" style="font-size:0.78rem;">
-              <span>⚡</span> <span>Stok & Bulut Entegrasyonu</span>
+              <span>⚡</span> <span data-i18n="ui_002">Stok & Bulut Entegrasyonu</span>
             </button>
           </div>
         </div>
@@ -796,16 +796,16 @@
               <p class="section-desc" id="kpiTotalLogsCount">0 İşlem Kayıtlı</p>
             </div>
             <div class="logs-toolbar-actions">
-              <button id="btnOpenCarilerFromLogs" class="btn btn-outline-primary btn-sm" title="Cari Hesaplar & Bakiyeler" style="display:none; font-weight:700;">
-                <span>👥</span> <span>Cariler</span>
+              <button data-i18n-title="ui_065" id="btnOpenCarilerFromLogs" class="btn btn-outline-primary btn-sm" title="Cari Hesaplar & Bakiyeler" style="display:none; font-weight:700;">
+                <span>👥</span> <span data-i18n="ui_003">Cariler</span>
               </button>
-              <button id="btnOpenArchiveLogs" class="btn btn-outline-secondary btn-sm" title="Eski Arşiv Kayıtları">
+              <button data-i18n-title="ui_066" id="btnOpenArchiveLogs" class="btn btn-outline-secondary btn-sm" title="Eski Arşiv Kayıtları">
                 <span>📦</span> <span data-i18n="btn_open_archive">Arşiv</span>
               </button>
-              <button id="exportLogsCsvBtn" class="btn btn-outline-primary btn-sm" title="Google Sheets uyumlu CSV indir">
+              <button data-i18n-title="ui_067" id="exportLogsCsvBtn" class="btn btn-outline-primary btn-sm" title="Google Sheets uyumlu CSV indir">
                 <span>📥</span> <span data-i18n="btn_export_logs">CSV</span>
               </button>
-              <button id="clearAllLogsBtn" class="btn btn-outline-danger btn-sm" title="Tüm geçmişi temizle">
+              <button data-i18n-title="ui_068" id="clearAllLogsBtn" class="btn btn-outline-danger btn-sm" title="Tüm geçmişi temizle">
                 <svg class="pet-svg pet-svg-xs" viewBox="0 0 32 32" fill="none">
                   <path d="M8 10H24M12 10V7C12 6.4 12.4 6 13 6H19C19.6 6 20 6.4 20 7V10M10 10L11.5 25C11.6 25.6 12.1 26 12.7 26H19.3C19.9 26 20.4 25.6 20.5 25L22 10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
@@ -873,21 +873,21 @@
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
           <div>
             <strong style="font-size:0.92rem; color:var(--text-main); display:flex; align-items:center; gap:6px;">
-              <span>👥</span> <span>Cari Hesaplar & Bakiyeler</span>
+              <span>👥</span> <span data-i18n="ui_004">Cari Hesaplar & Bakiyeler</span>
             </strong>
-            <span style="font-size:0.75rem; color:var(--text-muted); display:block; margin-top:2px;">
+            <span data-i18n="ui_005" style="font-size:0.75rem; color:var(--text-muted); display:block; margin-top:2px;">
               Müşteri & tedarikçi alacak-verecek kartları
             </span>
           </div>
           <button type="button" id="btnOpenCarilerModal" class="btn btn-primary btn-sm" style="padding:6px 14px; font-weight:700; border-radius:8px; display:inline-flex; align-items:center; gap:4px;">
-            <span>Görüntüle</span> <span>↗</span>
+            <span data-i18n="ui_006">Görüntüle</span> <span>↗</span>
           </button>
         </div>
 
         <!-- Alacak Uyarı Eşiği (Set Değeri) -->
         <div style="background:var(--glass-bg-alt); border-radius:8px; padding:8px 10px; border:1px solid var(--glass-border-subtle);">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-            <label for="settingReceivableThreshold" style="font-size:0.78rem; font-weight:600; color:var(--text-main); margin:0;">
+            <label data-i18n="ui_007" for="settingReceivableThreshold" style="font-size:0.78rem; font-weight:600; color:var(--text-main); margin:0;">
               ⚠️ Alacak Uyarı Eşiği (TL):
             </label>
             <input type="number" id="settingReceivableThreshold" class="form-input text-mono text-bold" value="50000" min="0" step="1000" style="width:115px; text-align:right; padding:5px 8px; font-size:0.85rem; border-radius:6px;">
@@ -907,7 +907,7 @@
           <button class="drawer-tab-btn" id="drawerTabClinicBtn" data-target="drawer-pane-clinic" data-i18n="drawer_tab_clinic">🏢 Klinik & Banka</button>
           <button class="drawer-tab-btn" id="drawerTabOtherBtn" data-target="drawer-pane-other" data-i18n="drawer_tab_other">🛠️ Diğer Ayarlar</button>
         </div>
-        <div class="scroll-arrow-hint" id="drawerTabsScrollArrow" title="Sağa Kaydır">›</div>
+        <div data-i18n-title="ui_061" class="scroll-arrow-hint" id="drawerTabsScrollArrow" title="Sağa Kaydır">›</div>
       </div>
 
       <div class="drawer-body">
@@ -929,7 +929,7 @@
             <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
               <div>
                 <strong style="font-size:0.85rem;" data-i18n="settings_vat_rate">Varsayılan KDV Oranı (%)</strong>
-                <p class="section-desc" style="font-size:0.75rem; margin-top:2px;">Fiş ve adisyonlarda uygulanacak yasal vergi oranı</p>
+                <p data-i18n="ui_008" class="section-desc" style="font-size:0.75rem; margin-top:2px;">Fiş ve adisyonlarda uygulanacak yasal vergi oranı</p>
               </div>
               <input type="number" id="settingVatRate" class="form-input text-mono text-bold" value="18" min="0" max="100" style="width:80px; text-align:center; padding:6px;">
             </div>
@@ -955,7 +955,7 @@
           <div class="card-title-row" style="margin-bottom:12px;">
             <div>
               <h4 class="section-title" data-i18n="drawer_tab_presets">✨ Hazır Tedavi Setleri</h4>
-              <p class="section-desc">Sık kullanılan reçete veya saha çantası paketleriniz.</p>
+              <p data-i18n="ui_009" class="section-desc">Sık kullanılan reçete veya saha çantası paketleriniz.</p>
             </div>
             <button type="button" id="openPresetModalDrawerBtn" class="btn btn-primary btn-sm">
               <span>➕</span> <span data-i18n="btn_create_new_preset">Yeni Set Oluştur</span>
@@ -970,24 +970,24 @@
         <!-- Pane 2.5: Stok Yönetimi & Bulut Senkronizasyonu (Google Sheets / Syncra ERP / Firebase / Diğer Bulut / CSV) -->
         <div id="drawer-pane-stocksync" class="drawer-pane" style="display:none;">
           <div style="margin-bottom:12px;">
-            <h4 class="section-title">📦 Stok, Cari & Bulut Entegrasyonu</h4>
-            <p class="section-desc">Kullanmak istediğiniz entegrasyon başlığına tıklayarak ayarları ve adım adım kurulum rehberini görüntüleyebilirsiniz.</p>
+            <h4 data-i18n="ss_title" class="section-title">📦 Stok, Cari & Bulut Entegrasyonu</h4>
+            <p data-i18n="ss_desc" class="section-desc">Kullanmak istediğiniz entegrasyon başlığına tıklayarak ayarları ve adım adım kurulum rehberini görüntüleyebilirsiniz.</p>
           </div>
 
           <!-- Aktif Kaynak Hızlı Seçici -->
           <div class="glass-card" style="padding:10px 12px; margin-bottom:12px; display:flex; flex-direction:column; gap:8px; background:rgba(15,23,42,0.03);">
             <div style="display:flex; align-items:center; justify-content:space-between;">
-              <span style="font-size:0.8rem; font-weight:700; color:var(--text-main);">Aktif Senkronizasyon Modu:</span>
+              <span data-i18n="ss_mode_label" style="font-size:0.8rem; font-weight:700; color:var(--text-main);">Aktif Senkronizasyon Modu:</span>
             </div>
-            <div class="sync-mode-grid" style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px; width:100%;">
+            <div class="sync-mode-grid" style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px; width:100%;">
               <button type="button" id="btnSelectModeSheets" class="btn btn-primary btn-sm" style="font-size:0.74rem; padding:7px 6px; justify-content:center; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
-                📊 Google Sheets
+                <span data-i18n="ss_mode_sheets">📊 Google Sheets</span>
               </button>
-              <button type="button" id="btnSelectModeSyncra" class="btn btn-outline-primary btn-sm" style="font-size:0.74rem; padding:7px 6px; justify-content:center; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+              <button type="button" id="btnSelectModeSyncra" hidden class="btn btn-outline-primary btn-sm" style="font-size:0.74rem; padding:7px 6px; justify-content:center; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
                 🔗 Syncra ERP
               </button>
               <button type="button" id="btnSelectModeFirebase" class="btn btn-outline-primary btn-sm" style="font-size:0.74rem; padding:7px 6px; justify-content:center; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
-                🔥 Firebase
+                <span data-i18n="ss_mode_cloud">☁️ Bulut Hesabı</span>
               </button>
             </div>
           </div>
@@ -999,24 +999,24 @@
                 <div class="sync-accordion-header-left">
                   <span class="sync-accordion-icon">📊</span>
                   <div>
-                    <span class="sync-accordion-title">Google Sheets Entegrasyonu</span>
-                    <span class="sync-accordion-subtitle">Canlı 2 yönlü e-tablo senkronizasyonu ve adisyon geçmişi</span>
+                    <span data-i18n="ss_sheets_title" class="sync-accordion-title">Google Sheets Entegrasyonu</span>
+                    <span id="sheetsActiveBadge" class="badge sync-accordion-badge">E-Tablo</span>
+                    <span data-i18n="ss_sheets_sub" class="sync-accordion-subtitle">Canlı 2 yönlü e-tablo senkronizasyonu ve adisyon geçmişi</span>
                   </div>
                 </div>
                 <div class="sync-accordion-header-right">
-                  <span id="sheetsActiveBadge" class="badge" style="background:rgba(2,132,199,0.18); color:var(--primary); font-size:0.7rem; font-weight:700; padding:3px 8px; border-radius:12px;">E-Tablo</span>
                   <span class="sync-accordion-chevron">▼</span>
                 </div>
               </summary>
               <div class="sync-accordion-body" id="sheetsConfigCard">
-                <p class="section-desc" style="font-size:0.75rem; margin-bottom:10px; line-height:1.4;">
+                <p data-i18n="ss_sheets_desc" class="section-desc" style="font-size:0.75rem; margin-bottom:10px; line-height:1.4;">
                   Google Sheets e-tablonuzdaki ilaçları içeri aktarın. Satış ve reçete kesildikçe tablonuzdaki stoklar <strong>otomatik düşer</strong> ve tüm işlemler <strong>Gecmis</strong> sekmesine satır satır işlenir.
                 </p>
 
                 <div class="form-group" style="margin-bottom:10px;">
-                  <label class="form-label" for="settingSheetsUrl" style="font-size:0.78rem; font-weight:700;">Google Sheets / Apps Script Web App URL</label>
-                  <input type="url" id="settingSheetsUrl" class="form-input text-mono" placeholder="https://script.google.com/.../exec veya .../pub?output=csv" style="font-size:0.8rem;">
-                  <small class="section-desc" style="margin-top:4px; display:block; font-size:0.74rem;">
+                  <label data-i18n="ui_010" class="form-label" for="settingSheetsUrl" style="font-size:0.78rem; font-weight:700;">Google Sheets / Apps Script Web App URL</label>
+                  <input type="url" id="settingSheetsUrl" class="form-input text-mono" placeholder="https://script.google.com/.../exec veya .../pub?output=csv" data-i18n-placeholder="ss_sheets_url_ph" style="font-size:0.8rem;">
+                  <small data-i18n="ss_sheets_hint" class="section-desc" style="margin-top:4px; display:block; font-size:0.74rem;">
                     • <strong>⚡ 2 Yönlü Canlı Yazma (Önerilen):</strong> Apps Script Web App linkinizi girin (Stok otomatik düşer + Adisyon kaydeder).<br>
                     • <strong>📄 1 Yönlü Okuma:</strong> Google Sheets &gt; Dosya &gt; Paylaş &gt; Web'de Yayınla &gt; CSV linkinizi girin.
                   </small>
@@ -1024,65 +1024,65 @@
 
                 <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
                   <button type="button" id="saveSheetsUrlBtn" class="btn btn-primary btn-sm" style="font-size:0.78rem;">
-                    <span>💾</span> <span>Linki Kaydet</span>
+                    <span>💾</span> <span data-i18n="ss_save_link">Linki Kaydet</span>
                   </button>
                   <button type="button" id="btnManualSyncSheetsDrawer" class="btn btn-outline-primary btn-sm" style="font-size:0.78rem;">
-                    <span>🔄</span> <span>Şimdi Senkronize Et</span>
+                    <span>🔄</span> <span data-i18n="ss_sync_now">Şimdi Senkronize Et</span>
                   </button>
                   <button type="button" id="btnOpenAppsScriptModal" class="btn btn-ghost btn-sm" style="font-size:0.76rem; color:var(--primary); font-weight:700;">
-                    <span>⚡ 2 Yönlü Kurulum Kodu & Yardım</span>
+                    <span data-i18n="ss_apps_script_btn">⚡ 2 Yönlü Kurulum Kodu & Yardım</span>
                   </button>
                 </div>
 
                 <!-- Kurulum Rehberi -->
                 <div class="sync-guide-card">
                   <div class="sync-guide-title">
-                    <span>📖</span> <span>Google Sheets Kurulum Rehberi (Adım Adım)</span>
+                    <span>📖</span> <span data-i18n="ss_sheets_guide_title">Google Sheets Kurulum Rehberi (Adım Adım)</span>
                   </div>
                   <ol class="sync-guide-steps">
-                    <li><strong>E-Tabloyu Hazırlayın:</strong> Google Drive'ınızda boş bir e-tablo oluşturup ilk satıra <code>İlaç Adı</code>, <code>Stok</code>, <code>Fiyat</code>, <code>KDV</code>, <code>Kategori</code>, <code>Barkod</code> başlıklarını yazın.</li>
-                    <li><strong>Apps Script'i Açın:</strong> E-tablonuzun üst menüsünden <strong>Uzantılar &gt; Apps Script</strong> editörüne girin.</li>
-                    <li><strong>Kodu Yapıştırın:</strong> Yukarıdaki <em>"⚡ 2 Yönlü Kurulum Kodu"</em> butonundan temin ettiğiniz Apps Script kodunu yapıştırıp kaydedin.</li>
-                    <li><strong>Web App Olarak Dağıtın:</strong> Sağ üstteki <strong>Dağıt &gt; Yeni Dağıtım</strong> butonuna tıklayın. Tür olarak <strong>Web Uygulaması</strong> seçin. Erişim iznini <strong>"Herkes (Anyone)"</strong> olarak ayarlayıp Dağıt'a basın.</li>
-                    <li><strong>Bağlantıyı Kaydedin:</strong> Google'ın ürettiği <code>https://script.google.com/macros/s/.../exec</code> bağlantısını kopyalayıp yukarıdaki alana yapıştırın ve "Linki Kaydet"e basın.</li>
+                    <li data-i18n="ss_sheets_s1"><strong>E-Tabloyu Hazırlayın:</strong> Google Drive'ınızda boş bir e-tablo oluşturup ilk satıra <code>İlaç Adı</code>, <code>Stok</code>, <code>Fiyat</code>, <code>KDV</code>, <code>Kategori</code>, <code>Barkod</code> başlıklarını yazın.</li>
+                    <li data-i18n="ss_sheets_s2"><strong>Apps Script'i Açın:</strong> E-tablonuzun üst menüsünden <strong>Uzantılar &gt; Apps Script</strong> editörüne girin.</li>
+                    <li data-i18n="ss_sheets_s3"><strong>Kodu Yapıştırın:</strong> Yukarıdaki <em>"⚡ 2 Yönlü Kurulum Kodu"</em> butonundan temin ettiğiniz Apps Script kodunu yapıştırıp kaydedin.</li>
+                    <li data-i18n="ss_sheets_s4"><strong>Web App Olarak Dağıtın:</strong> Sağ üstteki <strong>Dağıt &gt; Yeni Dağıtım</strong> butonuna tıklayın. Tür olarak <strong>Web Uygulaması</strong> seçin. Erişim iznini <strong>"Herkes (Anyone)"</strong> olarak ayarlayıp Dağıt'a basın.</li>
+                    <li data-i18n="ss_sheets_s5"><strong>Bağlantıyı Kaydedin:</strong> Google'ın ürettiği <code>https://script.google.com/macros/s/.../exec</code> bağlantısını kopyalayıp yukarıdaki alana yapıştırın ve "Linki Kaydet"e basın.</li>
                   </ol>
                   <div class="sync-guide-tip">
-                    <span>💡</span> <span>İpucu: Sadece salt okunur ürün listesi çekmek isterseniz Google Sheets &gt; Dosya &gt; Paylaş &gt; Web'de Yayınla &gt; CSV bağlantısını da kullanabilirsiniz.</span>
+                    <span>💡</span> <span data-i18n="ss_sheets_tip">İpucu: Sadece salt okunur ürün listesi çekmek isterseniz Google Sheets &gt; Dosya &gt; Paylaş &gt; Web'de Yayınla &gt; CSV bağlantısını da kullanabilirsiniz.</span>
                   </div>
                 </div>
               </div>
             </details>
 
             <!-- 2. Syncra ERP Saha Köprüsü -->
-            <details class="sync-accordion-item sync-item-syncra" id="accordionSyncra">
+            <details class="sync-accordion-item sync-item-syncra" id="accordionSyncra" hidden>
               <summary class="sync-accordion-summary">
                 <div class="sync-accordion-header-left">
                   <span class="sync-accordion-icon">🔗</span>
                   <div>
-                    <span class="sync-accordion-title">Syncra ERP Saha Köprüsü (Saha Satış & Klinik)</span>
-                    <span class="sync-accordion-subtitle">Masaüstü/Bulut Syncra ERP, çift yönlü cari/stok ve çevrimdışı saha adisyonu</span>
+                    <span data-i18n="ss_syncra_title" class="sync-accordion-title">Syncra ERP Saha Köprüsü (Saha Satış & Klinik)</span>
+                    <span id="syncraActiveBadge" class="badge sync-accordion-badge">Klinik Köprüsü</span>
+                    <span data-i18n="ss_syncra_sub" class="sync-accordion-subtitle">Masaüstü/Bulut Syncra ERP, çift yönlü cari/stok ve çevrimdışı saha adisyonu</span>
                   </div>
                 </div>
                 <div class="sync-accordion-header-right">
-                  <span id="syncraActiveBadge" class="badge" style="background:rgba(16,185,129,0.18); color:#059669; font-size:0.7rem; font-weight:700; padding:3px 8px; border-radius:12px;">Klinik Köprüsü</span>
                   <span class="sync-accordion-chevron">▼</span>
                 </div>
               </summary>
               <div class="sync-accordion-body" id="syncraConfigCard">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                  <span id="syncraStatusBadge" class="badge" style="background:rgba(16,185,129,0.18); color:#059669; font-size:0.7rem; font-weight:700; padding:3px 8px; border-radius:12px;">Çift Yönlü + Offline Oto-Aktarım</span>
+                  <span data-i18n="ss_syncra_status" id="syncraStatusBadge" class="badge" style="background:rgba(16,185,129,0.18); color:#059669; font-size:0.7rem; font-weight:700; padding:3px 8px; border-radius:12px;">Çift Yönlü + Offline Oto-Aktarım</span>
                 </div>
 
-                <p class="section-desc" style="font-size:0.75rem; margin-bottom:10px; line-height:1.4;">
+                <p data-i18n="ss_syncra_desc" class="section-desc" style="font-size:0.75rem; margin-bottom:10px; line-height:1.4;">
                   Syncra ERP'deki <strong>VetAssist Saha Köprüsü</strong> modülüyle tam çift yönlü senkronizasyon sağlar. Stoklarınız ve cari listeniz anında eşleşir; sahada internetsiz kesilen adisyonlar <strong>internet gelince otomatik olarak Syncra'ya aktarılır</strong>.
                 </p>
 
                 <!-- QR Kod ile Hızlı Bağlan Butonu -->
                 <div style="background:rgba(16,185,129,0.08); border:1px solid rgba(16,185,129,0.3); border-radius:10px; padding:12px; margin-bottom:12px; text-align:center;">
                   <button type="button" id="btnScanSyncraQr" class="btn btn-primary" style="width:100%; min-height:46px; font-size:0.86rem; font-weight:700; background:#059669; border-color:#059669; display:flex; align-items:center; justify-content:center; gap:8px; white-space:normal; line-height:1.2; text-align:center; padding:10px 12px;">
-                    <span style="font-size:1.2rem; flex-shrink:0;">📷</span> <span>QR Kod ile Syncra'ya Bağlan</span>
+                    <span style="font-size:1.2rem; flex-shrink:0;">📷</span> <span data-i18n="ss_syncra_qr">QR Kod ile Syncra'ya Bağlan</span>
                   </button>
-                  <small style="color:var(--text-muted); font-size:0.72rem; display:block; margin-top:6px;">
+                  <small data-i18n="ss_syncra_qr_hint" style="color:var(--text-muted); font-size:0.72rem; display:block; margin-top:6px;">
                     Syncra ERP ekranında açılan QR kodu telefon kameranıza okutun. API anahtarı ve sunucu yazmanıza gerek kalmaz.
                   </small>
                 </div>
@@ -1090,28 +1090,28 @@
                 <!-- Aktif Bağlı Hekim Kartı -->
                 <div id="syncraActiveDeviceInfo" style="display:none; background:#ffffff; border:1.5px solid #10b981; border-radius:10px; padding:10px 12px; margin-bottom:12px; font-size:0.76rem;">
                   <div style="display:flex; justify-content:space-between; align-items:center;">
-                    <span style="color:#059669; font-weight:700;">🟢 Bağlı Hekim: <span id="syncraDoctorNameDisplay"></span></span>
-                    <button type="button" id="btnForgetSyncraDevice" style="background:none; border:none; color:#dc2626; font-size:0.72rem; cursor:pointer; font-weight:700;">✕ Bağlantıyı Sil</button>
+                    <span style="color:#059669; font-weight:700;">🟢 <span data-i18n="ss_syncra_connected">Bağlı Hekim:</span> <span id="syncraDoctorNameDisplay"></span></span>
+                    <button data-i18n="ss_syncra_forget" type="button" id="btnForgetSyncraDevice" style="background:none; border:none; color:#dc2626; font-size:0.72rem; cursor:pointer; font-weight:700;">✕ Bağlantıyı Sil</button>
                   </div>
-                  <div style="color:var(--text-muted); font-size:0.72rem; margin-top:2px;">Klinik: <strong id="syncraClinicNameDisplay"></strong></div>
+                  <div style="color:var(--text-muted); font-size:0.72rem; margin-top:2px;"><span data-i18n="ss_syncra_clinic">Klinik:</span> <strong id="syncraClinicNameDisplay"></strong></div>
                 </div>
 
                 <div class="form-group" style="margin-bottom:8px;">
-                  <label class="form-label" for="settingSyncraServerUrl" style="font-size:0.76rem; font-weight:700;">Syncra Sunucu Adresi</label>
-                  <input type="url" id="settingSyncraServerUrl" class="form-input text-mono" placeholder="http://localhost:3000 veya https://erp.klinikadiniz.com" value="http://localhost:3000" style="font-size:0.78rem;">
+                  <label data-i18n="ss_syncra_server" class="form-label" for="settingSyncraServerUrl" style="font-size:0.76rem; font-weight:700;">Syncra Sunucu Adresi</label>
+                  <input type="url" id="settingSyncraServerUrl" class="form-input text-mono" placeholder="http://localhost:3000 veya https://erp.klinikadiniz.com" data-i18n-placeholder="ss_syncra_server_ph" value="http://localhost:3000" style="font-size:0.78rem;">
                 </div>
 
                 <div class="form-group" style="margin-bottom:10px;">
-                  <label class="form-label" for="settingSyncraApiKey" style="font-size:0.76rem; font-weight:700;">Syncra VetAssist API Anahtarı</label>
+                  <label data-i18n="ss_syncra_api" class="form-label" for="settingSyncraApiKey" style="font-size:0.76rem; font-weight:700;">Syncra VetAssist API Anahtarı</label>
                   <input type="text" id="settingSyncraApiKey" class="form-input text-mono" placeholder="VET-XXXXXX-XXXXXXXX" style="font-size:0.78rem;">
                 </div>
 
                 <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
                   <button type="button" id="saveSyncraConfigBtn" class="btn btn-primary btn-sm" style="font-size:0.76rem; background:#059669; border-color:#059669;">
-                    <span>💾</span> <span>Kaydet & Birleştirerek Eşitle (Veri Kaybolmaz)</span>
+                    <span>💾</span> <span data-i18n="ss_syncra_save">Kaydet & Birleştirerek Eşitle (Veri Kaybolmaz)</span>
                   </button>
                   <button type="button" id="btnManualSyncraPushPull" class="btn btn-outline-primary btn-sm" style="font-size:0.76rem;">
-                    <span>🔄</span> <span>Şimdi Syncra ile Eşitle</span>
+                    <span>🔄</span> <span data-i18n="ss_syncra_sync">Şimdi Syncra ile Eşitle</span>
                   </button>
                 </div>
                 <small id="syncraPendingQueueInfo" style="display:block; margin-top:8px; font-size:0.72rem; color:#047857; font-weight:600;"></small>
@@ -1119,16 +1119,16 @@
                 <!-- Kurulum Rehberi -->
                 <div class="sync-guide-card">
                   <div class="sync-guide-title">
-                    <span>📖</span> <span>Syncra ERP Entegrasyon Rehberi (Adım Adım)</span>
+                    <span>📖</span> <span data-i18n="ss_syncra_guide_title">Syncra ERP Entegrasyon Rehberi (Adım Adım)</span>
                   </div>
                   <ol class="sync-guide-steps">
-                    <li><strong>Köprü Modülünü Açın:</strong> Syncra ERP panelinizde sol menüdeki <strong>Modüller</strong> sayfasına gidin ve <strong>VetAssist Saha Köprüsü</strong> modülünü aktif hale getirin.</li>
-                    <li><strong>API Anahtarınızı Alın:</strong> Sol menüye eklenen <strong>VetAssist Saha Köprüsü</strong> paneline tıklayın. Ekranda size ve kliniğinize özel üretilen <code>VET-...</code> API anahtarını kopyalayın.</li>
-                    <li><strong>VetAssist ile Bağlayın:</strong> Yukarıdaki alana Syncra sunucu adresinizi (yerelde <code>http://localhost:3000</code> veya klinik sunucunuzun IP/alan adı) ve API anahtarınızı yapıştırıp <em>"Kaydet & Birleştirerek Eşitle"</em> butonuna basın.</li>
-                    <li><strong>Çoklu Hekim / Mobil Kullanım:</strong> Kliniğinizdeki tüm hekimler aynı API anahtarıyla VetAssist'i telefonlarında kullanabilir; her hekimin kestiği adisyonlar Syncra'da ilgili hekim adıyla ayrı ayrı faturalandırılır.</li>
+                    <li data-i18n="ss_syncra_s1"><strong>Köprü Modülünü Açın:</strong> Syncra ERP panelinizde sol menüdeki <strong>Modüller</strong> sayfasına gidin ve <strong>VetAssist Saha Köprüsü</strong> modülünü aktif hale getirin.</li>
+                    <li data-i18n="ss_syncra_s2"><strong>API Anahtarınızı Alın:</strong> Sol menüye eklenen <strong>VetAssist Saha Köprüsü</strong> paneline tıklayın. Ekranda size ve kliniğinize özel üretilen <code>VET-...</code> API anahtarını kopyalayın.</li>
+                    <li data-i18n="ss_syncra_s3"><strong>VetAssist ile Bağlayın:</strong> Yukarıdaki alana Syncra sunucu adresinizi (yerelde <code>http://localhost:3000</code> veya klinik sunucunuzun IP/alan adı) ve API anahtarınızı yapıştırıp <em>"Kaydet & Birleştirerek Eşitle"</em> butonuna basın.</li>
+                    <li data-i18n="ss_syncra_s4"><strong>Çoklu Hekim / Mobil Kullanım:</strong> Kliniğinizdeki tüm hekimler aynı API anahtarıyla VetAssist'i telefonlarında kullanabilir; her hekimin kestiği adisyonlar Syncra'da ilgili hekim adıyla ayrı ayrı faturalandırılır.</li>
                   </ol>
                   <div class="sync-guide-tip">
-                    <span>🛡️</span> <span>Offline Güvencesi: Sahada internet kesilse bile satış ve reçete kesmeye devam edebilirsiniz. İnternet gelir gelmez adisyonlar tek tık dahi yapmadan otomatik olarak Syncra'ya aktarılır.</span>
+                    <span>🛡️</span> <span data-i18n="ss_syncra_tip">Offline Güvencesi: Sahada internet kesilse bile satış ve reçete kesmeye devam edebilirsiniz. İnternet gelir gelmez adisyonlar tek tık dahi yapmadan otomatik olarak Syncra'ya aktarılır.</span>
                   </div>
                 </div>
               </div>
@@ -1138,69 +1138,70 @@
             <details class="sync-accordion-item sync-item-firebase" id="accordionFirebase">
               <summary class="sync-accordion-summary">
                 <div class="sync-accordion-header-left">
-                  <span class="sync-accordion-icon">🔥</span>
+                  <span class="sync-accordion-icon">☁️</span>
                   <div>
-                    <span class="sync-accordion-title">Firebase — Telefon + Bilgisayar Ortak Veri</span>
-                    <span class="sync-accordion-subtitle">Stok, satış geçmişi ve arşiv iki cihazda da aynı; internetsiz de çalışır</span>
+                    <span data-i18n="ss_fb_title" class="sync-accordion-title">Firebase — Telefon + Bilgisayar Ortak Veri</span>
+                    <span class="badge sync-accordion-badge" id="firebaseActiveBadge">Beklemede</span>
+                    <span data-i18n="ss_fb_sub" class="sync-accordion-subtitle">Stok, satış geçmişi ve arşiv iki cihazda da aynı; internetsiz de çalışır</span>
                   </div>
                 </div>
                 <div class="sync-accordion-header-right">
-                  <span class="badge" id="firebaseActiveBadge" style="background:rgba(100,116,139,0.15); color:var(--text-muted); font-size:0.7rem; font-weight:700; padding:3px 8px; border-radius:12px;">Beklemede</span>
                   <span class="sync-accordion-chevron">▼</span>
                 </div>
               </summary>
               <div class="sync-accordion-body" id="firebaseConfigCard">
-                <p class="section-desc fb-intro">
+                <p data-i18n="ss_fb_desc_auto" class="section-desc fb-intro fb-oto">VetAssist hesabınızla giriş yapın. Telefonda ve bilgisayarda aynı hesapla girdiğinizde stok, satış geçmişi ve arşiv iki cihazda da aynı olur. İnternet yokken de çalışır, bağlantı gelince eşitlenir.</p>
+                <p data-i18n="ss_fb_desc" class="section-desc fb-intro fb-elle">
                   Telefon ve bilgisayar aynı Firebase hesabına bağlanınca stok, satış geçmişi ve arşiv ikisinde de aynı olur. Veriler <strong>sizin Google hesabınızdaki</strong> projede durur; VetAssist geliştiricisine gitmez. Ücretsiz plan (Spark) yeterlidir, kredi kartı istemez. Aynı anda tek kaynak kullanılır: Firebase seçilince Sheets ve Syncra eşitlemesi durur.
                 </p>
 
                 <div class="fb-status fb-status-kapali" id="firebaseStatus" role="status" aria-live="polite">Bağlı değil.</div>
 
-                <div class="sync-guide-card fb-guide">
-                  <div class="sync-guide-title"><span>📖</span> <span>Kurulum (bir kez, ~10 dakika)</span></div>
+                <div class="sync-guide-card fb-guide fb-elle">
+                  <div class="sync-guide-title"><span>📖</span> <span data-i18n="ss_fb_guide_title">Kurulum (bir kez, ~10 dakika)</span></div>
                   <ol class="sync-guide-steps fb-steps">
-                    <li><strong>Proje açın.</strong> <a href="https://console.firebase.google.com/" target="_blank" rel="noopener">Firebase konsolunu aç ↗</a> → Google hesabınızla girin → <em>"Proje oluştur"</em> → bir ad yazın (ör. <code>vetassist-klinik</code>). Google Analytics sorulursa kapatabilirsiniz.</li>
-                    <li><strong>Veritabanını oluşturun.</strong> <a href="https://console.firebase.google.com/project/_/firestore" target="_blank" rel="noopener">Firestore Database'i aç ↗</a> → projenizi seçin → <em>"Veritabanı oluştur"</em> → konum olarak Avrupa (ör. <code>europe-west3</code> Frankfurt) → <em>"Üretim modunda başlat"</em>.</li>
-                    <li><strong>Güvenlik kurallarını yapıştırın.</strong> <a href="https://console.firebase.google.com/project/_/firestore/rules" target="_blank" rel="noopener">Firestore Kurallar'ı aç ↗</a> → oradaki metni tamamen silin → aşağıdaki kuralları yapıştırın → <em>"Yayınla"</em>. Bu kural her hesabın yalnız kendi verisini görmesini sağlar.
+                    <li data-i18n="ss_fb_s1"><strong>Proje açın.</strong> <a href="https://console.firebase.google.com/" target="_blank" rel="noopener">Firebase konsolunu aç ↗</a> → Google hesabınızla girin → <em>"Proje oluştur"</em> → bir ad yazın (ör. <code>vetassist-klinik</code>). Google Analytics sorulursa kapatabilirsiniz.</li>
+                    <li data-i18n="ss_fb_s2"><strong>Veritabanını oluşturun.</strong> <a href="https://console.firebase.google.com/project/_/firestore" target="_blank" rel="noopener">Firestore Database'i aç ↗</a> → projenizi seçin → <em>"Veritabanı oluştur"</em> → konum olarak Avrupa (ör. <code>europe-west3</code> Frankfurt) → <em>"Üretim modunda başlat"</em>.</li>
+                    <li><span data-i18n="ss_fb_s3"><strong>Güvenlik kurallarını yapıştırın.</strong> <a href="https://console.firebase.google.com/project/_/firestore/rules" target="_blank" rel="noopener">Firestore Kurallar'ı aç ↗</a> → oradaki metni tamamen silin → aşağıdaki kuralları yapıştırın → <em>"Yayınla"</em>. Bu kural her hesabın yalnız kendi verisini görmesini sağlar.</span>
                       <div class="fb-rules">
                         <pre id="firebaseRulesText"></pre>
-                        <button type="button" id="btnFirebaseCopyRules" class="btn btn-outline-secondary btn-sm">📋 Kuralları kopyala</button>
+                        <button data-i18n="ss_fb_copy_rules" type="button" id="btnFirebaseCopyRules" class="btn btn-outline-secondary btn-sm">📋 Kuralları kopyala</button>
                       </div>
                     </li>
-                    <li><strong>E-posta ile girişi açın.</strong> <a href="https://console.firebase.google.com/project/_/authentication/providers" target="_blank" rel="noopener">Authentication'ı aç ↗</a> → <em>"Başlayın"</em> → <em>"Oturum açma yöntemi"</em> → <em>"E-posta/Şifre"</em> → <em>"Etkinleştir"</em> → <em>"Kaydet"</em>.</li>
-                    <li><strong>Ayar kodunu alın.</strong> <a href="https://console.firebase.google.com/project/_/settings/general" target="_blank" rel="noopener">Proje ayarları'nı aç ↗</a> → aşağıda <em>"Uygulamalarınız"</em> → Web simgesi <code>&lt;/&gt;</code> → bir takma ad yazın → <em>"Uygulamayı kaydet"</em>. Görünen <code>const firebaseConfig = { … };</code> bloğunu kopyalayıp aşağıdaki kutuya yapıştırın. (Bu kod gizli değildir; erişimi kurallar ve şifreniz korur.)</li>
-                    <li><strong>Bağlanın.</strong> İlk cihazda e-posta ve yeni bir şifre yazıp <em>"Hesap oluştur ve bağlan"</em>. Öteki cihazda <strong>aynı ayar kodunu</strong> yapıştırıp <strong>aynı e-posta ve şifreyle</strong> <em>"Giriş yap ve bağlan"</em>. Ayar kodunu telefona almak için 5. adımdaki sayfayı telefonda da açabilirsiniz.</li>
+                    <li data-i18n="ss_fb_s4"><strong>E-posta ile girişi açın.</strong> <a href="https://console.firebase.google.com/project/_/authentication/providers" target="_blank" rel="noopener">Authentication'ı aç ↗</a> → <em>"Başlayın"</em> → <em>"Oturum açma yöntemi"</em> → <em>"E-posta/Şifre"</em> → <em>"Etkinleştir"</em> → <em>"Kaydet"</em>.</li>
+                    <li data-i18n="ss_fb_s5"><strong>Ayar kodunu alın.</strong> <a href="https://console.firebase.google.com/project/_/settings/general" target="_blank" rel="noopener">Proje ayarları'nı aç ↗</a> → aşağıda <em>"Uygulamalarınız"</em> → Web simgesi <code>&lt;/&gt;</code> → bir takma ad yazın → <em>"Uygulamayı kaydet"</em>. Görünen <code>const firebaseConfig = { … };</code> bloğunu kopyalayıp aşağıdaki kutuya yapıştırın. (Bu kod gizli değildir; erişimi kurallar ve şifreniz korur.)</li>
+                    <li data-i18n="ss_fb_s6"><strong>Bağlanın.</strong> İlk cihazda e-posta ve yeni bir şifre yazıp <em>"Hesap oluştur ve bağlan"</em>. Öteki cihazda <strong>aynı ayar kodunu</strong> yapıştırıp <strong>aynı e-posta ve şifreyle</strong> <em>"Giriş yap ve bağlan"</em>. Ayar kodunu telefona almak için 5. adımdaki sayfayı telefonda da açabilirsiniz.</li>
                   </ol>
                 </div>
 
                 <div class="fb-form">
-                  <label class="form-label" for="firebaseConfigInput">Firebase ayar kodu (5. adım)</label>
-                  <textarea id="firebaseConfigInput" class="form-input fb-config" rows="5" spellcheck="false" autocomplete="off" placeholder="const firebaseConfig = {&#10;  apiKey: &quot;…&quot;,&#10;  authDomain: &quot;…&quot;,&#10;  projectId: &quot;…&quot;,&#10;  appId: &quot;…&quot;&#10;};"></textarea>
+                  <label data-i18n="ss_fb_cfg_label" class="form-label fb-elle" for="firebaseConfigInput">Firebase ayar kodu (5. adım)</label>
+                  <textarea id="firebaseConfigInput" class="form-input fb-config fb-elle" rows="5" spellcheck="false" autocomplete="off" placeholder="const firebaseConfig = {&#10;  apiKey: &quot;…&quot;,&#10;  authDomain: &quot;…&quot;,&#10;  projectId: &quot;…&quot;,&#10;  appId: &quot;…&quot;&#10;};"></textarea>
                   <div class="fb-cred">
                     <div>
-                      <label class="form-label" for="firebaseEmail">E-posta</label>
-                      <input type="email" id="firebaseEmail" class="form-input" autocomplete="username" placeholder="ornek@eposta.com">
+                      <label data-i18n="ss_fb_email" class="form-label" for="firebaseEmail">E-posta</label>
+                      <input type="email" id="firebaseEmail" class="form-input" autocomplete="username" placeholder="ornek@eposta.com" data-i18n-placeholder="ss_fb_email_ph">
                     </div>
                     <div>
-                      <label class="form-label" for="firebasePassword">Şifre (en az 6 karakter)</label>
+                      <label data-i18n="ss_fb_password" class="form-label" for="firebasePassword">Şifre (en az 6 karakter)</label>
                       <input type="password" id="firebasePassword" class="form-input" autocomplete="current-password">
                     </div>
                   </div>
                   <div class="fb-actions">
-                    <button type="button" id="btnFirebaseCreate" class="btn btn-primary btn-sm">Hesap oluştur ve bağlan (ilk cihaz)</button>
-                    <button type="button" id="btnFirebaseLogin" class="btn btn-outline-primary btn-sm">Giriş yap ve bağlan (öteki cihaz)</button>
-                    <button type="button" id="btnFirebaseDisconnect" class="btn btn-outline-danger btn-sm" style="display:none;">Bağlantıyı kes</button>
+                    <button data-i18n="ss_fb_create" type="button" id="btnFirebaseCreate" class="btn btn-primary btn-sm">Hesap oluştur ve bağlan (ilk cihaz)</button>
+                    <button data-i18n="ss_fb_login" type="button" id="btnFirebaseLogin" class="btn btn-outline-primary btn-sm">Giriş yap ve bağlan (öteki cihaz)</button>
+                    <button data-i18n="ss_fb_disconnect" type="button" id="btnFirebaseDisconnect" class="btn btn-outline-danger btn-sm" style="display:none;">Bağlantıyı kes</button>
                   </div>
-                  <p class="fb-note">İlk bağlanan cihazın stok ve geçmişi buluta yüklenir. Bulutta veri varsa bu cihazdaki stok ve geçmiş buluttakiyle <strong>değiştirilir</strong>; önceki hâli bu cihazda yedeklenir. Şifre cihazda saklanmaz.</p>
+                  <p data-i18n="ss_fb_note" class="fb-note">İlk bağlanan cihazın stok ve geçmişi buluta yüklenir. Bulutta veri varsa bu cihazdaki stok ve geçmiş buluttakiyle <strong>değiştirilir</strong>; önceki hâli bu cihazda yedeklenir. Şifre cihazda saklanmaz.</p>
                 </div>
 
                 <div class="fb-backup">
-                  <span class="fb-backup-title">Dosya yedeği (internetsiz taşıma):</span>
+                  <span data-i18n="ss_fb_backup_title" class="fb-backup-title">Dosya yedeği (internetsiz taşıma):</span>
                   <button type="button" id="btnExportFullBackupJson" class="btn btn-outline-secondary btn-sm" style="font-size:0.78rem;">
-                    <span>📥</span> <span>Tüm Verileri Yedekle (JSON)</span>
+                    <span>📥</span> <span data-i18n="ss_fb_export">Tüm Verileri Yedekle (JSON)</span>
                   </button>
                   <label class="btn btn-outline-secondary btn-sm" style="cursor:pointer; font-size:0.78rem;">
-                    <span>📤</span> <span>Yedekten Geri Yükle</span>
+                    <span>📤</span> <span data-i18n="ss_fb_import">Yedekten Geri Yükle</span>
                     <input type="file" id="btnImportFullBackupJson" accept=".json" style="display:none;">
                   </label>
                 </div>
@@ -1208,37 +1209,37 @@
             </details>
 
             <!-- 4. Diğer Bulut Veritabanları (Supabase, PostgreSQL, HBYS) -->
-            <details class="sync-accordion-item sync-item-cloud" id="accordionCloudDb">
+            <details class="sync-accordion-item sync-item-cloud" id="accordionCloudDb" hidden>
               <summary class="sync-accordion-summary">
                 <div class="sync-accordion-header-left">
                   <span class="sync-accordion-icon">☁️</span>
                   <div>
-                    <span class="sync-accordion-title">Diğer Bulut Veritabanları (Supabase / Postgres / HBYS)</span>
-                    <span class="sync-accordion-subtitle">Kendi bağımsız SQL sunucunuz, Supabase veya kurum içi özel API</span>
+                    <span data-i18n="ss_cloud_title" class="sync-accordion-title">Diğer Bulut Veritabanları (Supabase / Postgres / HBYS)</span>
+                    <span data-i18n="ui_011" class="badge sync-accordion-badge">SQL & REST API</span>
+                    <span data-i18n="ss_cloud_sub" class="sync-accordion-subtitle">Kendi bağımsız SQL sunucunuz, Supabase veya kurum içi özel API</span>
                   </div>
                 </div>
                 <div class="sync-accordion-header-right">
-                  <span class="badge" style="background:rgba(99,102,241,0.18); color:#6366f1; font-size:0.7rem; font-weight:700; padding:3px 8px; border-radius:12px;">SQL & REST API</span>
                   <span class="sync-accordion-chevron">▼</span>
                 </div>
               </summary>
               <div class="sync-accordion-body">
-                <p class="section-desc" style="font-size:0.75rem; margin-bottom:10px; line-height:1.4;">
+                <p data-i18n="ss_cloud_desc" class="section-desc" style="font-size:0.75rem; margin-bottom:10px; line-height:1.4;">
                   Üçüncü parti bulut sağlayıcılara bağımlı kalmadan verilerinizi tamamen kendi PostgreSQL/MySQL sunucunuzda barındırabilir veya kliniğinizin özel HBYS/otomasyon sistemine bağlayabilirsiniz.
                 </p>
 
                 <!-- Kurulum Rehberi -->
                 <div class="sync-guide-card" style="margin-top:0;">
                   <div class="sync-guide-title">
-                    <span>📖</span> <span>Supabase ve Bağımsız Sunucuya (Self-Hosted) Geçiş Rehberi</span>
+                    <span>📖</span> <span data-i18n="ss_cloud_guide_title">Supabase ve Bağımsız Sunucuya (Self-Hosted) Geçiş Rehberi</span>
                   </div>
                   <ol class="sync-guide-steps">
-                    <li><strong>Supabase Kurulumu:</strong> <strong>supabase.com</strong> üzerinde ücretsiz bir veritabanı açın. SQL Editöründe <code>products</code> ve <code>treatment_logs</code> tablolarını oluşturun. REST API URL'nizi doğrudan webhook ucu olarak kullanabilirsiniz.</li>
-                    <li><strong>Kendi Sunucunuza Geçiş (Self-Hosted Migration):</strong> Google Sheets veya Supabase'den ayrılmak istediğinizde, Firebase sekmesindeki <em>"Tüm Verileri Yedekle (JSON)"</em> butonuna basın. İndirilen JSON dosyasını kendi PostgreSQL sunucunuza <code>psql -c "\copy ..."</code> veya JSON import ile doğrudan aktarabilirsiniz.</li>
-                    <li><strong>Özel HBYS / Klinik Yazılımı Köprüsü:</strong> VetAssist açık REST mimarisi kullanır. Kendi yazılımınıza <code>GET /pull</code> (ürün/cari listesi döndüren) ve <code>POST /push</code> (kesilen adisyonları alan) iki uç ekleyerek VetAssist ile anında haberleşebilirsiniz.</li>
+                    <li data-i18n="ss_cloud_s1"><strong>Supabase Kurulumu:</strong> <strong>supabase.com</strong> üzerinde ücretsiz bir veritabanı açın. SQL Editöründe <code>products</code> ve <code>treatment_logs</code> tablolarını oluşturun. REST API URL'nizi doğrudan webhook ucu olarak kullanabilirsiniz.</li>
+                    <li data-i18n="ss_cloud_s2"><strong>Kendi Sunucunuza Geçiş (Self-Hosted Migration):</strong> Google Sheets veya Supabase'den ayrılmak istediğinizde, Firebase sekmesindeki <em>"Tüm Verileri Yedekle (JSON)"</em> butonuna basın. İndirilen JSON dosyasını kendi PostgreSQL sunucunuza <code>psql -c "\copy ..."</code> veya JSON import ile doğrudan aktarabilirsiniz.</li>
+                    <li data-i18n="ss_cloud_s3"><strong>Özel HBYS / Klinik Yazılımı Köprüsü:</strong> VetAssist açık REST mimarisi kullanır. Kendi yazılımınıza <code>GET /pull</code> (ürün/cari listesi döndüren) ve <code>POST /push</code> (kesilen adisyonları alan) iki uç ekleyerek VetAssist ile anında haberleşebilirsiniz.</li>
                   </ol>
                   <div class="sync-guide-tip">
-                    <span>🔒</span> <span>Veri Bağımsızlığı: VetAssist verilerinizi hiçbir tescilli formatta kilitlemez; istediğiniz an tüm verilerinizi açık standart JSON ve CSV olarak dışa aktarabilirsiniz.</span>
+                    <span>🔒</span> <span data-i18n="ss_cloud_tip">Veri Bağımsızlığı: VetAssist verilerinizi hiçbir tescilli formatta kilitlemez; istediğiniz an tüm verilerinizi açık standart JSON ve CSV olarak dışa aktarabilirsiniz.</span>
                   </div>
                 </div>
               </div>
@@ -1250,23 +1251,23 @@
                 <div class="sync-accordion-header-left">
                   <span class="sync-accordion-icon">📄</span>
                   <div>
-                    <span class="sync-accordion-title">Yerel CSV / Excel Dosyaları</span>
-                    <span class="sync-accordion-subtitle">Masaüstü Excel tabloları ile internetsiz içe ve dışa aktarım</span>
+                    <span data-i18n="ss_csv_title" class="sync-accordion-title">Yerel CSV / Excel Dosyaları</span>
+                    <span data-i18n="ss_csv_badge" class="badge sync-accordion-badge">Yerel / Offline</span>
+                    <span data-i18n="ss_csv_sub" class="sync-accordion-subtitle">Masaüstü Excel tabloları ile internetsiz içe ve dışa aktarım</span>
                   </div>
                 </div>
                 <div class="sync-accordion-header-right">
-                  <span class="badge" style="background:rgba(100,116,139,0.15); color:var(--text-muted); font-size:0.7rem; font-weight:700; padding:3px 8px; border-radius:12px;">Yerel / Offline</span>
                   <span class="sync-accordion-chevron">▼</span>
                 </div>
               </summary>
               <div class="sync-accordion-body">
-                <p class="section-desc" style="font-size:0.75rem; margin-bottom:10px; line-height:1.4;">
+                <p data-i18n="ss_csv_desc" class="section-desc" style="font-size:0.75rem; margin-bottom:10px; line-height:1.4;">
                   Mevcut Excel veya CSV ilaç listenizi doğrudan cihazınızdan içeri aktarın veya güncel envanterinizi Excel'de açmak üzere dışa aktarın.
                 </p>
 
                 <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
                   <label class="btn btn-outline-secondary btn-sm" style="cursor:pointer; font-size:0.78rem;">
-                    <span>📥</span> <span>CSV Dosyası Yükle</span>
+                    <span>📥</span> <span data-i18n="ss_csv_upload">CSV Dosyası Yükle</span>
                     <input type="file" id="drawerCsvFileInput" accept=".csv" style="display:none;">
                   </label>
                 </div>
@@ -1274,16 +1275,16 @@
                 <!-- Kurulum Rehberi -->
                 <div class="sync-guide-card">
                   <div class="sync-guide-title">
-                    <span>📖</span> <span>CSV & Excel İçe Aktarım Rehberi</span>
+                    <span>📖</span> <span data-i18n="ss_csv_guide_title">CSV & Excel İçe Aktarım Rehberi</span>
                   </div>
                   <ol class="sync-guide-steps">
-                    <li><strong>Excel Şablonunu Hazırlayın:</strong> Excel dosyanızın ilk satırında <code>İlaç Adı</code>, <code>Stok</code>, <code>Fiyat</code>, <code>KDV</code>, <code>Kategori</code>, <code>Barkod</code> sütun başlıklarının yer almasına özen gösterin.</li>
-                    <li><strong>CSV Olarak Kaydedin:</strong> Excel'de <em>Dosya &gt; Farklı Kaydet &gt; CSV (Virgülle Ayrılmış) (*.csv)</em> veya <em>CSV UTF-8</em> formatında kaydedin.</li>
-                    <li><strong>İçeri Aktarın:</strong> Yukarıdaki <em>"CSV Dosyası Yükle"</em> butonuna basarak dosyanızı seçin. Sistem mevcut ilaçlarınızı silmez; aynı barkod veya isimdekileri günceller, yeni ilaçları ekler.</li>
-                    <li><strong>Veri Güvenliği:</strong> Kurumsal fiyat ve maliyet listelerinin yetkisiz dışa aktarımını önlemek amacıyla toplu liste indirme mobil arayüzden sınırlandırılmıştır.</li>
+                    <li data-i18n="ss_csv_s1"><strong>Excel Şablonunu Hazırlayın:</strong> Excel dosyanızın ilk satırında <code>İlaç Adı</code>, <code>Stok</code>, <code>Fiyat</code>, <code>KDV</code>, <code>Kategori</code>, <code>Barkod</code> sütun başlıklarının yer almasına özen gösterin.</li>
+                    <li data-i18n="ss_csv_s2"><strong>CSV Olarak Kaydedin:</strong> Excel'de <em>Dosya &gt; Farklı Kaydet &gt; CSV (Virgülle Ayrılmış) (*.csv)</em> veya <em>CSV UTF-8</em> formatında kaydedin.</li>
+                    <li data-i18n="ss_csv_s3"><strong>İçeri Aktarın:</strong> Yukarıdaki <em>"CSV Dosyası Yükle"</em> butonuna basarak dosyanızı seçin. Sistem mevcut ilaçlarınızı silmez; aynı barkod veya isimdekileri günceller, yeni ilaçları ekler.</li>
+                    <li data-i18n="ss_csv_s4"><strong>Veri Güvenliği:</strong> Kurumsal fiyat ve maliyet listelerinin yetkisiz dışa aktarımını önlemek amacıyla toplu liste indirme mobil arayüzden sınırlandırılmıştır.</li>
                   </ol>
                   <div class="sync-guide-tip">
-                    <span>💡</span> <span>İpucu: Sayısal fiyat ve stok değerlerinde Türkçe virgül (,) veya standart nokta (.) kullanılabilir; VetAssist her ikisini de otomatik tanır.</span>
+                    <span>💡</span> <span data-i18n="ss_csv_tip">İpucu: Sayısal fiyat ve stok değerlerinde Türkçe virgül (,) veya standart nokta (.) kullanılabilir; VetAssist her ikisini de otomatik tanır.</span>
                   </div>
                 </div>
               </div>
@@ -1311,12 +1312,12 @@
           <form id="clinicSettingsForm">
             <div class="form-group">
               <label class="form-label" for="settingClinicName" data-i18n="settings_clinic_name">Klinik / Hekim Ünvanı</label>
-              <input type="text" id="settingClinicName" class="form-input" value="" placeholder="Klinik veya Hekim Ünvanı">
+              <input data-i18n-placeholder="ui_070" type="text" id="settingClinicName" class="form-input" value="" placeholder="Klinik veya Hekim Ünvanı">
             </div>
 
             <div class="form-group">
               <label class="form-label" for="settingBankName" data-i18n="settings_bank_name">Banka Adı</label>
-              <input type="text" id="settingBankName" class="form-input" value="" placeholder="Banka Adı">
+              <input data-i18n-placeholder="ui_071" type="text" id="settingBankName" class="form-input" value="" placeholder="Banka Adı">
             </div>
 
             <div class="form-group">
@@ -1326,12 +1327,12 @@
 
             <div class="form-group">
               <label class="form-label" for="settingAddress" data-i18n="settings_address">İşletme / Klinik Adresi</label>
-              <input type="text" id="settingAddress" class="form-input" value="" placeholder="İşletme / Klinik Adresi">
+              <input data-i18n-placeholder="ui_072" type="text" id="settingAddress" class="form-input" value="" placeholder="İşletme / Klinik Adresi">
             </div>
 
             <div class="form-group">
               <label class="form-label" for="settingPhone" data-i18n="settings_phone">İletişim Telefonu (WhatsApp)</label>
-              <input type="text" id="settingPhone" class="form-input text-mono" value="" placeholder="Telefon">
+              <input data-i18n-placeholder="ui_073" type="text" id="settingPhone" class="form-input text-mono" value="" placeholder="Telefon">
             </div>
 
             <div style="margin-top:14px;">
@@ -1353,11 +1354,11 @@
           <div id="desktopUpdateCard" class="desk-update-card" hidden>
             <div class="desk-update-head">
               <strong>💻 Masaüstü sürümü <span id="desktopUpdateVersion"></span></strong>
-              <button type="button" id="btnDesktopUpdateCheck" class="btn btn-outline-primary btn-sm">Güncellemeleri denetle</button>
+              <button data-i18n="ui_012" type="button" id="btnDesktopUpdateCheck" class="btn btn-outline-primary btn-sm">Güncellemeleri denetle</button>
             </div>
             <p class="desk-update-status" id="desktopUpdateStatus" role="status" aria-live="polite"></p>
-            <button type="button" id="btnDesktopUpdateInstall" class="btn btn-primary btn-sm" hidden>Yeniden başlat ve güncelle</button>
-            <p class="desk-update-note">Güncellemeler otomatik denetlenir ve arka planda indirilir. Hemen yeniden başlatmazsanız uygulamayı kapattığınızda kurulur; verileriniz yerinde kalır.</p>
+            <button type="button" id="btnDesktopUpdateInstall" class="btn btn-primary btn-sm" hidden data-i18n="ui_084">Yeniden başlat ve güncelle</button>
+            <p data-i18n="ui_013" class="desk-update-note">Güncellemeler otomatik denetlenir ve arka planda indirilir. Hemen yeniden başlatmazsanız uygulamayı kapattığınızda kurulur; verileriniz yerinde kalır.</p>
           </div>
 
           <!-- Tohumlama & E-Islah Modülü Aç / Kapat (Yalnızca TR) -->
@@ -1384,15 +1385,6 @@
                 <input type="checkbox" id="settingItsModuleToggle" checked style="width:22px; height:22px; accent-color:#0284c7; cursor:pointer;">
               </label>
             </div>
-          </div>
-
-          <!-- Görünüm Teması / App Theme -->
-          <div class="form-group" style="margin-bottom:14px;">
-            <label class="form-label" for="settingThemeStyle" data-i18n="settings_theme_style_label">🎨 Görünüm Teması / App Theme</label>
-            <select id="settingThemeStyle" class="form-select text-bold">
-              <option value="ios" data-i18n="theme_style_default">✨ Varsayılan Tema</option>
-              <option value="classic" data-i18n="theme_style_classic">☀️ Klasik Tema</option>
-            </select>
           </div>
 
           <!-- Uygulama Dili -->
@@ -1447,9 +1439,16 @@
             <button type="button" id="openGuideModalBtn" class="btn btn-outline" style="font-size:0.75rem; padding:5px 12px; border-radius:20px; border-color:var(--primary); color:var(--primary);">
               <span data-i18n="guide_btn_title">📖 Kullanım Kılavuzu</span>
             </button>
-            <a href="https://sites.google.com/d/17dYGaGlT2j_FXkCMffl7jOLWJkx5dJpY/p/1_l2H7LDnRSEo8GApEAaIWjhrmNAns9P_/edit" id="privacyPolicyLink" target="_blank" style="font-size:0.75rem; color:var(--text-muted); text-decoration:underline; display:inline-flex; align-items:center; gap:4px;">
+            <button type="button" id="privacyPolicyLink" style="background:none; border:none; cursor:pointer; font-size:0.75rem; color:var(--text-muted); text-decoration:underline; display:inline-flex; align-items:center; gap:4px;">
               <span>🔒</span> <span data-i18n="privacy_policy_title">Gizlilik Politikası</span>
-            </a>
+            </button>
+          </div>
+
+          <!-- Hakkında: sürüm ve yapımcı -->
+          <div class="about-card">
+            <div class="about-title" data-i18n="about_title">ℹ️ Hakkında</div>
+            <div class="about-line"><strong>VetAssist</strong> <span id="appVersionBadge"><span data-i18n="version_text">v1.0.23</span></span></div>
+            <div class="about-line" data-i18n="about_developer">Yapımcı: Dogan Software</div>
           </div>
         </div>
 
@@ -1531,7 +1530,7 @@
         <div id="visualReceiptWrapper" class="receipt-paper-wrapper">
           <div id="receiptPaper" class="receipt-paper">
             <div class="receipt-header-center">
-              <h2 class="receipt-brand-title" id="receiptPreviewTitle">VETERİNER HİZMET DETAYI</h2>
+              <h2 class="receipt-brand-title" id="receiptPreviewTitle" data-i18n="receipt_default_title">VETERİNER HİZMET DETAYI</h2>
               <div class="receipt-date-time" id="receiptDateTime"></div>
               <div id="receiptCustomerRow" class="receipt-customer-line" style="display:none; font-size:11px; margin-top:3px;">
                 <strong data-i18n="receipt_customer_label">Hasta Sahibi / Müşteri:</strong> <span id="receiptCustomerName"></span>
@@ -1631,7 +1630,7 @@
           </div>
           <div class="form-group">
             <label class="form-label" for="editProdCategory" data-i18n="prod_category_label">Kategori</label>
-            <input type="text" id="editProdCategory" class="form-input" placeholder="Örn: Serum & Sıvılar" list="categorySuggestions">
+            <input data-i18n-placeholder="ui_074" type="text" id="editProdCategory" class="form-input" placeholder="Örn: Serum & Sıvılar" list="categorySuggestions">
             <datalist id="categorySuggestions">
               <option value="Serum & Sıvılar">
               <option value="Vitamin & Mineral">
@@ -1679,7 +1678,7 @@
         
         <div class="form-group">
           <label class="form-label" for="editParamName" data-i18n="param_name_label">Kalem / Parametre Adı *</label>
-          <input type="text" id="editParamName" class="form-input" placeholder="Örn: Gece Nöbet Farkı, Acil Müdahale" required>
+          <input data-i18n-placeholder="ui_075" type="text" id="editParamName" class="form-input" placeholder="Örn: Gece Nöbet Farkı, Acil Müdahale" required>
         </div>
 
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
@@ -1751,7 +1750,7 @@
               <option value="🐕">🐕</option>
               <option value="🐈">🐈</option>
             </select>
-            <input type="text" id="presetNameInput" class="form-input" placeholder="Örn: Doğum Sonrası Bakım, Rutin Parazit..." required style="flex:1;">
+            <input data-i18n-placeholder="ui_076" type="text" id="presetNameInput" class="form-input" placeholder="Örn: Doğum Sonrası Bakım, Rutin Parazit..." required style="flex:1;">
           </div>
         </div>
 
@@ -1764,7 +1763,7 @@
           
           <div class="search-input-group" style="margin-bottom:8px;">
             <span class="search-icon">🔍</span>
-            <input type="text" id="presetItemSearch" class="form-input" placeholder="İlaç veya malzeme ara..." style="font-size:0.85rem; padding:8px 12px 8px 36px;">
+            <input data-i18n-placeholder="ui_077" type="text" id="presetItemSearch" class="form-input" placeholder="İlaç veya malzeme ara..." style="font-size:0.85rem; padding:8px 12px 8px 36px;">
           </div>
 
           <div id="presetItemsPickerList" style="display:flex; flex-direction:column; gap:6px; max-height:220px; overflow-y:auto; padding-right:4px;">
@@ -1816,7 +1815,7 @@
           <p class="section-desc" style="font-size:0.8rem; margin:0;" data-i18n="guide_sec_offline_desc">İnternetin çekmediği ahır ve köylerde tüm hesaplama ve adisyon işlevleri kesintisiz olarak çalışır.</p>
         </div>
 
-        <div style="text-align:center; padding:12px 0 6px 0; color:var(--text-muted); font-size:0.75rem;">
+        <div data-i18n="ui_014" style="text-align:center; padding:12px 0 6px 0; color:var(--text-muted); font-size:0.75rem;">
           VetAssist &bull; Saha Veteriner Hekim Asistanı
         </div>
       </div>
@@ -1824,6 +1823,20 @@
   </div>
 
   <!-- ============================================== -->
+  <!-- MODAL 6b: GİZLİLİK POLİTİKASI (uygulama içi, seçili dilde; internet gerekmez) -->
+  <div id="privacyPolicyModal" class="modal-backdrop" style="display:none;">
+    <div class="modal-container" style="max-width: 560px;">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title" data-i18n="privacy_policy_title">Gizlilik Politikası</h3>
+          <p class="modal-subtitle" data-i18n="pp_updated">Son güncelleme: 14 Aralık 2026</p>
+        </div>
+        <button class="btn-modal-close" id="closePrivacyModalBtn">✕</button>
+      </div>
+      <div class="modal-body scrollable privacy-body" style="max-height: 68vh;" data-i18n="pp_body"></div>
+    </div>
+  </div>
+
   <!-- MODAL 7: GOOGLE PLAY KAPALI TEST DOĞRULAMA PENCERESİ -->
   <!-- ============================================== -->
   <div id="closedTesterPromptModal" class="modal-backdrop" style="display:none; z-index: 10000;">
@@ -1834,32 +1847,32 @@
             🧪
           </div>
           <div>
-            <h3 class="modal-title" style="font-size:1rem;">Kapalı Test Doğrulaması</h3>
-            <p class="modal-subtitle" style="font-size:0.75rem;">Google Play 14 Günlük Testçi Takip Sistemi</p>
+            <h3 data-i18n="ui_015" class="modal-title" style="font-size:1rem;">Kapalı Test Doğrulaması</h3>
+            <p data-i18n="ui_016" class="modal-subtitle" style="font-size:0.75rem;">Google Play 14 Günlük Testçi Takip Sistemi</p>
           </div>
         </div>
         <button class="btn-modal-close" onclick="window.testerTracker.dismissPrompt()">✕</button>
       </div>
 
       <div class="modal-body" style="padding: 16px 20px; font-size:0.85rem; line-height:1.45; color:var(--text-muted);">
-        <p style="margin-bottom:12px;">
+        <p data-i18n="ui_017" style="margin-bottom:12px;">
           VetAssist'i test ettiğiniz için teşekkürler! Google Play'in <strong>14 günlük aktiflik kuralının</strong> eksiksiz sayılması için test grubuna katıldığınız Gmail adresinizi girmeniz yeterlidir:
         </p>
 
         <div class="form-group" style="margin-bottom:10px;">
-          <label class="form-label" for="testerPromptEmailInput" style="font-size:0.8rem; font-weight:700; color:var(--text-main);">Google Play Test E-postanız:</label>
-          <input type="email" id="testerPromptEmailInput" class="form-input text-mono" placeholder="ornek@gmail.com" required style="padding:10px 14px; font-size:0.9rem; font-weight:600;">
+          <label data-i18n="ui_018" class="form-label" for="testerPromptEmailInput" style="font-size:0.8rem; font-weight:700; color:var(--text-main);">Google Play Test E-postanız:</label>
+          <input data-i18n-placeholder="ui_078" type="email" id="testerPromptEmailInput" class="form-input text-mono" placeholder="ornek@gmail.com" required style="padding:10px 14px; font-size:0.9rem; font-weight:600;">
         </div>
 
-        <div style="font-size:0.75rem; color:var(--text-light); background:var(--primary-bg); padding:8px 12px; border-radius:8px; border:1px solid rgba(2,132,199,0.2);">
+        <div data-i18n="ui_019" style="font-size:0.75rem; color:var(--text-light); background:var(--primary-bg); padding:8px 12px; border-radius:8px; border:1px solid rgba(2,132,199,0.2);">
           💡 <em>Her uygulama açılışında katılımınız otomatik olarak yeşil tik (✅) ile doğrulanacaktır.</em>
         </div>
       </div>
 
       <div class="modal-footer" style="padding: 12px 20px; display:flex; justify-content:space-between; align-items:center;">
-        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="window.testerTracker.dismissPrompt()">Daha Sonra</button>
+        <button data-i18n="ui_020" type="button" class="btn btn-outline-secondary btn-sm" onclick="window.testerTracker.dismissPrompt()">Daha Sonra</button>
         <button type="button" class="btn btn-primary btn-sm" onclick="window.testerTracker.submitPrompt()" style="padding:8px 16px;">
-          <span>✅ Doğrula & Başla</span>
+          <span data-i18n="ui_021">✅ Doğrula & Başla</span>
         </button>
       </div>
     </div>
@@ -1899,8 +1912,8 @@
 
         <!-- Consumptions Table Section -->
         <div class="report-section-header" style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
-          <h4 style="font-size:0.86rem; font-weight:800; color:var(--text-main);">📦 Tüketilen İlaç & Sarf Malzemeler</h4>
-          <small style="font-size:0.72rem; color:var(--text-muted);">Miktarları +/- ile ayarlayabilirsiniz</small>
+          <h4 data-i18n="ui_022" style="font-size:0.86rem; font-weight:800; color:var(--text-main);">📦 Tüketilen İlaç & Sarf Malzemeler</h4>
+          <small data-i18n="ui_023" style="font-size:0.72rem; color:var(--text-muted);">Miktarları +/- ile ayarlayabilirsiniz</small>
         </div>
 
         <div id="reportConsumptionsContainer" class="report-consumptions-list" style="display:flex; flex-direction:column; gap:8px; margin-bottom:16px;">
@@ -1909,10 +1922,10 @@
 
         <!-- Export Buttons Section (Google Sheets / CSV) -->
         <div class="glass-card" style="padding:12px; margin-bottom:12px; background:rgba(2,132,199,0.05); border:1px solid rgba(2,132,199,0.2);">
-          <div style="font-size:0.78rem; font-weight:700; color:var(--text-main); margin-bottom:6px;">
+          <div data-i18n="ui_024" style="font-size:0.78rem; font-weight:700; color:var(--text-main); margin-bottom:6px;">
             📋 Google Sheets & Excel Dışa Aktarım
           </div>
-          <p style="font-size:0.72rem; color:var(--text-muted); margin-bottom:10px; line-height:1.4;">
+          <p data-i18n="ui_025" style="font-size:0.72rem; color:var(--text-muted); margin-bottom:10px; line-height:1.4;">
             Google Sheets'te bir sekmeye aktarmak için panoya kopyalayıp doğrudan Ctrl+V ile yapıştırabilir veya CSV dosyasını indirebilirsiniz.
           </p>
           <div style="display:flex; gap:8px;">
@@ -1920,14 +1933,14 @@
               <span>📋</span> <span data-i18n="btn_copy_sheets">Sheets İçin Kopyala</span>
             </button>
             <button type="button" id="btnDownloadReportCsv" class="btn btn-outline-secondary btn-sm" style="flex:1;">
-              <span>📥</span> <span>Raporu İndir</span>
+              <span>📥</span> <span data-i18n="ui_026">Raporu İndir</span>
             </button>
           </div>
         </div>
       </div>
 
       <div class="modal-footer" style="padding: 12px 18px; border-top:1px solid var(--glass-border); display:flex; justify-content:space-between; align-items:center; gap:10px;">
-        <button type="button" class="btn btn-outline-secondary btn-sm" id="cancelConsumptionReportBtn">Vazgeç</button>
+        <button data-i18n="ui_027" type="button" class="btn btn-outline-secondary btn-sm" id="cancelConsumptionReportBtn">Vazgeç</button>
         <button type="button" class="btn btn-primary btn-sm" id="btnConfirmDeductAndArchive" style="padding:8px 18px; font-weight:800;">
           <span data-i18n="btn_confirm_deduct_archive">✅ Stoktan Düş ve Arşivle</span>
         </button>
@@ -1952,9 +1965,9 @@
 
       <div class="modal-body" style="overflow-y:auto; flex:1; padding: 14px 18px;">
         <div id="archiveModalTopActions" style="display:none; margin-bottom:12px; justify-content:space-between; align-items:center; background:rgba(2,132,199,0.06); padding:8px 12px; border-radius:10px; border:1px solid rgba(2,132,199,0.2);">
-          <span style="font-size:0.78rem; color:var(--text-main); font-weight:700;" id="archiveCountSummary">0 Arşivlenmiş Dönem</span>
+          <span style="font-size:0.78rem; color:var(--text-main); font-weight:700;" id="archiveCountSummary"></span>
           <button type="button" class="btn btn-outline-primary btn-xs" id="btnExportAllArchivesModal" style="font-weight:700; padding:5px 10px;">
-            <span>📥</span> <span>Tüm Arşivleri İndir</span>
+            <span>📥</span> <span data-i18n="ui_028">Tüm Arşivleri İndir</span>
           </button>
         </div>
         <div id="archiveBatchesContainer" style="display:flex; flex-direction:column; gap:10px;">
@@ -1964,9 +1977,9 @@
 
       <div class="modal-footer" style="padding: 10px 18px; border-top:1px solid var(--glass-border); display:flex; justify-content:space-between; align-items:center;">
         <button type="button" class="btn btn-outline-primary btn-sm" id="btnExportAllArchivesFooterBtn" style="font-size:0.8rem;">
-          <span>📥</span> <span>Tüm Arşivleri İndir</span>
+          <span>📥</span> <span data-i18n="ui_028">Tüm Arşivleri İndir</span>
         </button>
-        <button type="button" class="btn btn-outline-secondary btn-sm" id="closeArchiveLogsModalFooterBtn">✕ Kapat</button>
+        <button data-i18n="ui_029" type="button" class="btn btn-outline-secondary btn-sm" id="closeArchiveLogsModalFooterBtn">✕ Kapat</button>
       </div>
     </div>
   </div>
@@ -1979,30 +1992,30 @@
       <div class="modal-header">
         <div>
           <h3 class="modal-title" style="display:flex; align-items:center; gap:8px;">
-            <span>⚡</span> <span>2 Yönlü Canlı Google Sheets Entegrasyonu</span>
+            <span>⚡</span> <span data-i18n="ui_030">2 Yönlü Canlı Google Sheets Entegrasyonu</span>
           </h3>
-          <p class="modal-subtitle">Stokları anlık düşme ve adisyon geçmişini tabloya otomatik kaydetme kurulumu.</p>
+          <p data-i18n="ui_031" class="modal-subtitle">Stokları anlık düşme ve adisyon geçmişini tabloya otomatik kaydetme kurulumu.</p>
         </div>
         <button class="btn-modal-close" id="closeAppsScriptModalBtn">✕</button>
       </div>
 
       <div class="modal-body" style="overflow-y:auto; flex:1; padding: 14px 18px;">
         <div class="glass-card" style="padding:12px; margin-bottom:12px; background:rgba(2,132,199,0.06); border:1px solid rgba(2,132,199,0.25);">
-          <strong style="display:block; font-size:0.84rem; color:var(--primary); margin-bottom:4px;">📌 1 Dakikalık Kurulum Adımları:</strong>
+          <strong data-i18n="ui_032" style="display:block; font-size:0.84rem; color:var(--primary); margin-bottom:4px;">📌 1 Dakikalık Kurulum Adımları:</strong>
           <ol style="font-size:0.78rem; color:var(--text-main); margin:0; padding-left:18px; line-height:1.5;">
-            <li>Google Sheets e-tablonuzu açın.</li>
-            <li>Üst menüden: <strong>Uzantılar (Extensions) &gt; Apps Script</strong> seçeneğine tıklayın.</li>
-            <li>Açılan editördeki kodu silip aşağıdaki script kodunu yapıştırın.</li>
-            <li>Sağ üstteki mavi <strong>Dağıt (Deploy) &gt; Yeni dağıtım</strong> butonuna tıklayın.</li>
-            <li>Tür: <strong>Web uygulaması</strong>, Erişim: <strong>Herkes (Anyone)</strong> seçip Dağıt'a basın.</li>
-            <li>Oluşan <strong>Web Uygulaması URL'sini</strong> kopyalayıp VetAssist Ayarlar sekmesine yapıştırın!</li>
+            <li data-i18n="ui_033">Google Sheets e-tablonuzu açın.</li>
+            <li data-i18n="ui_034">Üst menüden: <strong>Uzantılar (Extensions) &gt; Apps Script</strong> seçeneğine tıklayın.</li>
+            <li data-i18n="ui_035">Açılan editördeki kodu silip aşağıdaki script kodunu yapıştırın.</li>
+            <li data-i18n="ui_036">Sağ üstteki mavi <strong>Dağıt (Deploy) &gt; Yeni dağıtım</strong> butonuna tıklayın.</li>
+            <li data-i18n="ui_037">Tür: <strong>Web uygulaması</strong>, Erişim: <strong>Herkes (Anyone)</strong> seçip Dağıt'a basın.</li>
+            <li data-i18n="ui_038">Oluşan <strong>Web Uygulaması URL'sini</strong> kopyalayıp VetAssist Ayarlar sekmesine yapıştırın!</li>
           </ol>
         </div>
 
         <div style="margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;">
-          <label style="font-size:0.8rem; font-weight:700; color:var(--text-main);">📋 Google Apps Script Kodu:</label>
+          <label data-i18n="ui_039" style="font-size:0.8rem; font-weight:700; color:var(--text-main);">📋 Google Apps Script Kodu:</label>
           <button type="button" id="btnCopyAppsScriptCode" class="btn btn-primary btn-sm" style="font-size:0.75rem; padding:4px 10px;">
-            <span>📋 Kodu Kopyala</span>
+            <span data-i18n="ui_040">📋 Kodu Kopyala</span>
           </button>
         </div>
 
@@ -2086,7 +2099,7 @@ function doPost(e) {
       </div>
 
       <div class="modal-footer" style="padding: 10px 18px; border-top:1px solid var(--glass-border); display:flex; justify-content:flex-end;">
-        <button type="button" class="btn btn-outline-secondary btn-sm" id="closeAppsScriptModalFooterBtn">✕ Kapat</button>
+        <button data-i18n="ui_029" type="button" class="btn btn-outline-secondary btn-sm" id="closeAppsScriptModalFooterBtn">✕ Kapat</button>
       </div>
     </div>
   </div>
@@ -2099,9 +2112,9 @@ function doPost(e) {
       <div class="modal-header">
         <div>
           <h3 class="modal-title" style="display:flex; align-items:center; gap:8px;">
-            <span>📥</span> <span id="exportModalTitle">Dışa Aktarma Formatı Seçin</span>
+            <span>📥</span> <span id="exportModalTitle" data-i18n="ui_081">Dışa Aktarma Formatı Seçin</span>
           </h3>
-          <p class="modal-subtitle" id="exportModalSubtitle">Verileri hangi dosya formatında indirmek istersiniz?</p>
+          <p class="modal-subtitle" id="exportModalSubtitle" data-i18n="ui_082">Verileri hangi dosya formatında indirmek istersiniz?</p>
         </div>
         <button class="btn-modal-close" id="closeExportFormatModalBtn">✕</button>
       </div>
@@ -2112,8 +2125,8 @@ function doPost(e) {
           <div style="display:flex; align-items:center; gap:12px;">
             <span style="font-size:1.6rem;">📊</span>
             <div>
-              <strong style="font-size:0.88rem; display:block; color:var(--text-main);">Excel & Sheets Tablosu (.csv)</strong>
-              <small style="font-size:0.73rem; color:var(--text-muted); display:block; margin-top:2px;">Excel, Google Sheets ve Numbers ile doğrudan açılır.</small>
+              <strong data-i18n="ui_041" style="font-size:0.88rem; display:block; color:var(--text-main);">Excel & Sheets Tablosu (.csv)</strong>
+              <small data-i18n="ui_042" style="font-size:0.73rem; color:var(--text-muted); display:block; margin-top:2px;">Excel, Google Sheets ve Numbers ile doğrudan açılır.</small>
             </div>
           </div>
           <span style="font-size:1.2rem; color:var(--primary); font-weight:bold;">›</span>
@@ -2124,8 +2137,8 @@ function doPost(e) {
           <div style="display:flex; align-items:center; gap:12px;">
             <span style="font-size:1.6rem;">📋</span>
             <div>
-              <strong style="font-size:0.88rem; display:block; color:var(--text-main);">JSON Ham Veri (.json)</strong>
-              <small style="font-size:0.73rem; color:var(--text-muted); display:block; margin-top:2px;">Tüm reçete, müşteri ve ilaç detaylarını içeren yedek veri.</small>
+              <strong data-i18n="ui_043" style="font-size:0.88rem; display:block; color:var(--text-main);">JSON Ham Veri (.json)</strong>
+              <small data-i18n="ui_044" style="font-size:0.73rem; color:var(--text-muted); display:block; margin-top:2px;">Tüm reçete, müşteri ve ilaç detaylarını içeren yedek veri.</small>
             </div>
           </div>
           <span style="font-size:1.2rem; color:#d97706; font-weight:bold;">›</span>
@@ -2136,8 +2149,8 @@ function doPost(e) {
           <div style="display:flex; align-items:center; gap:12px;">
             <span style="font-size:1.6rem;">📄</span>
             <div>
-              <strong style="font-size:0.88rem; display:block; color:var(--text-main);">Metin / Yazdırılabilir Rapor (.txt)</strong>
-              <small style="font-size:0.73rem; color:var(--text-muted); display:block; margin-top:2px;">WhatsApp, e-posta veya yazdırma için okunaklı metin dökümü.</small>
+              <strong data-i18n="ui_045" style="font-size:0.88rem; display:block; color:var(--text-main);">Metin / Yazdırılabilir Rapor (.txt)</strong>
+              <small data-i18n="ui_046" style="font-size:0.73rem; color:var(--text-muted); display:block; margin-top:2px;">WhatsApp, e-posta veya yazdırma için okunaklı metin dökümü.</small>
             </div>
           </div>
           <span style="font-size:1.2rem; color:#10b981; font-weight:bold;">›</span>
@@ -2145,13 +2158,11 @@ function doPost(e) {
       </div>
 
       <div class="modal-footer" style="padding: 10px 18px; border-top:1px solid var(--glass-border); display:flex; justify-content:flex-end;">
-        <button type="button" class="btn btn-outline-secondary btn-sm" id="closeExportFormatModalFooterBtn">✕ Vazgeç</button>
+        <button data-i18n="ui_047" type="button" class="btn btn-outline-secondary btn-sm" id="closeExportFormatModalFooterBtn">✕ Vazgeç</button>
       </div>
     </div>
   </div>
 
-  <!-- Floating Version Indicator (Right Bottom) -->
-  <div class="floating-version-tag" id="appVersionBadge"><span data-i18n="version_text">v1.0.20</span></div>
 
   <!-- Toast Notification -->
   <div id="toastNotification" class="toast" style="display:none;"></div>
@@ -2160,12 +2171,12 @@ function doPost(e) {
   <div id="syncraQrScanModal" class="modal-backdrop" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.85); z-index:9999; align-items:center; justify-content:center; padding:16px;">
     <div class="glass-card" style="width:100%; max-width:400px; background:#ffffff; border-radius:16px; overflow:hidden; box-shadow:0 20px 40px rgba(0,0,0,0.3); border:1px solid #cbd5e1;">
       <div style="padding:14px 16px; background:#0f172a; color:#ffffff; display:flex; justify-content:space-between; align-items:center;">
-        <strong style="font-size:0.9rem;">📷 Syncra QR Kodunu Tara</strong>
+        <strong data-i18n="ui_048" style="font-size:0.9rem;">📷 Syncra QR Kodunu Tara</strong>
         <button type="button" id="btnCloseSyncraQrModal" style="background:none; border:none; color:#ffffff; font-size:1.2rem; cursor:pointer;">✕</button>
       </div>
       <div style="padding:16px; text-align:center;">
         <div id="syncraQrReader" style="width:100%; min-height:260px; background:#000000; border-radius:10px; overflow:hidden;"></div>
-        <p style="font-size:0.75rem; color:var(--text-muted); margin-top:10px;">
+        <p data-i18n="ui_049" style="font-size:0.75rem; color:var(--text-muted); margin-top:10px;">
           Kamerayı Syncra ERP ekranındaki QR koda hizalayın. Otomatik algılanır.
         </p>
       </div>
@@ -2361,7 +2372,7 @@ function doPost(e) {
         <div style="display:flex; align-items:center; gap:8px;">
           <span style="font-size:1.3rem;">👥</span>
           <div>
-            <h3 class="modal-title" style="margin:0; font-size:1.05rem; font-weight:800; color:var(--text-main);">Cari Hesaplar & Bakiyeler</h3>
+            <h3 data-i18n="ui_004" class="modal-title" style="margin:0; font-size:1.05rem; font-weight:800; color:var(--text-main);">Cari Hesaplar & Bakiyeler</h3>
             <span id="carilerCountSubtitle" style="font-size:0.75rem; color:var(--text-muted);">0 Kayıtlı Cari</span>
           </div>
         </div>
@@ -2371,16 +2382,16 @@ function doPost(e) {
       <!-- Quick Filter & Search Bar -->
       <div style="padding:10px 14px; background:var(--glass-bg-alt); border-bottom:1px solid var(--glass-border-subtle); display:flex; flex-direction:column; gap:8px;">
         <div style="display:flex; gap:8px;">
-          <input type="text" id="carilerSearchInput" class="form-input" placeholder="İsim veya firma ara..." style="flex:1; padding:7px 10px; font-size:0.85rem;">
-          <button type="button" id="carilerSortToggleBtn" class="btn btn-outline-secondary btn-sm" title="Sıralama Değiştir" style="white-space:nowrap; font-size:0.78rem;">
+          <input data-i18n-placeholder="ui_079" type="text" id="carilerSearchInput" class="form-input" placeholder="İsim veya firma ara..." style="flex:1; padding:7px 10px; font-size:0.85rem;">
+          <button data-i18n-title="ui_080" type="button" id="carilerSortToggleBtn" class="btn btn-outline-secondary btn-sm" title="Sıralama Değiştir" style="white-space:nowrap; font-size:0.78rem;">
             <span>↕️</span> <span id="carilerSortLabel">Açık Tutara Göre (Azalan)</span>
           </button>
         </div>
         <div style="display:flex; gap:6px; overflow-x:auto; padding-bottom:2px;">
-          <button type="button" class="cari-filter-chip active" data-filter="all">Tümü</button>
-          <button type="button" class="cari-filter-chip" data-filter="debtors">🔴 Alacaklarımız (&gt;0)</button>
-          <button type="button" class="cari-filter-chip" data-filter="creditors">🔵 Vereceklerimiz</button>
-          <button type="button" class="cari-filter-chip" data-filter="zero">🟢 Sıfır Bakiye</button>
+          <button data-i18n="ui_050" type="button" class="cari-filter-chip active" data-filter="all">Tümü</button>
+          <button data-i18n="ui_051" type="button" class="cari-filter-chip" data-filter="debtors">🔴 Alacaklarımız (&gt;0)</button>
+          <button data-i18n="ui_052" type="button" class="cari-filter-chip" data-filter="creditors">🔵 Vereceklerimiz</button>
+          <button data-i18n="ui_053" type="button" class="cari-filter-chip" data-filter="zero">🟢 Sıfır Bakiye</button>
         </div>
       </div>
 
@@ -2396,15 +2407,15 @@ function doPost(e) {
         </div>
         <div class="cariler-totals-grid">
           <div class="cariler-total-item receivable">
-            <span class="total-label">Toplam Alacak</span>
+            <span data-i18n="ui_054" class="total-label">Toplam Alacak</span>
             <span class="total-val" id="carilerTotalReceivable">0,00 ₺</span>
           </div>
           <div class="cariler-total-item payable">
-            <span class="total-label">Toplam Verecek</span>
+            <span data-i18n="ui_055" class="total-label">Toplam Verecek</span>
             <span class="total-val" id="carilerTotalPayable">0,00 ₺</span>
           </div>
           <div class="cariler-total-item net">
-            <span class="total-label">Net Bakiye</span>
+            <span data-i18n="ui_056" class="total-label">Net Bakiye</span>
             <span class="total-val" id="carilerTotalNet">0,00 ₺</span>
           </div>
         </div>
@@ -2427,12 +2438,12 @@ function doPost(e) {
   <!-- Masaüstü: güncelleme hazır bildirimi -->
   <div id="updateBanner" class="update-banner" role="status" aria-live="polite" hidden>
     <div class="update-banner-text">
-      <strong id="updateBannerTitle">Yeni sürüm hazır</strong>
-      <span>Yeniden başlatınca kurulur (birkaç saniye). Sonra derseniz uygulamayı kapattığınızda kurulur.</span>
+      <strong id="updateBannerTitle" data-i18n="ui_083">Yeni sürüm hazır</strong>
+      <span data-i18n="ui_057">Yeniden başlatınca kurulur (birkaç saniye). Sonra derseniz uygulamayı kapattığınızda kurulur.</span>
     </div>
     <div class="update-banner-actions">
-      <button type="button" id="btnUpdateBannerLater" class="btn btn-outline-secondary btn-sm">Sonra</button>
-      <button type="button" id="btnUpdateBannerRestart" class="btn btn-primary btn-sm">Yeniden başlat</button>
+      <button data-i18n="ui_058" type="button" id="btnUpdateBannerLater" class="btn btn-outline-secondary btn-sm">Sonra</button>
+      <button data-i18n="ui_059" type="button" id="btnUpdateBannerRestart" class="btn btn-primary btn-sm">Yeniden başlat</button>
     </div>
   </div>
   <script src="datasource.js"></script>

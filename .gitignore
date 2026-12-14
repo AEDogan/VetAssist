@@ -36,3 +36,10 @@ android/google_play_key.json
 *.jks
 keystore_parola.txt
 sample_data.csv
+
+# R8 ara dosyalari
+/android/jar_rules/
+/android/aapt_rules.txt
+/android/r8_inputs.txt
+/android/mapping.txt
+/android/r8_out/

@@ -15,6 +15,11 @@
 const VET_FIREBASE_AYAR = 'vetassist_firebase_config_v1';
 const VET_FIREBASE_BAGLI_UID = 'vetassist_firebase_bagli_uid_v1';
 const VET_FIREBASE_ONCESI_YEDEK = 'vetassist_firebase_oncesi_yedek_v1';
+// VetAssist'in kendi bulut projesi (Doğan Software). Doluysa kullanıcı yalnız e-posta/şifre ile girer;
+// ayar kodu ve kurulum rehberi gizlenir. Her işletmenin verisi kendi uid'i altında, kurallarla ayrık durur.
+// Boşsa (null) eski elle kurulum (kendi Firebase projesi) yolu gösterilir.
+const VET_FIREBASE_YERLESIK = null; // { apiKey: '…', authDomain: '…', projectId: '…', appId: '…' }
+const vetFirebaseYerlesik = () => (typeof window !== 'undefined' && window.VETASSIST_FIREBASE_YERLESIK) || VET_FIREBASE_YERLESIK;
 // Yalnız testler için: "firestoreHost:port,authHost:port" (Firebase yerel test ortamı)
 const VET_FIREBASE_TEST_ORTAMI = 'vetassist_firebase_emulator_v1';
 
@@ -81,8 +86,8 @@ class VeriKaynagi {
     return new Promise((coz, reddet) => {
       const s = document.createElement('script');
       s.src = 'vendor/firebase-vet.min.js';
-      s.onload = () => window.VetFirebase ? coz(window.VetFirebase) : reddet(new Error('Firebase kütüphanesi yüklenemedi'));
-      s.onerror = () => reddet(new Error('Firebase kütüphanesi bulunamadı'));
+      s.onload = () => window.VetFirebase ? coz(window.VetFirebase) : reddet(new Error(tx('Firebase kütüphanesi yüklenemedi', 'Firebase library could not be loaded')));
+      s.onerror = () => reddet(new Error(tx('Firebase kütüphanesi bulunamadı', 'Firebase library not found')));
       document.head.appendChild(s);
     });
   }
@@ -141,9 +146,10 @@ class VeriKaynagi {
   // ---------- Giriş / bağlantı ----------
   /** yeniHesap=true: hesap oluşturur. İlk bağlanmada bulut boşsa bu cihazın verisi yüklenir, doluysa buluttaki alınır. */
   async baglan({ ayarMetni, eposta, sifre, yeniHesap }) {
-    const ayar = VeriKaynagi.ayarKodunuCoz(ayarMetni);
-    if (!ayar) throw new Error('Ayar kodu okunamadı. Firebase\'deki "firebaseConfig = { ... }" bloğunun tamamını yapıştırın (apiKey ve projectId gerekli).');
-    if (!eposta || !sifre) throw new Error('E-posta ve şifre girin.');
+    const yerlesik = vetFirebaseYerlesik();
+    const ayar = (yerlesik && !(ayarMetni || '').trim()) ? Object.assign({}, yerlesik) : VeriKaynagi.ayarKodunuCoz(ayarMetni);
+    if (!ayar) throw new Error(tx('Ayar kodu okunamadı. Firebase\'deki "firebaseConfig = { ... }" bloğunun tamamını yapıştırın (apiKey ve projectId gerekli).', 'Config code could not be read. Paste the whole "firebaseConfig = { ... }" block from Firebase (apiKey and projectId are required).'));
+    if (!eposta || !sifre) throw new Error(tx('E-posta ve şifre girin.', 'Enter your email and password.'));
     const onceki = this.ayar();
     if (onceki && (onceki.projectId !== ayar.projectId || onceki.apiKey !== ayar.apiKey)) await this.kapat();
     localStorage.setItem(VET_FIREBASE_AYAR, JSON.stringify(ayar));
@@ -410,25 +416,25 @@ class VeriKaynagi {
     const kod = (e && e.code) || '';
     const mesaj = (e && e.message) || String(e);
     const tablo = {
-      'auth/invalid-credential': 'E-posta veya şifre hatalı.',
-      'auth/wrong-password': 'Şifre hatalı.',
-      'auth/user-not-found': 'Bu e-postayla hesap yok. İlk cihazda "Hesap oluştur ve bağlan" kullanın.',
-      'auth/email-already-in-use': 'Bu e-postayla hesap zaten var. "Giriş yap ve bağlan" kullanın.',
-      'auth/weak-password': 'Şifre en az 6 karakter olmalı.',
-      'auth/invalid-email': 'E-posta adresi geçersiz.',
-      'auth/operation-not-allowed': 'Firebase\'de E-posta/Şifre girişi açık değil (rehberde 4. adım).',
-      'auth/configuration-not-found': 'Firebase\'de Authentication başlatılmamış (rehberde 4. adım).',
-      'auth/network-request-failed': 'İnternet bağlantısı yok veya Firebase\'e ulaşılamıyor.',
-      'auth/too-many-requests': 'Çok fazla deneme. Biraz bekleyip tekrar deneyin.',
-      'auth/api-key-not-valid.-please-pass-a-valid-api-key.': 'Ayar kodundaki apiKey geçersiz.',
-      'permission-denied': 'Firestore kuralları erişime izin vermiyor (rehberde 3. adım: kuralları yapıştırıp yayınlayın).',
-      'unavailable': 'Firebase\'e şu an ulaşılamıyor; değişiklikler internet gelince gönderilecek.',
-      'failed-precondition': 'Firestore veritabanı oluşturulmamış olabilir (rehberde 2. adım).',
-      'not-found': 'Firestore veritabanı bulunamadı (rehberde 2. adım: veritabanını oluşturun).'
+      'auth/invalid-credential': tx('E-posta veya şifre hatalı.', 'Email or password is incorrect.'),
+      'auth/wrong-password': tx('Şifre hatalı.', 'Wrong password.'),
+      'auth/user-not-found': tx('Bu e-postayla hesap yok. İlk cihazda "Hesap oluştur ve bağlan" kullanın.', 'No account with this email. On the first device, use "Create account and connect".'),
+      'auth/email-already-in-use': tx('Bu e-postayla hesap zaten var. "Giriş yap ve bağlan" kullanın.', 'An account with this email already exists. Use "Sign in and connect".'),
+      'auth/weak-password': tx('Şifre en az 6 karakter olmalı.', 'Password must be at least 6 characters.'),
+      'auth/invalid-email': tx('E-posta adresi geçersiz.', 'Invalid email address.'),
+      'auth/operation-not-allowed': tx('Firebase\'de E-posta/Şifre girişi açık değil (rehberde 4. adım).', 'Email/Password sign-in is not enabled in Firebase (step 4 in the guide).'),
+      'auth/configuration-not-found': tx('Firebase\'de Authentication başlatılmamış (rehberde 4. adım).', 'Authentication has not been set up in Firebase (step 4 in the guide).'),
+      'auth/network-request-failed': tx('İnternet bağlantısı yok veya Firebase\'e ulaşılamıyor.', 'No internet connection, or Firebase cannot be reached.'),
+      'auth/too-many-requests': tx('Çok fazla deneme. Biraz bekleyip tekrar deneyin.', 'Too many attempts. Wait a little and try again.'),
+      'auth/api-key-not-valid.-please-pass-a-valid-api-key.': tx('Ayar kodundaki apiKey geçersiz.', 'The apiKey in the config code is invalid.'),
+      'permission-denied': tx('Firestore kuralları erişime izin vermiyor (rehberde 3. adım: kuralları yapıştırıp yayınlayın).', 'Firestore rules do not allow access (step 3 in the guide: paste and publish the rules).'),
+      'unavailable': tx('Firebase\'e şu an ulaşılamıyor; değişiklikler internet gelince gönderilecek.', 'Firebase cannot be reached right now; changes will be sent when the internet is back.'),
+      'failed-precondition': tx('Firestore veritabanı oluşturulmamış olabilir (rehberde 2. adım).', 'The Firestore database may not have been created (step 2 in the guide).'),
+      'not-found': tx('Firestore veritabanı bulunamadı (rehberde 2. adım: veritabanını oluşturun).', 'Firestore database not found (step 2 in the guide: create the database).')
     };
     if (tablo[kod]) return tablo[kod];
     if (/database \(default\) does not exist|NOT_FOUND/i.test(mesaj)) return tablo['not-found'];
-    if (/api-key-not-valid|API key not valid/i.test(mesaj)) return 'Ayar kodundaki apiKey geçersiz.';
+    if (/api-key-not-valid|API key not valid/i.test(mesaj)) return tx('Ayar kodundaki apiKey geçersiz.', 'The apiKey in the config code is invalid.');
     return mesaj;
   }
 
@@ -440,7 +446,7 @@ class VeriKaynagi {
     return {
       secili: localStorage.getItem('vetassist_sync_mode_v2') === 'firebase',
       ayarVar: !!ayar,
-      projectId: ayar ? ayar.projectId : '',
+      projectId: ayar ? (vetFirebaseYerlesik() && ayar.projectId === vetFirebaseYerlesik().projectId ? 'VetAssist' : ayar.projectId) : '',
       eposta: this.kullanici ? this.kullanici.email : '',
       bagli,
       hazir: Object.values(this.hazir).every(Boolean),
@@ -452,16 +458,17 @@ class VeriKaynagi {
 
   durumMetni() {
     const d = this.durum();
-    if (!d.secili || !d.ayarVar) return { sinif: 'kapali', metin: 'Bağlı değil. Bu cihaz yalnız kendi verisiyle çalışıyor.' };
+    const T = (k, p) => (window.i18n ? window.i18n.t(k, p || {}) : k);
+    if (!d.secili || !d.ayarVar) return { sinif: 'kapali', metin: T('ss_fb_st_off') };
     if (d.hata && !d.bagli) return { sinif: 'hata', metin: '⚠️ ' + d.hata };
     if (!d.eposta) return this.oturumBilindi
-      ? { sinif: 'hata', metin: `Proje: ${d.projectId} • Oturum kapalı: e-posta ve şifreyle "Giriş yap ve bağlan".` }
-      : { sinif: 'bekliyor', metin: `Proje: ${d.projectId} • Oturum açılıyor…` };
-    let metin = `✅ Bağlı: ${d.eposta} • Proje: ${d.projectId}`;
-    if (!d.hazir) metin += ' • veriler alınıyor…';
-    else if (d.bekleyen) metin += ' • ⏳ gönderilmeyi bekleyen değişiklik var (internet gelince gider)';
-    else if (!d.cevrimici) metin += ' • çevrimdışı (son alınan veriler gösteriliyor)';
-    else metin += ' • eşit';
+      ? { sinif: 'hata', metin: T('ss_fb_st_logged_out', { p: d.projectId }) }
+      : { sinif: 'bekliyor', metin: T('ss_fb_st_opening', { p: d.projectId }) };
+    let metin = T('ss_fb_st_connected', { e: d.eposta, p: d.projectId });
+    if (!d.hazir) metin += ' • ' + T('ss_fb_st_loading');
+    else if (d.bekleyen) metin += ' • ' + T('ss_fb_st_pending');
+    else if (!d.cevrimici) metin += ' • ' + T('ss_fb_st_offline');
+    else metin += ' • ' + T('ss_fb_st_synced');
     if (d.hata) metin += ' • ⚠️ ' + d.hata;
     return { sinif: d.hata ? 'hata' : 'bagli', metin };
   }
@@ -483,18 +490,22 @@ class VeriKaynagi {
     if (kurallar) kurallar.textContent = VET_FIREBASE_KURALLARI;
     const ayarGirdi = document.getElementById('firebaseConfigInput');
     const ayar = this.ayar();
-    if (ayarGirdi && ayar && !ayarGirdi.value) ayarGirdi.value = JSON.stringify(ayar, null, 2);
+    const yerlesik = vetFirebaseYerlesik();
+    const kart = document.getElementById('firebaseConfigCard');
+    if (kart) kart.classList.toggle('fb-yerlesik', !!yerlesik);
+    const kendiAyari = ayar && !(yerlesik && ayar.projectId === yerlesik.projectId);
+    if (ayarGirdi && kendiAyari && !ayarGirdi.value) ayarGirdi.value = JSON.stringify(ayar, null, 2);
     const toast = (m) => window.app && window.app.showToast ? window.app.showToast(m) : console.log(m);
 
     const kopyala = document.getElementById('btnFirebaseCopyRules');
     if (kopyala) kopyala.addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText(VET_FIREBASE_KURALLARI);
-        toast('📋 Kurallar panoya kopyalandı. Firebase\'de Kurallar sekmesine yapıştırıp "Yayınla"ya basın.');
+        toast(tx('📋 Kurallar panoya kopyalandı. Firebase\'de Kurallar sekmesine yapıştırıp "Yayınla"ya basın.', '📋 Rules copied to the clipboard. Paste them in the Rules tab in Firebase and press "Publish".'));
       } catch (e) {
         const r = document.createRange();
         if (kurallar) { r.selectNodeContents(kurallar); const s = window.getSelection(); s.removeAllRanges(); s.addRange(r); }
-        toast('Metni seçtim; Ctrl+C ile kopyalayın.');
+        toast(tx('Metni seçtim; Ctrl+C ile kopyalayın.', 'Text selected; copy it with Ctrl+C.'));
       }
     });
 
@@ -502,7 +513,7 @@ class VeriKaynagi {
       const dugmeler = ['btnFirebaseCreate', 'btnFirebaseLogin'].map(id => document.getElementById(id)).filter(Boolean);
       dugmeler.forEach(b => { b.disabled = true; });
       const el = document.getElementById('firebaseStatus');
-      if (el) { el.textContent = 'Bağlanılıyor…'; el.className = 'fb-status fb-status-bekliyor'; }
+      if (el) { el.textContent = window.i18n ? window.i18n.t('ss_fb_st_connecting') : 'Bağlanılıyor…'; el.className = 'fb-status fb-status-bekliyor'; }
       try {
         const yon = await this.baglan({
           ayarMetni: ayarGirdi ? ayarGirdi.value : '',
@@ -513,8 +524,8 @@ class VeriKaynagi {
         const sifreEl = document.getElementById('firebasePassword');
         if (sifreEl) sifreEl.value = '';
         toast(yon === 'yuklendi'
-          ? '🔥 Firebase bağlandı. Bu cihazdaki stok ve geçmiş buluta yüklendi.'
-          : '🔥 Firebase bağlandı. Buluttaki stok ve geçmiş bu cihaza alındı (önceki veri cihazda yedeklendi).');
+          ? tx('☁️ Bulut hesabı bağlandı. Bu cihazdaki stok ve geçmiş buluta yüklendi.', '☁️ Cloud account connected. Stock and history on this device were uploaded to the cloud.')
+          : tx('☁️ Bulut hesabı bağlandı. Buluttaki stok ve geçmiş bu cihaza alındı (önceki veri cihazda yedeklendi).', '☁️ Cloud account connected. Stock and history from the cloud were loaded onto this device (previous data was backed up on the device).'));
       } catch (e) {
         this.sonHata = e.message || String(e);
         this.durumuGoster();
@@ -530,7 +541,7 @@ class VeriKaynagi {
     const kes = document.getElementById('btnFirebaseDisconnect');
     if (kes) kes.addEventListener('click', async () => {
       await this.baglantiyiKes();
-      toast('Firebase bağlantısı kesildi. Bu cihazdaki veri yerinde kaldı; yalnız yerel çalışıyor.');
+      toast(tx('Bulut hesabı bağlantısı kesildi. Bu cihazdaki veri yerinde kaldı; yalnız bu cihazda çalışıyor.', 'Cloud account disconnected. Data on this device was kept; working on this device only.'));
     });
     window.addEventListener('online', () => this.durumuGoster());
     window.addEventListener('offline', () => this.durumuGoster());

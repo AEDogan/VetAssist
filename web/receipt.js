@@ -50,7 +50,7 @@ class ReceiptGenerator {
 
     // Mod Başlığı Belirleme (Uygulanan Tedavi vs Fiyat Teklifi)
     const isQuote = receiptData.mode === 'quote';
-    const activeTitle = isQuote ? (isEn ? 'PRICE QUOTE / ESTIMATE' : 'FİYAT TEKLİFİ / BİLGİLENDİRME') : (info.title || (isEn ? 'VETERINARY SERVICE DETAILS' : 'VETERİNER HİZMET DETAYI'));
+    const activeTitle = isQuote ? (tx('FİYAT TEKLİFİ / BİLGİLENDİRME', 'PRICE QUOTE / ESTIMATE')) : (info.title || (tx('VETERİNER HİZMET DETAYI', 'VETERINARY SERVICE DETAILS')));
 
     // Başlık ve Tarih
     document.getElementById('receiptPreviewTitle').textContent = activeTitle;
@@ -101,7 +101,7 @@ class ReceiptGenerator {
       if (receiptData.isVatEnabled && vatAmount > 0) {
         kdvLine.style.display = 'flex';
         const kdvTitle = document.getElementById('receiptKdvTitle');
-        if (kdvTitle) kdvTitle.textContent = isEn ? `VAT (%${vatRate}):` : `KDV (%${vatRate}):`;
+        if (kdvTitle) kdvTitle.textContent = tx('KDV (%{p0}):', 'VAT (%{p0}):', { p0: vatRate });
         const kdvVal = document.getElementById('receiptKdv');
         if (kdvVal) kdvVal.textContent = window.i18n ? window.i18n.formatMoney(vatAmount) : `${vatAmount.toFixed(2)} TL`;
       } else {
@@ -171,12 +171,12 @@ class ReceiptGenerator {
   generateWhatsAppText(receiptData, info, dateStr, activeTitle) {
     const isEn = window.i18n && window.i18n.getLanguage() === 'en';
     const isQuote = receiptData.mode === 'quote';
-    const headerTitle = activeTitle || (isQuote ? (isEn ? 'PRICE QUOTE / ESTIMATE' : 'FİYAT TEKLİFİ / BİLGİLENDİRME') : (isEn ? 'VETERINARY SERVICE DETAILS' : 'VETERİNER HİZMET DETAYI'));
+    const headerTitle = activeTitle || (isQuote ? (tx('FİYAT TEKLİFİ / BİLGİLENDİRME', 'PRICE QUOTE / ESTIMATE')) : (tx('VETERİNER HİZMET DETAYI', 'VETERINARY SERVICE DETAILS')));
 
     let text = `🐾 *${headerTitle.toUpperCase()}*\n`;
-    text += `📅 ${isEn ? 'Date:' : 'Tarih:'} ${dateStr}\n`;
+    text += `📅 ${tx('Tarih:', 'Date:')} ${dateStr}\n`;
     if (receiptData.customer && receiptData.customer.trim() !== '') {
-      text += `👤 *${isEn ? 'Client / Patient Owner:' : 'Müşteri / Hasta Sahibi:'}* ${receiptData.customer}\n`;
+      text += `👤 *${tx('Müşteri / Hasta Sahibi:', 'Client / Patient Owner:')}* ${receiptData.customer}\n`;
     }
     text += `━━━━━━━━━━━━━━━━━━━━━━\n`;
 
@@ -187,20 +187,20 @@ class ReceiptGenerator {
 
     text += `━━━━━━━━━━━━━━━━━━━━━━\n`;
     const formattedSub = window.i18n ? window.i18n.formatMoney(receiptData.subTotal) : `${receiptData.subTotal.toFixed(2)} TL`;
-    text += `*${isEn ? 'Subtotal:' : 'Ara Toplam:'}* ${formattedSub}\n`;
+    text += `*${tx('Ara Toplam:', 'Subtotal:')}* ${formattedSub}\n`;
 
     if (receiptData.isVatEnabled) {
       const formattedVat = window.i18n ? window.i18n.formatMoney(receiptData.vatAmount) : `${receiptData.vatAmount.toFixed(2)} TL`;
-      text += `*${isEn ? 'VAT' : 'KDV'} (%${receiptData.vatRate}):* ${formattedVat}\n`;
+      text += `*${tx('KDV', 'VAT')} (%${receiptData.vatRate}):* ${formattedVat}\n`;
     }
 
     const formattedGrand = window.i18n ? window.i18n.formatMoney(receiptData.grandTotal) : `${receiptData.grandTotal.toFixed(2)} TL`;
-    text += `*${isEn ? 'Total Due:' : 'Ödenecek Tutar:'}* *${formattedGrand}*\n`;
+    text += `*${tx('Ödenecek Tutar:', 'Total Due:')}* *${formattedGrand}*\n`;
     text += `━━━━━━━━━━━━━━━━━━━━━━\n`;
     
     let hasFooter = false;
     if (info.bank && info.bank.trim() !== '') {
-      text += `🏦 *${isEn ? 'Bank:' : 'Banka:'}* ${info.bank}\n`;
+      text += `🏦 *${tx('Banka:', 'Bank:')}* ${info.bank}\n`;
       hasFooter = true;
     }
     if (info.iban && info.iban.trim() !== '') {
@@ -208,19 +208,19 @@ class ReceiptGenerator {
       hasFooter = true;
     }
     if (info.address && info.address.trim() !== '') {
-      text += `📍 *${isEn ? 'Address:' : 'Adres:'}* ${info.address}\n`;
+      text += `📍 *${tx('Adres:', 'Address:')}* ${info.address}\n`;
       hasFooter = true;
     }
     if (info.phone && info.phone.trim() !== '') {
-      text += `📞 *${isEn ? 'Phone:' : 'İletişim:'}* ${info.phone}\n`;
+      text += `📞 *${tx('İletişim:', 'Phone:')}* ${info.phone}\n`;
       hasFooter = true;
     }
     if (hasFooter) {
       text += `━━━━━━━━━━━━━━━━━━━━━━\n`;
     }
 
-    text += `⚠️ _(${isEn ? 'NOT A FINANCIAL INVOICE' : 'MALİ BELGE DEĞİLDİR'})_\n\n`;
-    text += isEn ? `Thank you for choosing our veterinary services.` : `Bizi tercih ettiğiniz için teşekkür ederiz.`;
+    text += `⚠️ _(${tx('MALİ BELGE DEĞİLDİR', 'NOT A FINANCIAL INVOICE')})_\n\n`;
+    text += tx('Bizi tercih ettiğiniz için teşekkür ederiz.', 'Thank you for choosing our veterinary services.');
 
     return text;
   }
@@ -237,7 +237,7 @@ class ReceiptGenerator {
       : now.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' ' + now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
 
     const isQuote = receiptData.mode === 'quote';
-    const activeTitle = isQuote ? (isEn ? 'PRICE QUOTE / ESTIMATE' : 'FİYAT TEKLİFİ / BİLGİLENDİRME') : (info.title || (isEn ? 'VETERINARY SERVICE DETAILS' : 'VETERİNER HİZMET DETAYI'));
+    const activeTitle = isQuote ? (tx('FİYAT TEKLİFİ / BİLGİLENDİRME', 'PRICE QUOTE / ESTIMATE')) : (info.title || (tx('VETERİNER HİZMET DETAYI', 'VETERINARY SERVICE DETAILS')));
 
     const width = 520;
     const padding = 28;
@@ -279,7 +279,7 @@ class ReceiptGenerator {
     if (receiptData.customer && receiptData.customer.trim() !== '') {
       ctx.fillStyle = '#0f172a';
       ctx.font = 'bold 13px "Plus Jakarta Sans", -apple-system, sans-serif';
-      ctx.fillText(`${isEn ? 'Client / Patient Owner:' : 'Hasta Sahibi / Müşteri:'} ${receiptData.customer}`, width / 2, y);
+      ctx.fillText(`${tx('Hasta Sahibi / Müşteri:', 'Client / Patient Owner:')} ${receiptData.customer}`, width / 2, y);
       y += 18;
     }
 
@@ -296,11 +296,11 @@ class ReceiptGenerator {
     ctx.fillStyle = '#0f172a';
     ctx.font = 'bold 13px "Plus Jakarta Sans", -apple-system, sans-serif';
     ctx.textAlign = 'left';
-    ctx.fillText(isEn ? 'Item / Service Name' : 'Ürün / Hizmet Adı', padding, y);
+    ctx.fillText(tx('Ürün / Hizmet Adı', 'Item / Service Name'), padding, y);
     ctx.textAlign = 'center';
-    ctx.fillText(isEn ? 'Qty/KM' : 'Adet/KM', width - padding - 130, y);
+    ctx.fillText(tx('Adet/KM', 'Qty/KM'), width - padding - 130, y);
     ctx.textAlign = 'right';
-    ctx.fillText(isEn ? 'Amount' : 'Tutar', width - padding, y);
+    ctx.fillText(tx('Tutar', 'Amount'), width - padding, y);
     y += 10;
 
     // İnce Çizgi
@@ -357,7 +357,7 @@ class ReceiptGenerator {
     ctx.textAlign = 'left';
     ctx.font = '600 13px "Plus Jakarta Sans", -apple-system, sans-serif';
     ctx.fillStyle = '#334155';
-    ctx.fillText(window.i18n ? window.i18n.t('receipt_subtotal') : (isEn ? 'Subtotal:' : 'Ara Toplam:'), padding, y);
+    ctx.fillText(window.i18n ? window.i18n.t('receipt_subtotal') : (tx('Ara Toplam:', 'Subtotal:')), padding, y);
     ctx.textAlign = 'right';
     ctx.font = 'bold 13px "JetBrains Mono", monospace';
     ctx.fillText(window.i18n ? window.i18n.formatMoney(subTotal) : `${subTotal.toFixed(2)} TL`, width - padding, y);
@@ -368,7 +368,7 @@ class ReceiptGenerator {
       ctx.textAlign = 'left';
       ctx.font = '600 13px "Plus Jakarta Sans", -apple-system, sans-serif';
       ctx.fillStyle = '#334155';
-      ctx.fillText(window.i18n ? window.i18n.t('receipt_vat', { rate: vatRate }) : `${isEn ? 'VAT' : 'KDV'} (%${vatRate}):`, padding, y);
+      ctx.fillText(window.i18n ? window.i18n.t('receipt_vat', { rate: vatRate }) : `${tx('KDV', 'VAT')} (%${vatRate}):`, padding, y);
       ctx.textAlign = 'right';
       ctx.font = 'bold 13px "JetBrains Mono", monospace';
       ctx.fillText(window.i18n ? window.i18n.formatMoney(vatAmount) : `${vatAmount.toFixed(2)} TL`, width - padding, y);
@@ -379,7 +379,7 @@ class ReceiptGenerator {
     ctx.textAlign = 'left';
     ctx.font = 'bold 16px "Plus Jakarta Sans", -apple-system, sans-serif';
     ctx.fillStyle = '#0f172a';
-    ctx.fillText(window.i18n ? window.i18n.t('receipt_grand_total') : (isEn ? 'Total Due:' : 'Ödenecek Tutar:'), padding, y);
+    ctx.fillText(window.i18n ? window.i18n.t('receipt_grand_total') : (tx('Ödenecek Tutar:', 'Total Due:')), padding, y);
     ctx.textAlign = 'right';
     ctx.font = 'bold 18px "JetBrains Mono", monospace';
     ctx.fillText(window.i18n ? window.i18n.formatMoney(grandTotal) : `${grandTotal.toFixed(2)} TL`, width - padding, y);
@@ -401,7 +401,7 @@ class ReceiptGenerator {
     let hasDrawnFooter = false;
     if (info.bank && info.bank.trim() !== '') {
       ctx.font = 'bold 12px "Plus Jakarta Sans", -apple-system, sans-serif';
-      ctx.fillText(`${isEn ? 'Bank:' : 'Banka:'} ${info.bank}`, padding, y);
+      ctx.fillText(`${tx('Banka:', 'Bank:')} ${info.bank}`, padding, y);
       y += 18;
       hasDrawnFooter = true;
     }
@@ -415,14 +415,14 @@ class ReceiptGenerator {
 
     if (info.address && info.address.trim() !== '') {
       ctx.font = '500 11px "Plus Jakarta Sans", -apple-system, sans-serif';
-      ctx.fillText(`${isEn ? 'Address:' : 'Adres:'} ${info.address}`, padding, y);
+      ctx.fillText(`${tx('Adres:', 'Address:')} ${info.address}`, padding, y);
       y += 16;
       hasDrawnFooter = true;
     }
 
     if (info.phone && info.phone.trim() !== '') {
       ctx.font = '500 11px "Plus Jakarta Sans", -apple-system, sans-serif';
-      ctx.fillText(`${isEn ? 'Phone:' : 'Tel:'} ${info.phone}`, padding, y);
+      ctx.fillText(`${tx('Tel:', 'Phone:')} ${info.phone}`, padding, y);
       y += 16;
       hasDrawnFooter = true;
     }
@@ -444,7 +444,7 @@ class ReceiptGenerator {
     ctx.fillStyle = '#dc2626';
     ctx.font = 'bold 14px "Plus Jakarta Sans", -apple-system, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(isEn ? 'NOT A FINANCIAL INVOICE' : 'MALİ BELGE DEĞİLDİR', width / 2, y);
+    ctx.fillText(tx('MALİ BELGE DEĞİLDİR', 'NOT A FINANCIAL INVOICE'), width / 2, y);
 
     const dataUrl = canvas.toDataURL('image/jpeg', 0.95);
     const blob = this.dataURLtoBlob(dataUrl);
@@ -475,7 +475,7 @@ class ReceiptGenerator {
     const isEn = window.i18n && window.i18n.getLanguage() === 'en';
     const isQuote = receiptData.mode === 'quote';
     const info = this.getClinicInfo();
-    const activeTitle = isQuote ? (isEn ? 'PRICE QUOTE / ESTIMATE' : 'FİYAT TEKLİFİ / BİLGİLENDİRME') : (info.title || (isEn ? 'VETERINARY SERVICE DETAILS' : 'VETERİNER HİZMET DETAYI'));
+    const activeTitle = isQuote ? (tx('FİYAT TEKLİFİ / BİLGİLENDİRME', 'PRICE QUOTE / ESTIMATE')) : (info.title || (tx('VETERİNER HİZMET DETAYI', 'VETERINARY SERVICE DETAILS')));
     const now = new Date();
     const dateStr = isEn 
       ? now.toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' }) + ' ' + now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
@@ -530,7 +530,7 @@ class ReceiptGenerator {
     const isEn = window.i18n && window.i18n.getLanguage() === 'en';
     const isQuote = receiptData.mode === 'quote';
     const jpgBlob = await this.generateJpgBlob(receiptData);
-    const filename = `VetAssist_${isQuote ? (isEn ? 'Quote' : 'Teklif') : (isEn ? 'Receipt' : 'Adisyon')}_${new Date().toISOString().slice(0,10)}_${Date.now().toString().slice(-4)}.jpg`;
+    const filename = `VetAssist_${isQuote ? (tx('Teklif', 'Quote')) : (tx('Adisyon', 'Receipt'))}_${new Date().toISOString().slice(0,10)}_${Date.now().toString().slice(-4)}.jpg`;
     this.downloadBlob(jpgBlob, filename);
   }
 

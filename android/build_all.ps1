@@ -109,11 +109,22 @@ $rJavaDir = "$androidDir\r_java"
 if (Test-Path $rJavaDir) { Remove-Item $rJavaDir -Recurse -Force }
 New-Item -ItemType Directory -Path $rJavaDir | Out-Null
 
-$linkArgs = @("link", "-I", $androidJar, "--manifest", $manifest, "--java", $rJavaDir, "-o", $baseApk, "--auto-add-overlay")
+$aaptRules = "$androidDir\aapt_rules.txt"
+$linkArgs = @("link", "-I", $androidJar, "--manifest", $manifest, "--java", $rJavaDir, "--proguard", $aaptRules, "-o", $baseApk, "--auto-add-overlay")
 foreach ($cz in $compiledZips) {
     $linkArgs += "-R"
     $linkArgs += $cz
 }
+# Kutuphanelerin R siniflari (yoksa calisma aninda NoClassDefFoundError olur)
+$extraPackages = @()
+Get-ChildItem -Path $admobExtracted -Directory | ForEach-Object {
+    $libManifest = "$($_.FullName)\AndroidManifest.xml"
+    if (Test-Path $libManifest) {
+        [xml]$libXml = Get-Content $libManifest -Raw
+        if ($libXml.manifest.package) { $extraPackages += $libXml.manifest.package }
+    }
+}
+if ($extraPackages.Count -gt 0) { $linkArgs += "--extra-packages"; $linkArgs += (($extraPackages | Select-Object -Unique) -join ":") }
 & "$buildToolsDir\aapt2.exe" @linkArgs
 if ($LASTEXITCODE -ne 0) { throw "AAPT2 link failed!" }
 
@@ -143,26 +154,58 @@ $javaSources | Set-Content -Path $javacSourcesFile -Encoding ASCII
 if ($LASTEXITCODE -ne 0) { throw "Javac compilation failed!" }
 Remove-Item $javacSourcesFile -Force
 
-# 4. Generate DEX (D8 Multidex)
-Write-Host "[4/7] DEX dosyalari uretiliyor (D8 Multidex)..." -ForegroundColor Yellow
+# 4. Generate DEX (R8: shrink + optimize + obfuscate)
+Write-Host "[4/7] DEX dosyalari uretiliyor ve karartiliyor (R8)..." -ForegroundColor Yellow
 Get-ChildItem -Path $androidDir -Filter "classes*.dex" | Remove-Item -Force
 
 $classFiles = @()
 Get-ChildItem -Path $classesDir -Filter "*.class" -Recurse | ForEach-Object { $classFiles += $_.FullName }
-$allInputsForD8 = $classFiles + $admobJars
+$allInputsForR8 = $classFiles + $admobJars
 
-$paramsFile = "$androidDir\d8_inputs.txt"
-$d8Params = @(
-    "--release",
-    "--min-api", "24",
-    "--lib", "$androidJar",
-    "--output", "$androidDir"
-) + $allInputsForD8
-$d8Params | Set-Content -Path $paramsFile -Encoding ASCII
+$ruleFiles = @("$androidDir\proguard-rules.pro", $aaptRules)
+Get-ChildItem -Path $admobExtracted -Directory | ForEach-Object {
+    $libRules = "$($_.FullName)\proguard.txt"
+    if (Test-Path $libRules) { $ruleFiles += $libRules }
+}
 
-& "$jdkDir\bin\java.exe" -cp $r8Jar com.android.tools.r8.D8 ("@" + $paramsFile)
-if ($LASTEXITCODE -ne 0) { throw "D8 Dexing failed!" }
+# Jar icine gomulu kurallar (R8 komut satiri bunlari kendisi okumaz)
+$jarRulesDir = "$androidDir\jar_rules"
+if (Test-Path $jarRulesDir) { Remove-Item $jarRulesDir -Recurse -Force }
+New-Item -ItemType Directory -Path $jarRulesDir | Out-Null
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+foreach ($jar in $admobJars) {
+    $zip = [System.IO.Compression.ZipFile]::OpenRead($jar)
+    try {
+        $entries = @($zip.Entries | Where-Object { $_.Name -and $_.FullName -like "META-INF/com.android.tools/r8*" })
+        if ($entries.Count -eq 0) { $entries = @($zip.Entries | Where-Object { $_.Name -and $_.FullName -like "META-INF/proguard/*" }) }
+        foreach ($entry in $entries) {
+            $dest = "$jarRulesDir\$([System.IO.Path]::GetFileNameWithoutExtension($jar))_$($entry.Name)"
+            [System.IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $dest, $true)
+            $ruleFiles += $dest
+        }
+    } finally { $zip.Dispose() }
+}
+
+# R8 java.* siniflarini da ister; tools\android.jar bunlari icermez, SDK platformundaki tam dosya kullanilir
+$r8Lib = "$env:LOCALAPPDATA\Android\Sdk\platforms\android-36\android.jar"
+if (!(Test-Path $r8Lib)) { throw "R8 icin tam android.jar bulunamadi: $r8Lib" }
+
+$mappingFile = "$androidDir\mapping.txt"
+if (Test-Path $mappingFile) { Remove-Item $mappingFile -Force }
+$r8Out = "$androidDir\r8_out"
+if (Test-Path $r8Out) { Remove-Item $r8Out -Recurse -Force }
+New-Item -ItemType Directory -Path $r8Out | Out-Null
+$paramsFile = "$androidDir\r8_inputs.txt"
+$r8Params = @("--release", "--min-api", "24", "--lib", $r8Lib, "--output", $r8Out, "--pg-map-output", $mappingFile)
+foreach ($rf in $ruleFiles) { $r8Params += "--pg-conf"; $r8Params += $rf }
+$r8Params += $allInputsForR8
+$r8Params | Set-Content -Path $paramsFile -Encoding ASCII
+
+& "$jdkDir\bin\java.exe" -cp $r8Jar com.android.tools.r8.R8 ("@" + $paramsFile)
+if ($LASTEXITCODE -ne 0) { throw "R8 failed!" }
+Copy-Item "$r8Out\classes*.dex" $androidDir -Force
 Remove-Item $paramsFile -Force
+if (!(Test-Path $mappingFile)) { throw "R8 mapping.txt uretmedi; kod karartilmamis olabilir." }
 
 # Verify that MainActivity is in classes.dex
 $hasMainActivity = $false
@@ -263,7 +306,7 @@ if (Test-Path $bundletoolJar) {
     & "$jdkDir\bin\jar.exe" cMf $baseZip manifest res dex assets resources.pb
 
     if (Test-Path $aabOutput) { Remove-Item $aabOutput -Force }
-    & "$jdkDir\bin\java.exe" -jar $bundletoolJar build-bundle --modules=$baseZip --output=$aabOutput
+    & "$jdkDir\bin\java.exe" -jar $bundletoolJar build-bundle --modules=$baseZip --output=$aabOutput "--metadata-file=com.android.tools.build.obfuscation/proguard.map:$mappingFile"
     if ($LASTEXITCODE -ne 0) { throw "Bundletool failed!" }
     & "$jdkDir\bin\jarsigner.exe" -keystore $keystorePath -storepass $KeystorePass -keypass $KeystorePass $aabOutput $KeyAlias
 
@@ -277,7 +320,7 @@ foreach ($desk in $desktopOutputs) {
         Copy-Item "$aabOutput" "$desk\VetAssist_SurumKodu$($versionCode)_PlayStore.aab" -Force
         Copy-Item "$releaseApk" "$desk\VetAssist_SurumKodu$($versionCode)_Release.apk" -Force
         Copy-Item "$testApk" "$desk\VetAssist_SurumKodu$($versionCode)_Test_Yuklenebilir.apk" -Force
-        Copy-Item "$keystorePath" "$desk\sahaveteriner_release.keystore" -Force
+        Copy-Item "$mappingFile" "$desk\mapping.txt" -Force
         if (Test-Path "$webDir\Feature_Graphic_1024x500.png") {
             Copy-Item "$webDir\Feature_Graphic_1024x500.png" "$desk\Feature_Graphic_1024x500.png" -Force
         }

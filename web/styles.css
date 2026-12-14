@@ -3423,3 +3423,70 @@ body.theme-dark .sync-guide-card { background: rgba(255, 255, 255, 0.03); }
 .update-banner-text strong { font-size: 0.9rem; }
 .update-banner-text span { font-size: 0.76rem; line-height: 1.4; color: var(--text-muted); }
 .update-banner-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+/* Stok Yönetimi rehberleri: iki yana yaslı metin, uzun adres/kod satırları taşmaz */
+#drawer-pane-stocksync .sync-guide-steps li,
+#drawer-pane-stocksync .sync-guide-tip,
+#drawer-pane-stocksync .section-desc,
+#drawer-pane-stocksync .fb-note,
+.privacy-body p,
+.privacy-body li {
+  text-align: justify;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+}
+#drawer-pane-stocksync,
+#drawer-pane-stocksync .sync-guide-card,
+#drawer-pane-stocksync .sync-guide-steps li {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+#drawer-pane-stocksync .sync-guide-steps code,
+#drawer-pane-stocksync .sync-guide-steps a {
+  overflow-wrap: anywhere;
+  word-break: break-all;
+  white-space: normal;
+}
+
+/* Hakkında kartı */
+.about-card {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--glass-border-subtle);
+  border-radius: 10px;
+  background: var(--glass-bg-card);
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.about-title { font-weight: 700; color: var(--text-main); font-size: 0.82rem; }
+.about-line strong { color: var(--text-main); }
+
+/* Gizlilik politikası penceresi */
+.privacy-body { font-size: 0.84rem; line-height: 1.5; display: flex; flex-direction: column; gap: 8px; }
+.privacy-body h4 { font-size: 0.9rem; color: var(--primary); margin: 6px 0 0; }
+.privacy-body p, .privacy-body ul { margin: 0; }
+.privacy-body ul { padding-left: 18px; }
+
+/* VET-014: integration card badges sit under the title as a one-line pill (no letter-by-letter wrapping on phones) */
+.sync-accordion-summary { gap: 10px; }
+.sync-accordion-header-left { flex: 1; min-width: 0; align-items: flex-start; }
+.sync-accordion-header-left > div { min-width: 0; }
+.sync-accordion-icon { margin-top: 2px; }
+.sync-accordion-title { display: block; overflow-wrap: anywhere; }
+.sync-accordion-header-right { flex-shrink: 0; }
+.sync-accordion-badge {
+  display: inline-block; max-width: 100%; margin-top: 4px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; vertical-align: middle;
+  font-size: 0.66rem; font-weight: 700; line-height: 1.4; padding: 2px 8px; border-radius: 10px;
+  background: rgba(100, 116, 139, 0.15); color: var(--text-muted);
+}
+/* Firebase: built-in VetAssist cloud (login only) vs. manual own-project setup */
+.fb-oto { display: none; }
+#firebaseConfigCard.fb-yerlesik .fb-oto { display: block; }
+#firebaseConfigCard.fb-yerlesik .fb-elle { display: none !important; }
+details[hidden], button[hidden] { display: none !important; }

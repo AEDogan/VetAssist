@@ -25,14 +25,14 @@ class ITSPrescriptionManager {
   }
 
   isModuleEnabled() {
-    const isTr = (window.i18n && window.i18n.getLanguage() === 'tr') || (localStorage.getItem('vetassist_lang') || 'tr') === 'tr';
+    const isTr = (window.i18n ? window.i18n.getLanguage() : (localStorage.getItem('vetassist_lang') || 'en')) === 'tr';
     if (!isTr) return false;
     return localStorage.getItem(this.storageModuleKey) !== 'disabled';
   }
 
   updateVisibility() {
     const enabled = this.isModuleEnabled();
-    const isTr = (window.i18n && window.i18n.getLanguage() === 'tr') || (localStorage.getItem('vetassist_lang') || 'tr') === 'tr';
+    const isTr = (window.i18n ? window.i18n.getLanguage() : (localStorage.getItem('vetassist_lang') || 'en')) === 'tr';
 
     const toggleWrap = document.getElementById('wrapperSettingItsModule');
     const toggle = document.getElementById('settingItsModuleToggle');

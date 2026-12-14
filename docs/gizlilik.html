@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VetAssist — Gizlilik Politikası / Privacy Policy</title>
+  <link rel="icon" type="image/png" href="favicon.png">
+  <style>
+    :root { --bg:#f4f6f4; --card:#ffffff; --text:#111915; --muted:#4a5850; --line:#d6ddd8; --accent:#0b6b5f; --accent-bg:#e1f0ec; }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg:#0e1311; --card:#151b18; --text:#e8eee9; --muted:#a6b3ab; --line:#2a342f; --accent:#43c2ab; --accent-bg:#133a33; }
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; padding:24px 16px; }
+    main { max-width:820px; margin:0 auto; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:28px 26px; }
+    header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; border-bottom:1px solid var(--line); padding-bottom:16px; margin-bottom:20px; }
+    h1 { margin:0; font-size:1.5rem; }
+    .meta { color:var(--muted); font-size:0.9rem; }
+    .badge { display:inline-block; background:var(--accent-bg); color:var(--accent); font-weight:600; font-size:0.85rem; padding:4px 10px; border-radius:999px; }
+    h2 { font-size:1.1rem; color:var(--accent); margin:22px 0 8px; }
+    p, li { color:var(--text); font-size:0.96rem; }
+    ul { padding-left:20px; margin:8px 0; }
+    li { margin-bottom:6px; }
+    a { color:var(--accent); }
+    hr { border:0; border-top:1px solid var(--line); margin:28px 0; }
+    footer { margin-top:24px; padding-top:14px; border-top:1px solid var(--line); color:var(--muted); font-size:0.88rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>VetAssist — Gizlilik Politikası</h1>
+        <div class="meta">Yapımcı: <strong>Dogans Software</strong> · Son güncelleme: 14 Aralık 2026</div>
+      </div>
+      <span class="badge">v1 &amp; v2 Ortak Politika</span>
+    </header>
+
+    <h2>1. Kısaca</h2>
+    <p>VetAssist (v1 ve v2 sürümleri), Dogans Software tarafından geliştirilen saha ve klinik veteriner hekim asistanıdır. Uygulamaya girdiğiniz veriler (müşteri adları, telefonlar, hayvan küpe ve üreme kayıtları, ziyaretler, reçeteler, stok ve fiyat bilgileri, tahsilatlar, klinik ve IBAN bilgileri) <strong>yalnızca kendi cihazınızda</strong> saklanır. Dogans Software bu verileri toplamaz, görmez ve kendi sunucularına aktarmaz.</p>
+
+    <h2>2. İsteğe Bağlı Üçüncü Parti Servisler ve Bağlantılar</h2>
+    <p>Aşağıdaki hizmetler yalnızca sizin tarafınızdan etkinleştirildiğinde ve kendi hesabınızla çalışır; verinin ilgili sağlayıcıdaki işlenmesi o sağlayıcının kendi gizlilik politikasına tabidir:</p>
+    <ul>
+      <li><strong>Google Firebase (Authentication &amp; Cloud Firestore):</strong> Cihazlar arası eşitlemeyi kendi Firebase projenizle kurduğunuzda kayıtlarınız şifreli bağlantı üzerinden yalnızca sizin Firebase hesabınıza yazılır ve okunur.</li>
+      <li><strong>Google Sheets ve Apps Script:</strong> Saha/ofis stok ve tedavi aktarımını kendi Google tablonuza bağladığınızda veriler yalnızca sizin Google Drive / Sheets hesabınızdaki betik adresine gönderilir.</li>
+      <li><strong>Google AdMob (yalnızca VetAssist v1 ücretsiz mobil sürümü):</strong> Reklam gösterimi için reklam kimliği, cihaz bilgisi ve yaklaşık konum gibi verileri Google politikalarına (<a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener">policies.google.com/technologies/ads</a>) göre işleyebilir. VetAssist v2'de reklam bulunmaz.</li>
+      <li><strong>WhatsApp (<code>wa.me</code>):</strong> Tahmini Bütçe / adisyon görseli ve metin paylaşımları yalnızca sizin seçtiğiniz alıcıya ve uygulamaya iletilir.</li>
+      <li><strong>GitHub Releases (Masaüstü güncelleme denetimi):</strong> Güncelleme denetimi yalnızca yeni uygulama sürümü olup olmadığını kontrol etmek için sürüm bilgisini sorgular; kişisel veya klinik veri göndermez.</li>
+    </ul>
+
+    <h2>3. Bakanlık Sistemleri ve İTS Çıktısı</h2>
+    <p>VetAssist, kullanıcının açık işlemi olmadan bakanlık sistemlerine otomatik giriş yapmaz veya veri göndermez. İTS çıktıları kullanıcının kendi cihazına JSON dosyası olarak indirilir.</p>
+
+    <h2>4. Cihaz İzinleri</h2>
+    <ul>
+      <li><strong>İnternet:</strong> Yalnızca isteğe bağlı eşitleme (Firebase / Google Sheets), güncelleme denetimi ve v1'de reklam gösterimi için kullanılır.</li>
+      <li><strong>Kamera:</strong> Yalnızca ilaç karekodu (GS1) veya barkod okutmak istediğinizde kullanılır; görüntü kaydedilmez ve dışarı gönderilmez.</li>
+      <li><strong>Bildirimler:</strong> Aşı tekrarı, gebelik kontrolü, doğum ve veresiye hatırlatmaları için yalnızca yerel olarak kullanılır.</li>
+    </ul>
+
+    <h2>5. Yedekleme ve Verilerinizi Silme</h2>
+    <p>Uygulama veri kaybını önlemek için cihazınızda yerel otomatik yedekler tutar (yedek dosyalarına Firebase/oturum parolaları girmez). Ayarlar › Yedek bölümünden tüm yerel verileri silebilir veya uygulamayı kaldırarak cihazdaki verileri temizleyebilirsiniz. Kendi Firebase veya Google Sheets hesabınızdaki veriler tamamen sizin denetiminizdedir.</p>
+
+    <h2>6. Çocukların Gizliliği</h2>
+    <p>VetAssist veteriner hekimler ve klinikler için geliştirilmiştir; 13 yaşından küçük çocuklara yönelik değildir.</p>
+
+    <h2>7. İletişim</h2>
+    <p>Gizlilik politikasıyla ilgili sorularınız için <a href="https://github.com/AEDogan/VetAssist" target="_blank" rel="noopener">GitHub deposu</a> veya Google Play mağaza sayfasındaki geliştirici iletişim adresi üzerinden Dogans Software ile iletişime geçebilirsiniz.</p>
+
+    <hr>
+
+    <h2>Privacy Policy Summary (English)</h2>
+    <p><strong>VetAssist (v1 &amp; v2)</strong> is developed by <strong>Dogans Software</strong>. All clinical, customer, animal, visit, prescription, inventory, and financial records are stored locally on your device. Dogans Software does not collect, access, or sell your data. Optional cloud sync (<strong>Google Firebase Auth/Firestore</strong> or <strong>Google Sheets / Apps Script</strong>) operates strictly under your own accounts. Desktop update checks query GitHub Releases only for version metadata. Camera access is used solely for barcode/GS1 scanning without storing images. For inquiries, contact Dogans Software via the developer contact on Google Play or GitHub.</p>
+
+    <footer>VetAssist · Dogans Software · Ortak Gizlilik Politikası</footer>
+  </main>
+</body>
+</html>

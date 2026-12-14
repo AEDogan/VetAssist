@@ -14,7 +14,25 @@ console.log(`🔒 Güvenli Kod Karartma & Varlık Paketleme Başlatılıyor...`)
 console.log(`  Kaynak : ${srcDir}`);
 console.log(`  Hedef  : ${destDir}\n`);
 
+// esbuild varsa yerel değişken adları kısaltılır (karartma); üst düzey adlar (HTML onclick'lerin çağırdığı) korunur.
+let esbuild = null;
+try { esbuild = require(require.resolve('esbuild', { paths: [path.join(__dirname, '..', 'desktop')] })); } catch (e) { esbuild = null; }
+
+function obfuscateJs(code, filename) {
+  if (!esbuild) return null;
+  try {
+    const out = esbuild.transformSync(code, { loader: 'js', minify: true, target: 'es2019', legalComments: 'none', charset: 'utf8' }).code;
+    new Function(out);
+    return out;
+  } catch (e) {
+    console.warn(`  ⚠️ ${filename} karartılamadı (${e.message.split('\n')[0]}), güvenli sıkıştırma kullanılıyor.`);
+    return null;
+  }
+}
+
 function safeMinifyJs(code, filename) {
+  const karartilmis = obfuscateJs(code, filename);
+  if (karartilmis) return karartilmis;
   // 1. Verify original syntax
   try {
     new Function(code);
@@ -56,6 +74,14 @@ function minifyCss(code) {
 }
 
 function minifyHtml(code) {
+  const out = minifyHtmlRaw(code);
+  // Satır içi betiklerdeki // yorumu boşluk sıkıştırmasında satırın kalanını yutabilir: bozulursa orijinali kullan.
+  const re = /<script(?![^>]*src)[^>]*>([\s\S]*?)<\/script>/g; let m;
+  while ((m = re.exec(out))) { try { new Function(m[1]); } catch (e) { console.warn('  ⚠️ index.html satır içi betik bozulurdu, HTML sıkıştırılmadı.'); return code; } }
+  return out;
+}
+
+function minifyHtmlRaw(code) {
   return code
     .replace(/<!--[\s\S]*?-->/g, '')
     .replace(/\s{2,}/g, ' ')
