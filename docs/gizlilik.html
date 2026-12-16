@@ -18,6 +18,7 @@
     .meta { color:var(--muted); font-size:0.9rem; }
     .badge { display:inline-block; background:var(--accent-bg); color:var(--accent); font-weight:600; font-size:0.85rem; padding:4px 10px; border-radius:999px; }
     h2 { font-size:1.1rem; color:var(--accent); margin:22px 0 8px; }
+    h3 { font-size:1rem; color:var(--accent); margin:18px 0 6px; }
     p, li { color:var(--text); font-size:0.96rem; }
     ul { padding-left:20px; margin:8px 0; }
     li { margin-bottom:6px; }
@@ -31,22 +32,23 @@
     <header>
       <div>
         <h1>VetAssist — Gizlilik Politikası</h1>
-        <div class="meta">Yapımcı: <strong>Dogans Software</strong> · Son güncelleme: 14 Aralık 2026</div>
+        <div class="meta">Yapımcı: <strong>DoganSoftware</strong> · Son güncelleme: 16 Aralık 2026</div>
       </div>
-      <span class="badge">v1 &amp; v2 Ortak Politika</span>
+      <span class="badge">KVKK &amp; Mağaza Uyumlu</span>
     </header>
 
-    <h2>1. Kısaca</h2>
-    <p>VetAssist (v1 ve v2 sürümleri), Dogans Software tarafından geliştirilen saha ve klinik veteriner hekim asistanıdır. Uygulamaya girdiğiniz veriler (müşteri adları, telefonlar, hayvan küpe ve üreme kayıtları, ziyaretler, reçeteler, stok ve fiyat bilgileri, tahsilatlar, klinik ve IBAN bilgileri) <strong>yalnızca kendi cihazınızda</strong> saklanır. Dogans Software bu verileri toplamaz, görmez ve kendi sunucularına aktarmaz.</p>
+    <h2>1. Kısaca ve KVKK Kapsamında Rolümüz</h2>
+    <p>VetAssist (masaüstü ve mobil sürümleri), DoganSoftware tarafından geliştirilen saha ve klinik veteriner hekim asistanıdır. Uygulamaya girdiğiniz veriler (müşteri adları, telefon numaraları, adres/köy bilgileri, hayvan küpe ve üreme kayıtları, ziyaretler, reçeteler, stok ve fiyat bilgileri, tahsilatlar, klinik ve IBAN/vergi bilgileri, saha fotoğraf ve ses kayıtları) <strong>yalnızca kendi cihazınızda</strong> saklanır. DoganSoftware bu verileri toplamaz, görmez ve kendi sunucularına aktarmaz.</p>
+    <p><strong>6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK)</strong> uyarınca; klinik müşterilerinize ve yetiştiricilere ait kişisel verilerin işlenmesi, saklanması, aydınlatma yükümlülüğünün yerine getirilmesi ve silinmesi süreçlerinde <strong>Veri Sorumlusu uygulamayı kullanan veteriner hekim / kliniktir</strong>. DoganSoftware yalnızca çevrimdışı çalışan yazılım aracını sağlar ve müşteri verilerine erişmez.</p>
 
     <h2>2. İsteğe Bağlı Üçüncü Parti Servisler ve Bağlantılar</h2>
-    <p>Aşağıdaki hizmetler yalnızca sizin tarafınızdan etkinleştirildiğinde ve kendi hesabınızla çalışır; verinin ilgili sağlayıcıdaki işlenmesi o sağlayıcının kendi gizlilik politikasına tabidir:</p>
+    <p>Aşağıdaki hizmetler yalnızca sizin tarafınızdan etkinleştirildiğinde ve kendi hesabınızla çalışır; verinin ilgili sağlayıcıdaki işlenmesi o sağlayıcının kendi gizlilik politikasına ve KVKK kapsamındaki açık rıza/aktarım tercihlerinize tabidir:</p>
     <ul>
       <li><strong>Google Firebase (Authentication &amp; Cloud Firestore):</strong> Cihazlar arası eşitlemeyi kendi Firebase projenizle kurduğunuzda kayıtlarınız şifreli bağlantı üzerinden yalnızca sizin Firebase hesabınıza yazılır ve okunur.</li>
       <li><strong>Google Sheets ve Apps Script:</strong> Saha/ofis stok ve tedavi aktarımını kendi Google tablonuza bağladığınızda veriler yalnızca sizin Google Drive / Sheets hesabınızdaki betik adresine gönderilir.</li>
-      <li><strong>Google AdMob (yalnızca VetAssist v1 ücretsiz mobil sürümü):</strong> Reklam gösterimi için reklam kimliği, cihaz bilgisi ve yaklaşık konum gibi verileri Google politikalarına (<a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener">policies.google.com/technologies/ads</a>) göre işleyebilir. VetAssist v2'de reklam bulunmaz.</li>
-      <li><strong>WhatsApp (<code>wa.me</code>):</strong> Tahmini Bütçe / adisyon görseli ve metin paylaşımları yalnızca sizin seçtiğiniz alıcıya ve uygulamaya iletilir.</li>
-      <li><strong>GitHub Releases (Masaüstü güncelleme denetimi):</strong> Güncelleme denetimi yalnızca yeni uygulama sürümü olup olmadığını kontrol etmek için sürüm bilgisini sorgular; kişisel veya klinik veri göndermez.</li>
+      <li><strong>Google AdMob (yalnızca eski v1 ücretsiz mobil sürümü):</strong> Reklam gösterimi için reklam kimliği, cihaz bilgisi ve yaklaşık konum gibi verileri Google politikalarına (<a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener">policies.google.com/technologies/ads</a>) göre işleyebilir. Güncel VetAssist sürümlerinde reklam bulunmaz.</li>
+      <li><strong>WhatsApp ve Telegram:</strong> Tahmini Bütçe belgesi ve metin paylaşımları yalnızca sizin açık işleminizle seçtiğiniz alıcıya ve ilgili mesajlaşma uygulamasına iletilir.</li>
+      <li><strong>Uygulama Güncellemeleri (Microsoft Store):</strong> Uygulama güncellemeleri Microsoft Store altyapısı üzerinden sunulur; kişisel veya klinik veri gönderilmez.</li>
     </ul>
 
     <h2>3. Bakanlık Sistemleri ve İTS Çıktısı</h2>
@@ -54,26 +56,63 @@
 
     <h2>4. Cihaz İzinleri</h2>
     <ul>
-      <li><strong>İnternet:</strong> Yalnızca isteğe bağlı eşitleme (Firebase / Google Sheets), güncelleme denetimi ve v1'de reklam gösterimi için kullanılır.</li>
-      <li><strong>Kamera:</strong> Yalnızca ilaç karekodu (GS1) veya barkod okutmak istediğinizde kullanılır; görüntü kaydedilmez ve dışarı gönderilmez.</li>
+      <li><strong>İnternet:</strong> Yalnızca isteğe bağlı eşitleme (Firebase / Google Sheets) ve uygulama güncellemeleri (eski v1 sürümünde ek olarak reklam gösterimi) için kullanılır.</li>
+      <li><strong>Kamera:</strong> İlaç karekodu (GS1) / barkod okutmak, telefon eşleme karekodunu okumak ve saha kaydına fotoğraf eklemek istediğinizde kullanılır. Okutma görüntüleri kaydedilmez; saha fotoğrafları yalnızca kendi cihazınızda ve isteğe bağlı eşitleme hesabınızda tutulur.</li>
+      <li><strong>Mikrofon:</strong> Yalnızca saha kaydına sesli not eklemek istediğinizde kullanılır. Ses kayıtları yalnızca kendi cihazınızda ve isteğe bağlı eşitleme hesabınızda saklanır, geliştiriciye gönderilmez.</li>
       <li><strong>Bildirimler:</strong> Aşı tekrarı, gebelik kontrolü, doğum ve veresiye hatırlatmaları için yalnızca yerel olarak kullanılır.</li>
     </ul>
 
-    <h2>5. Yedekleme ve Verilerinizi Silme</h2>
-    <p>Uygulama veri kaybını önlemek için cihazınızda yerel otomatik yedekler tutar (yedek dosyalarına Firebase/oturum parolaları girmez). Ayarlar › Yedek bölümünden tüm yerel verileri silebilir veya uygulamayı kaldırarak cihazdaki verileri temizleyebilirsiniz. Kendi Firebase veya Google Sheets hesabınızdaki veriler tamamen sizin denetiminizdedir.</p>
+    <h2>5. Yedekleme, Çöp Kutusu ve Verileri Silme (KVKK Madde 7 &amp; 11)</h2>
+    <p>Uygulama veri kaybını önlemek için cihazınızda yerel otomatik yedekler tutar (yedek dosyalarına Firebase/oturum parolaları girmez). Silinen kayıtlar geçici olarak yalnızca o cihazdaki Çöp Kutusu'nda (30 gün) tutulur ve istendiğinde kalıcı olarak silinebilir. Ayarlar › Yedek bölümünden tüm yerel verileri silebilir veya uygulamayı kaldırarak cihazdaki verileri temizleyebilirsiniz. Kendi Firebase veya Google Sheets hesabınızdaki veriler tamamen sizin denetiminizdedir.</p>
+    <p>6698 sayılı KVKK'nın 11. maddesi kapsamındaki veri sahibi hakları (bilgi talep etme, düzeltme, silme, itiraz), klinik kayıtları için doğrudan ilgili kliniğe (Veri Sorumlusu) yöneltilmelidir.</p>
 
     <h2>6. Çocukların Gizliliği</h2>
     <p>VetAssist veteriner hekimler ve klinikler için geliştirilmiştir; 13 yaşından küçük çocuklara yönelik değildir.</p>
 
     <h2>7. İletişim</h2>
-    <p>Gizlilik politikasıyla ilgili sorularınız için <a href="https://github.com/AEDogan/VetAssist" target="_blank" rel="noopener">GitHub deposu</a> veya Google Play mağaza sayfasındaki geliştirici iletişim adresi üzerinden Dogans Software ile iletişime geçebilirsiniz.</p>
+    <p>Gizlilik politikası veya KVKK kapsamındaki sorularınız için Microsoft Store'daki VetAssist uygulama sayfasında yer alan geliştirici iletişim bilgileri üzerinden DoganSoftware ile iletişime geçebilirsiniz.</p>
 
     <hr>
 
-    <h2>Privacy Policy Summary (English)</h2>
-    <p><strong>VetAssist (v1 &amp; v2)</strong> is developed by <strong>Dogans Software</strong>. All clinical, customer, animal, visit, prescription, inventory, and financial records are stored locally on your device. Dogans Software does not collect, access, or sell your data. Optional cloud sync (<strong>Google Firebase Auth/Firestore</strong> or <strong>Google Sheets / Apps Script</strong>) operates strictly under your own accounts. Desktop update checks query GitHub Releases only for version metadata. Camera access is used solely for barcode/GS1 scanning without storing images. For inquiries, contact Dogans Software via the developer contact on Google Play or GitHub.</p>
+    <h2>Privacy Policy (English)</h2>
+    <p><strong>Publisher:</strong> DoganSoftware · <strong>Last updated:</strong> December 16, 2026</p>
 
-    <footer>VetAssist · Dogans Software · Ortak Gizlilik Politikası</footer>
+    <h3>1. Overview and Role Under Turkish Law (KVKK No. 6698)</h3>
+    <p>VetAssist (desktop and mobile applications) is a field and clinic assistant for veterinarians developed by DoganSoftware. All data entered into the application—including client names, phone numbers, addresses/villages, animal ear-tag and reproduction records, visits, prescriptions, inventory and pricing, payments, clinic details, IBAN/tax numbers, and field photos/voice notes—is stored <strong>solely on your own device</strong>. DoganSoftware does not collect, access, view, or transmit this data to its own servers.</p>
+    <p>Under the Turkish Personal Data Protection Law No. 6698 (<strong>KVKK</strong>), the veterinary practitioner or clinic using the application acts as the <strong>Data Controller</strong> for client and breeder personal data. DoganSoftware solely provides offline-capable software tools and has no access to client records.</p>
+
+    <h3>2. Optional Third-Party Services and Links</h3>
+    <p>The following services operate only when explicitly enabled by you and under your own accounts. Processing by each provider is governed by that provider's own privacy policy:</p>
+    <ul>
+      <li><strong>Google Firebase (Authentication &amp; Cloud Firestore):</strong> When you configure cross-device sync with your own Firebase project, records are encrypted in transit and stored strictly in your own Firebase account.</li>
+      <li><strong>Google Sheets &amp; Apps Script:</strong> When connected to your own spreadsheet, field/office inventory and treatment transfers are sent only to the Apps Script endpoint in your own Google Drive / Sheets account.</li>
+      <li><strong>Google AdMob (legacy v1 free mobile version only):</strong> May process advertising ID, device information, and approximate location per Google's ad policies (<a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener">policies.google.com/technologies/ads</a>). Current VetAssist releases contain no ads.</li>
+      <li><strong>WhatsApp &amp; Telegram:</strong> Estimated budget documents and text shares are sent only upon your explicit action to the recipient and messaging app you choose.</li>
+      <li><strong>App Updates (Microsoft Store):</strong> Application updates are delivered through Microsoft Store infrastructure; no personal or clinical data is transmitted.</li>
+    </ul>
+
+    <h3>3. Ministry Systems &amp; ITS Exports</h3>
+    <p>VetAssist never automatically logs into or submits data to ministry systems without your explicit action. ITS export files are saved locally to your device as JSON files.</p>
+
+    <h3>4. Device Permissions</h3>
+    <ul>
+      <li><strong>Internet:</strong> Used solely for optional user-configured sync (Firebase / Google Sheets) and app updates (plus ads in legacy v1).</li>
+      <li><strong>Camera:</strong> Used when scanning medication GS1/barcodes, scanning QR codes for phone pairing, or attaching photos to field logs. Barcode scan frames are not stored; field photos are kept only on your device and optional user-owned sync account.</li>
+      <li><strong>Microphone:</strong> Used solely when recording voice notes for field logs. Audio recordings are stored only on your device and optional user-owned sync account, never sent to the developer.</li>
+      <li><strong>Notifications:</strong> Used locally only for vaccination, pregnancy check, calving, and credit due reminders.</li>
+    </ul>
+
+    <h3>5. Backups, Trash &amp; Data Deletion (KVKK Art. 7 &amp; 11)</h3>
+    <p>The app keeps local automatic backups on your device to prevent data loss (Firebase credentials/passwords are excluded from backup files). Deleted records remain in the local Trash on that device for 30 days and can be permanently deleted at any time. You can erase all local data from Settings › Backup or by uninstalling the app. Data in your own Firebase or Google Sheets account remains under your full control.</p>
+    <p>Data subject requests under Article 11 of KVKK (access, correction, deletion, objection) regarding clinic records should be directed to the relevant clinic (Data Controller).</p>
+
+    <h3>6. Children's Privacy</h3>
+    <p>VetAssist is designed for veterinarians and clinics and is not directed at children under 13.</p>
+
+    <h3>7. Contact</h3>
+    <p>For privacy or KVKK inquiries, contact DoganSoftware via the developer contact information listed on the VetAssist Microsoft Store page.</p>
+
+    <footer>VetAssist · DoganSoftware · Gizlilik Politikası / Privacy Policy</footer>
   </main>
 </body>
 </html>
