@@ -32,17 +32,17 @@
     <header>
       <div>
         <h1>VetAssist — Gizlilik Politikası</h1>
-        <div class="meta">Yapımcı: <strong>DoganSoftware</strong> · Son güncelleme: 16 Aralık 2026</div>
+        <div class="meta">Yapımcı: <strong>DoganSoftware</strong> · Son güncelleme: 20 Aralık 2026</div>
       </div>
-      <span class="badge">KVKK &amp; Mağaza Uyumlu</span>
+      <span class="badge">KVKK · Privacy</span>
     </header>
 
     <h2>1. Kısaca ve KVKK Kapsamında Rolümüz</h2>
-    <p>VetAssist (masaüstü ve mobil sürümleri), DoganSoftware tarafından geliştirilen saha ve klinik veteriner hekim asistanıdır. Uygulamaya girdiğiniz veriler (müşteri adları, telefon numaraları, adres/köy bilgileri, hayvan küpe ve üreme kayıtları, ziyaretler, reçeteler, stok ve fiyat bilgileri, tahsilatlar, klinik ve IBAN/vergi bilgileri, saha fotoğraf ve ses kayıtları) <strong>yalnızca kendi cihazınızda</strong> saklanır. DoganSoftware bu verileri toplamaz, görmez ve kendi sunucularına aktarmaz.</p>
-    <p><strong>6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK)</strong> uyarınca; klinik müşterilerinize ve yetiştiricilere ait kişisel verilerin işlenmesi, saklanması, aydınlatma yükümlülüğünün yerine getirilmesi ve silinmesi süreçlerinde <strong>Veri Sorumlusu uygulamayı kullanan veteriner hekim / kliniktir</strong>. DoganSoftware yalnızca çevrimdışı çalışan yazılım aracını sağlar ve müşteri verilerine erişmez.</p>
+    <p>VetAssist (masaüstü ve mobil sürümleri), DoganSoftware tarafından geliştirilen saha ve klinik veteriner hekim asistanıdır. Uygulamaya girdiğiniz veriler (müşteri adları, telefon numaraları, adres/köy bilgileri, hayvan küpe ve üreme kayıtları, ziyaretler, reçeteler, stok ve fiyat bilgileri, tahsilatlar, klinik ve IBAN/vergi bilgileri, saha fotoğraf ve ses kayıtları) <strong>eşitleme kapalıyken uygulamada yerel olarak</strong> saklanır. Eşitlemeyi açarsanız, seçtiğiniz hizmetin desteklediği kayıtlar kendi Firebase projenize veya kendi Google tablonuza da gönderilir. DoganSoftware bu verileri toplamaz, görmez ve kendi sunucularına aktarmaz.</p>
+    <p><strong>6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK)</strong> uyarınca; klinik müşterilerinize ve yetiştiricilere ait kişisel verilerin işlenmesi, saklanması, aydınlatma yükümlülüğünün yerine getirilmesi ve silinmesi süreçlerinde <strong>Veri Sorumlusu uygulamayı kullanan veteriner hekim / kliniktir</strong>. DoganSoftware çevrimdışı da çalışabilen yazılımı sağlar ve müşteri verilerine erişmez.</p>
 
     <h2>2. İsteğe Bağlı Üçüncü Parti Servisler ve Bağlantılar</h2>
-    <p>Aşağıdaki hizmetler yalnızca sizin tarafınızdan etkinleştirildiğinde ve kendi hesabınızla çalışır; verinin ilgili sağlayıcıdaki işlenmesi o sağlayıcının kendi gizlilik politikasına ve KVKK kapsamındaki açık rıza/aktarım tercihlerinize tabidir:</p>
+    <p>Aşağıda isteğe bağlı eşitleme ve paylaşım özellikleri, mağaza güncellemeleri ve eski v1 mobil sürümüne özgü reklam hizmeti açıklanır. Klinik kendi hesabıyla bulut eşitlemesini kullanıyorsa veri alıcılarını ve işleme amaçlarını, hukuki sebeplerini ve varsa yurt dışına aktarım koşullarını kendi aydınlatmasında açıklamalıdır.</p>
     <ul>
       <li><strong>Google Firebase (Authentication &amp; Cloud Firestore):</strong> Cihazlar arası eşitlemeyi kendi Firebase projenizle kurduğunuzda kayıtlarınız şifreli bağlantı üzerinden yalnızca sizin Firebase hesabınıza yazılır ve okunur.</li>
       <li><strong>Google Sheets ve Apps Script:</strong> Saha/ofis stok ve tedavi aktarımını kendi Google tablonuza bağladığınızda veriler yalnızca sizin Google Drive / Sheets hesabınızdaki betik adresine gönderilir.</li>
@@ -50,6 +50,10 @@
       <li><strong>WhatsApp ve Telegram:</strong> Tahmini Bütçe belgesi ve metin paylaşımları yalnızca sizin açık işleminizle seçtiğiniz alıcıya ve ilgili mesajlaşma uygulamasına iletilir.</li>
       <li><strong>Uygulama Güncellemeleri (Microsoft Store):</strong> Uygulama güncellemeleri Microsoft Store altyapısı üzerinden sunulur; kişisel veya klinik veri gönderilmez.</li>
     </ul>
+
+    <h3 id="firebase-v2">VetAssist v2 — Firebase hesabı ve eşitleme</h3>
+    <p>Bağlan düğmesine bastığınızda, forma girdiğiniz e-posta ve şifre güvenli bağlantıyla kliniğinizin kendi Google Firebase projesindeki Authentication hizmetine gönderilir. Google bu bilgileri hesabı açmak veya oturumu doğrulamak için işler. VetAssist şifrenizi saklamaz. Eşitleme etkinse desteklenen klinik kayıtları aynı projenin Cloud Firestore veritabanına gönderilir.</p>
+    <p>Firebase projesini yöneten klinik veya veteriner hekim, kendi projesindeki hesap ve klinik verilerinin işleme amaç ve araçlarını belirlediği ölçüde veri sorumlusudur. Google Firebase hizmet sağlayıcısıdır. Hizmetin yapılandırmasına göre veriler yurt dışında işlenebilir. Klinik, kendi işleme şartını ve uygulanabilir yurt dışı aktarım mekanizmasını belirlemeli, bu bilgileri ilgili kişilere açıklamalıdır. Hesap ve klinik verileriyle ilgili KVKK m. 11 başvuruları ilgili kliniğe yöneltilir. <a href="https://firebase.google.com/support/privacy">Firebase gizlilik ve güvenlik bilgileri</a>.</p>
 
     <h2>3. Bakanlık Sistemleri ve İTS Çıktısı</h2>
     <p>VetAssist, kullanıcının açık işlemi olmadan bakanlık sistemlerine otomatik giriş yapmaz veya veri göndermez. İTS çıktıları kullanıcının kendi cihazına JSON dosyası olarak indirilir.</p>
@@ -70,19 +74,19 @@
     <p>VetAssist veteriner hekimler ve klinikler için geliştirilmiştir; 13 yaşından küçük çocuklara yönelik değildir.</p>
 
     <h2>7. İletişim</h2>
-    <p>Gizlilik politikası veya KVKK kapsamındaki sorularınız için Microsoft Store'daki VetAssist uygulama sayfasında yer alan geliştirici iletişim bilgileri üzerinden DoganSoftware ile iletişime geçebilirsiniz.</p>
+    <p>DoganSoftware adıyla çalışan bireysel geliştirici Ahmet Ergun Doğan, kendisine gelen destek ve KVKK başvurularında veri sorumlusudur. Microsoft Store sayfasında belirtilen geliştirici iletişim kanalıyla gönderdiğiniz adres, varsa adınız ve mesajınız elektronik ortamda alınır. Bu bilgiler, yanıt ve destek için meşru menfaat (KVKK m. 5/2-f), KVKK başvurularını sonuçlandırmak için hukuki yükümlülük (m. 5/2-ç) kapsamında işlenir. İletişim hizmeti sağlayıcısı mesajın iletilmesi ve saklanması için verileri işleyebilir. Kanuni zorunluluk hâlinde veriler yetkili kamu kurumlarına iletilebilir. KVKK m. 11 kapsamındaki haklarınız için aynı kanaldan, Veri Sorumlusuna Başvuru Usul ve Esasları Hakkında Tebliğ’de belirtilen yöntemlerle başvurabilirsiniz.</p>
 
     <hr>
 
     <h2>Privacy Policy (English)</h2>
-    <p><strong>Publisher:</strong> DoganSoftware · <strong>Last updated:</strong> December 16, 2026</p>
+    <p><strong>Publisher:</strong> DoganSoftware · <strong>Last updated:</strong> December 20, 2026</p>
 
     <h3>1. Overview and Role Under Turkish Law (KVKK No. 6698)</h3>
-    <p>VetAssist (desktop and mobile applications) is a field and clinic assistant for veterinarians developed by DoganSoftware. All data entered into the application—including client names, phone numbers, addresses/villages, animal ear-tag and reproduction records, visits, prescriptions, inventory and pricing, payments, clinic details, IBAN/tax numbers, and field photos/voice notes—is stored <strong>solely on your own device</strong>. DoganSoftware does not collect, access, view, or transmit this data to its own servers.</p>
+    <p>VetAssist (desktop and mobile applications) is a field and clinic assistant for veterinarians developed by DoganSoftware. All data entered into the application—including client names, phone numbers, addresses/villages, animal ear-tag and reproduction records, visits, prescriptions, inventory and pricing, payments, clinic details, IBAN/tax numbers, and field photos/voice notes—is stored <strong>locally in the app while sync is off</strong>. If you enable sync, records supported by the selected service are also sent to your own Firebase project or Google spreadsheet. DoganSoftware does not collect, access, view, or transmit this data to its own servers.</p>
     <p>Under the Turkish Personal Data Protection Law No. 6698 (<strong>KVKK</strong>), the veterinary practitioner or clinic using the application acts as the <strong>Data Controller</strong> for client and breeder personal data. DoganSoftware solely provides offline-capable software tools and has no access to client records.</p>
 
     <h3>2. Optional Third-Party Services and Links</h3>
-    <p>The following services operate only when explicitly enabled by you and under your own accounts. Processing by each provider is governed by that provider's own privacy policy:</p>
+    <p>The following section describes optional sync and sharing, store updates and advertising in the legacy v1 mobile app. Clinics using cloud sync with their own accounts must explain the recipients, processing purposes, legal grounds and any applicable conditions for international transfers in their own privacy notice.</p>
     <ul>
       <li><strong>Google Firebase (Authentication &amp; Cloud Firestore):</strong> When you configure cross-device sync with your own Firebase project, records are encrypted in transit and stored strictly in your own Firebase account.</li>
       <li><strong>Google Sheets &amp; Apps Script:</strong> When connected to your own spreadsheet, field/office inventory and treatment transfers are sent only to the Apps Script endpoint in your own Google Drive / Sheets account.</li>
@@ -90,6 +94,10 @@
       <li><strong>WhatsApp &amp; Telegram:</strong> Estimated budget documents and text shares are sent only upon your explicit action to the recipient and messaging app you choose.</li>
       <li><strong>App Updates (Microsoft Store):</strong> Application updates are delivered through Microsoft Store infrastructure; no personal or clinical data is transmitted.</li>
     </ul>
+
+    <h3>VetAssist v2 — Firebase accounts and sync</h3>
+    <p>When you select Connect, the email address and password entered in the form are sent over a secure connection to Authentication in your clinic's own Google Firebase project. Google processes them to create an account or authenticate your session. VetAssist does not store your password. With sync enabled, supported clinic records are sent to Cloud Firestore in the same project.</p>
+    <p>The clinic or veterinarian administering the Firebase project is the controller to the extent they determine the purposes and means of processing account and clinic data in that project. Google provides Firebase. Depending on service configuration, data may be processed outside Türkiye. The clinic must determine its legal ground and any applicable transfer mechanism and explain them to data subjects. For requests under Article 11 of KVKK concerning account or clinic data, contact the relevant clinic. <a href="https://firebase.google.com/support/privacy">Firebase privacy and security information</a>.</p>
 
     <h3>3. Ministry Systems &amp; ITS Exports</h3>
     <p>VetAssist never automatically logs into or submits data to ministry systems without your explicit action. ITS export files are saved locally to your device as JSON files.</p>
@@ -110,7 +118,7 @@
     <p>VetAssist is designed for veterinarians and clinics and is not directed at children under 13.</p>
 
     <h3>7. Contact</h3>
-    <p>For privacy or KVKK inquiries, contact DoganSoftware via the developer contact information listed on the VetAssist Microsoft Store page.</p>
+    <p>Individual developer Ahmet Ergun Doğan, operating under the name DoganSoftware, is the controller for support messages and KVKK requests sent to him. Your contact address, name if provided, and message are collected electronically through the developer contact channel listed on Microsoft Store. The legal grounds are legitimate interests for responding and providing support (Article 5(2)(f) of KVKK), and compliance with a legal obligation for handling KVKK requests (Article 5(2)(ç)). The communication provider may process the data to deliver and store messages. Data may also be disclosed to competent public authorities where legally required. To exercise your rights under Article 11, use the same contact channel and follow the procedures set out in the Communiqué on Applications to the Data Controller.</p>
 
     <footer>VetAssist · DoganSoftware · Gizlilik Politikası / Privacy Policy</footer>
   </main>
